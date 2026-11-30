@@ -348,7 +348,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   erros); por acrescentar um `app/plugins/*`, também a suíte inteira (1144/1144). E2E e build
   ficam para o CI do PR.
 
-### [ ] T-0313 · `CardProduto` mostra o produto como no protótipo
+### [x] T-0313 · `CardProduto` mostra o produto como no protótipo — 2026-11-30
 
 - **Requisito:** REQ-03-03, REQ-03-04
 - **Camada:** ui
@@ -365,6 +365,27 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Arquivos:** `layers/catalogo/ui/components/CardProduto.vue`, `CardProduto.spec.ts`
 - **Fora do escopo:** variante de loja (módulo 12); abrir o minicart (módulo 06).
 - **Depende de:** T-0303, T-0105 (`rotas`)
+- **Decisões:** `ProdutoResumo` (T-0303) ganhou `id`, `slug`, `nome`, `imagem` (`Imagem` de
+  `#layers/shared`), `promocao`, `tem360` e `totalAvaliacoes` — campos aditivos, os 9 testes
+  antigos de `produto-resumo.spec.ts` continuam passando sem alteração; `marca` e o resto dos
+  campos de exibição do contrato continuam fora até alguma tela precisar. Nova função
+  `textoDaAvaliacao()` monta o `aria-label` das estrelas ("Nota 4,9 de 5, em 31 avaliações").
+  Os campos novos tornaram `paraProdutoResumo` (T-0308) incompleto para o typecheck — diferente
+  do que o comentário da T-0308 previa ("entram quando a task do card precisar"), por isso o
+  mapper também foi completado aqui (`id`/`slug`/`nome`/`imagem`/`promocao`/`tem360`/
+  `totalAvaliacoes`), com 2 testes novos em `produto-resumo.mapper.spec.ts` (sem alterar os 7
+  aprovados na T-0308); `marca` continua fora do mapper.
+  "Selo de frete" é a imagem animada do protótipo (`.ts-selo-frete`, GIF em `public/img/selos/`),
+  não texto visível: o `alt` é que leva o texto de `seloFrete()`; a região (`"Sul e Sudeste"` /
+  `"todo o Brasil"`) escolhe o arquivo. Preço riscado (`preco.de`) e estrelas (`produto.nota`)
+  continuam exatamente como a API manda — nenhuma conta nova no componente (RNF-07).
+  `<Botao>` e `<Icone>` (ambos de `layers/shared/ui`, auto-importados) renderizam "Comprar"/
+  "Avise-me" e as 5 estrelas (`#i-star`/`#i-star-cheia`); `@click` em `<Botao>` chega como evento
+  nativo do `<button>` (sem prop própria), mesmo padrão de `AvisoCookies.vue`.
+  Verificação local: `CardProduto.spec.ts` (12/12), o módulo Catálogo inteiro (103/103),
+  `typecheck`, `lint` e `format:check` (0 erros); por alterar um tipo usado em todo o contexto,
+  também a suíte inteira (1158/1158). Não verificado: o card ainda não foi visto no navegador —
+  isso entra quando alguma página o usar de verdade (T-0316); e2e e build ficam para o CI do PR.
 
 ### [ ] T-0314 · `FacetasListagem` marca, conta e limpa
 
