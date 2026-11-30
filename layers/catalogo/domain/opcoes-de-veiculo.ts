@@ -13,6 +13,8 @@ export type OpcoesDeVeiculo = {
   readonly fabricantes: readonly string[]
   readonly modelos?: readonly string[]
   readonly versoes?: readonly VersaoDeVeiculo[]
+  readonly aviso: string
+  readonly ilustrativo: boolean
 }
 
 export type FiltroDeVeiculo = {
