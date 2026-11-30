@@ -10,7 +10,7 @@ outras não são afetadas.
 
 ---
 
-### [ ] T-0501 · `OpcoesDeMedida` responde a cascata largura → altura → aro
+### [x] T-0501 · `OpcoesDeMedida` responde a cascata largura → altura → aro — 2026-11-30
 
 - **Requisito:** REQ-05-02, REQ-05-04
 - **Camada:** domínio
@@ -26,6 +26,17 @@ outras não são afetadas.
 - **Arquivos:** `layers/catalogo/domain/opcoes-de-medida.ts`, `opcoes-de-medida.spec.ts`, `layers/catalogo/domain/__fabricas__/opcoes-de-medida.ts`
 - **Fora do escopo:** chamada HTTP; opções de veículo.
 - **Depende de:** T-0301
+- **Decisões:** o teste lê `mocks/fixtures/busca-medidas.json` de verdade (mesmo padrão de
+  `mock-catalogo.spec.ts`, T-0311), pra bater exatamente com os números que a API vai mandar.
+  `medidasDoAro` devolve `{largura, altura}[]` (tipo local, não um `Medida[]`): o aro já é o
+  parâmetro recebido, reconstruí-lo dentro de cada item seria redundante — quem precisa de uma
+  `Medida` completa já tem o aro em mãos pra montar uma. Mantém a ordem de inserção de
+  `arosPorMedida` (a API já manda na ordem que a aba "Por aro" mostra), não ordena de novo.
+  `umasOpcoesDeMedida()` (a fábrica) usa um conjunto pequeno e sintético, não o arquivo inteiro —
+  existe pra tasks futuras que só precisam de uma `OpcoesDeMedida` válida, sem o custo de ler o
+  fixture completo; nenhum teste desta task a exercita (os bullets todos usam a fixture real).
+  Verificação local: `opcoes-de-medida.spec.ts` (7/7), `typecheck`, `lint` e `format:check` (0
+  erros). Suíte completa e e2e ficam para o CI do PR (task isolada, sem tocar shared/kernel).
 
 ### [ ] T-0502 · `interpretarMedida` lê a medida digitada no cabeçalho
 
