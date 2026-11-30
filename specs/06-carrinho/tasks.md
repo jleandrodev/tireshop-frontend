@@ -36,7 +36,7 @@ Ordem: de cima para baixo. Uma task por vez.
   campo privado `itens` e não tem teste pedindo por ele — quem precisa da lista itera por
   `quantidadeTotal()` e pelos próprios métodos de intenção.
 
-### [ ] T-0602 · A porta do carrinho e os casos de uso `obterCarrinho` e `adicionarAoCarrinho`
+### [x] T-0602 · A porta do carrinho e os casos de uso `obterCarrinho` e `adicionarAoCarrinho` — 2026-11-30
 
 - **Requisito:** REQ-06-02, REQ-06-05
 - **Camada:** aplicação
@@ -52,6 +52,17 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `layers/carrinho/domain/portas.ts`, `application/obter-carrinho.ts`, `application/adicionar-ao-carrinho.ts`, `adicionar-ao-carrinho.spec.ts`, `obter-carrinho.spec.ts`, `application/__falsos__/carrinho-repository-falso.ts`
 - **Fora do escopo:** abrir o minicart e o aviso "Adicionado" (são da tela, T-0608).
 - **Depende de:** T-0601
+- **Decisões:** `ErroDeCarrinho = ErroDeRede | ErroDeContrato` (mesmo padrão de `ErroDeCatalogo`,
+  T-0306); `ProdutoIndisponivel` e `QuantidadeInvalida` são erros de regra do caso de uso, não da
+  porta — por isso entram só no tipo de retorno de `adicionarAoCarrinho`, não em `ErroDeCarrinho`.
+  `adicionarAoCarrinho` reaproveita o próprio `Carrinho.adicionar()` (T-0601) pra descobrir quanto
+  cabe: chama `repositorio.obter()`, aplica `adicionar()` localmente e manda pra porta só a
+  diferença entre `quantidadeTotal()` antes e depois — sem precisar de um getter por item no
+  agregado. `CarrinhoRepositoryFalso` segue `ProdutoRepositoryFalso` (lança se não programar antes
+  de chamar) e guarda `chamadas` como união discriminada por `metodo`, já que a porta tem quatro
+  operações (não um `chamadas: T[]` solto). `podeComprar` (Catálogo, já existente) decide
+  disponibilidade — não duplica a checagem. `vitest.config.ts` ganhou o alias `#layers/catalogo`:
+  a primeira importação de **valor** (não tipo) entre os dois contextos nesta suíte.
 
 ### [ ] T-0603 · Casos de uso `alterarQuantidade` e `removerDoCarrinho`
 
