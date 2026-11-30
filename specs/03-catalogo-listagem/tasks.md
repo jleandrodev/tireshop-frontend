@@ -283,7 +283,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   Verificação local: `http-categoria-repository.spec.ts` (11/11) + todo o módulo Catálogo
   (86/86), `typecheck`, `lint` e `format:check` (0 erros); suíte inteira/e2e/build no CI do PR.
 
-### [ ] T-0311 · O mock de `/produtos` filtra, ordena, pagina e conta facetas
+### [x] T-0311 · O mock de `/produtos` filtra, ordena, pagina e conta facetas — 2026-11-30
 
 - **Requisito:** REQ-03-05, REQ-03-06, REQ-03-09
 - **Camada:** mock
@@ -300,6 +300,28 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Arquivos:** `server/api/mock/produtos.get.ts`, `server/api/mock/categorias/[slug].get.ts`, `server/utils/mock-catalogo.ts`, os `.spec.ts`
 - **Fora do escopo:** `/produtos/{id}` (módulo 04).
 - **Depende de:** T-0008, T-0309
+- **Decisões:** os 8 casos do portão 1 foram escritos em `server/utils/mock-catalogo.spec.ts`
+  contra as fixtures de verdade (`_base/produtos.json`, 31 itens; `_base/categorias.json`, 4),
+  não em `produtos.get.spec.ts` — mesmo padrão de `navegacao.get.spec.ts` (T-0008): a lógica pura
+  (`montarListaDeProdutos`, `encontrarCategoria`) é testável sem Nitro; a rota é só o invólucro
+  (`getQuery` → `simularRede` → a lógica), confirmado à mão contra `bin/pnpm dev` (categoria, aro,
+  marca combinando OU/E, `vitrine=ofertas`, categoria e slug desconhecidos → 404, `_falha=500`).
+  Descoberto nas fixtures, não documentado antes: `_base/produtos.json` tem um item de prova de
+  outro módulo com id não numérico (`"4360-sem-estoque"`) que nunca entra em listagem
+  (`ehProdutoDeVerdade`, `/^\d+$/`) — sem isso os totais (26 em "pneus-para-carros") não bateriam
+  com as fixtures que os módulos seguintes já fixam. `categoria.selecao` é só metadado de exibição,
+  não entra no filtro: departamento/aro usam `categoria.departamento.slug`, medida usa
+  `categoria.busca.{largura,altura,aro}`, marca usa o próprio `categoria.slug` (os slugs de
+  categoria de marca são iguais ao slug da marca). Facetas contam sobre a categoria já filtrada
+  pelas outras facetas, nunca pela própria (faceta de marca some o filtro de marca antes de contar).
+  `vitrine=ofertas` ignora categoria/paginação e devolve sempre os 8 primeiros produtos em
+  promoção, sem facetas. `CategoriaBase`/`ProdutoBase` (em `server/utils/mock-catalogo.ts`) são
+  cópias locais, não o `Categoria`/`ProdutoResumo` do domínio: a lógica do mock lê o JSON da
+  fixture bruto, antes do mapeamento do adaptador — nunca precisa, e não deveria, da validação de
+  VO.
+  Verificação local: `mock-catalogo.spec.ts` (12/12), `typecheck`, `lint` e `format:check` (0
+  erros); por tocar infraestrutura de mock compartilhada, também a suíte inteira (1141/1141) e
+  as rotas confirmadas à mão. E2E e build ficam para o CI do PR.
 
 ### [ ] T-0312 · O contexto Catálogo é ligado aos adaptadores em um lugar só
 
