@@ -32,6 +32,7 @@ const wrappersMontados: Array<Awaited<ReturnType<typeof mountSuspended>>> = []
 async function montar(
   gateway: ReturnType<typeof criarBuscaPneuGatewayFalso>,
   rota = '/',
+  opcoesDeUso?: Parameters<typeof useBuscaPneu>[0],
 ): Promise<{
   wrapper: Awaited<ReturnType<typeof mountSuspended>>
   buscaPneu: ReturnType<typeof useBuscaPneu>
@@ -39,7 +40,7 @@ async function montar(
   let retorno: ReturnType<typeof useBuscaPneu> | undefined
   const ComponenteDeProva = defineComponent({
     setup() {
-      retorno = useBuscaPneu()
+      retorno = useBuscaPneu(opcoesDeUso)
       return () => null
     },
   })
@@ -209,5 +210,22 @@ describe('useBuscaPneu', () => {
     expect(buscaPneu.veiculos.value).toEqual(opcoesDeVeiculo)
     expect(buscaPneu.estado.value).toBe('sucesso')
     expect(gateway.chamadas.at(-1)).toEqual({ fabricante: 'Hyundai' })
+  })
+
+  // `{ lazy: false }` trava o SSR via `onServerPrefetch` (Nuxt), que só existe em
+  // `import.meta.server` — inerte neste ambiente de teste (`mountSuspended` não é SSR de
+  // verdade). Por isso este teste só confirma que a opção chega inteira ao composable e que o
+  // resultado final é o mesmo; o travamento em si é verificado rodando a página de categoria de
+  // verdade (T-0512, `tests/e2e/busca-categoria.spec.ts`).
+  test('com { lazy: false }, o composable aceita a opção e resolve normalmente', async () => {
+    const gateway = criarBuscaPneuGatewayFalso()
+    const esperado = umasOpcoesDeMedida()
+    gateway.programarSucessoDeMedida(esperado)
+
+    const { buscaPneu } = await montar(gateway, '/', { lazy: false })
+    await flushPromises()
+
+    expect(buscaPneu.estado.value).toBe('sucesso')
+    expect(buscaPneu.opcoes.value).toBe(esperado)
   })
 })
