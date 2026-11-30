@@ -6,7 +6,7 @@ Ordem: de cima para baixo. Uma task por vez.
 
 ---
 
-### [ ] T-0601 · `Carrinho` guarda um item por produto, com quantidade de 1 a 8
+### [x] T-0601 · `Carrinho` guarda um item por produto, com quantidade de 1 a 8 — 2026-11-30
 
 - **Requisito:** REQ-06-01, REQ-06-02, REQ-06-03
 - **Camada:** domínio
@@ -23,6 +23,18 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `layers/carrinho/domain/carrinho.ts`, `carrinho.spec.ts`, `layers/carrinho/domain/erros.ts`, `layers/carrinho/domain/__fabricas__/carrinho.ts`
 - **Fora do escopo:** calcular totais (vêm da API); frete e cupom.
 - **Depende de:** T-0101, T-0102, T-0303 (`ProdutoResumo`)
+- **Decisões:** `quantidade` em `adicionar(produto, quantidade)` é um incremento, não um total —
+  por isso 7 + 2 fica em 8 (sucesso, só o que coube) em vez de falhar; `QuantidadeInvalida('maximo')`
+  só sai quando já não há espaço nenhum (item já em 8). É assimétrico de propósito com
+  `alterarQuantidade`, que define um valor absoluto e valida contra mínimo, máximo e inteiro
+  (`validarQuantidade`) — a T-0602 confirma essa leitura ("com 7 no carrinho e pedido de 2, chama a
+  porta com 1, só o que cabe"). `Totais.parcelado` usa o tipo `Dinheiro` (do kernel) nos três campos
+  de dinheiro, não `number`: o front nunca soma `Dinheiro`, só exibe o que a API já calculou.
+  `import type { ProdutoResumo } from '#layers/catalogo'` atravessa o contexto sem precisar de alias
+  novo em `vitest.config.ts` — tipo é apagado antes da resolução de módulo; um import de valor
+  cruzando contexto exigiria o alias. Não existe acessor `itens()`/getter de itens: colidiria com o
+  campo privado `itens` e não tem teste pedindo por ele — quem precisa da lista itera por
+  `quantidadeTotal()` e pelos próprios métodos de intenção.
 
 ### [ ] T-0602 · A porta do carrinho e os casos de uso `obterCarrinho` e `adicionarAoCarrinho`
 
