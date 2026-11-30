@@ -1,10 +1,26 @@
+import { Dinheiro } from '#layers/shared'
 import { describe, expect, test } from 'vitest'
 import { umCarrinho, umProdutoDeCarrinho } from './__fabricas__/carrinho'
-import { Carrinho } from './carrinho'
+import { Carrinho, type Totais } from './carrinho'
 
 // T-0601 · REQ-06-01, REQ-06-02, REQ-06-03 (docs/domain/carrinho.md): o agregado é imutável —
 // cada intenção devolve um `Result` com um novo `Carrinho`, nunca muta o atual. O cálculo de
 // preço é do servidor (fora do escopo): por isso não existe método que some preço.
+
+function dinheiro(centavos: number): Dinheiro {
+  const resultado = Dinheiro.deCentavos(centavos)
+  if (!resultado.ok) throw new Error('dinheiro de prova inválido')
+  return resultado.valor
+}
+
+function umasTotais(sobrescritas: Partial<Totais> = {}): Totais {
+  return {
+    aVista: dinheiro(100510),
+    parcelado: { total: dinheiro(105800), parcelas: 12, valorParcela: dinheiro(8817) },
+    quantidade: 2,
+    ...sobrescritas,
+  }
+}
 
 describe('Carrinho', () => {
   test('sem itens: estaVazio() verdadeiro e quantidadeTotal() igual a 0', () => {
@@ -116,5 +132,44 @@ describe('Carrinho', () => {
   test('não existe método que some preço', () => {
     expect((Carrinho.prototype as unknown as Record<string, unknown>).total).toBeUndefined()
     expect((Carrinho.prototype as unknown as Record<string, unknown>).somarPreco).toBeUndefined()
+  })
+
+  test('Carrinho.de(itens, totais) reconstrói o carrinho a partir da API; itens() e totais() expõem os dois', () => {
+    const produtoA = umProdutoDeCarrinho({ id: '1' })
+    const produtoB = umProdutoDeCarrinho({ id: '2' })
+    const totais = umasTotais()
+    const itens = [
+      { produto: produtoA, quantidade: 2, subtotalAVista: dinheiro(100510) },
+      { produto: produtoB, quantidade: 1, subtotalAVista: dinheiro(50000) },
+    ]
+
+    const carrinho = Carrinho.de(itens, totais)
+
+    expect(carrinho.itens()).toEqual(itens)
+    expect(carrinho.totais()).toBe(totais)
+    expect(carrinho.quantidadeTotal()).toBe(3)
+  })
+
+  test('itens() de um carrinho vazio devolve lista vazia; vazio() não tem totais da API', () => {
+    expect(umCarrinho().itens()).toEqual([])
+    expect(umCarrinho().totais()).toBeUndefined()
+  })
+
+  test('adicionar, alterarQuantidade e remover preservam os totais recebidos da API', () => {
+    const produto = umProdutoDeCarrinho()
+    const totais = umasTotais()
+    const comApi = Carrinho.de([], totais)
+
+    const comItem = comApi.adicionar(produto)
+    if (!comItem.ok) throw new Error('esperava sucesso')
+    expect(comItem.valor.totais()).toBe(totais)
+
+    const comQuantidadeAlterada = comItem.valor.alterarQuantidade(produto.id, 3)
+    if (!comQuantidadeAlterada.ok) throw new Error('esperava sucesso')
+    expect(comQuantidadeAlterada.valor.totais()).toBe(totais)
+
+    const semItem = comQuantidadeAlterada.valor.remover(produto.id)
+    if (!semItem.ok) throw new Error('esperava sucesso')
+    expect(semItem.valor.totais()).toBe(totais)
   })
 })
