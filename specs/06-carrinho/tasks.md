@@ -121,7 +121,7 @@ Ordem: de cima para baixo. Uma task por vez.
   que "vazio" como resposta da API carrega totais zerados, diferente de `Carrinho.vazio()` (sem
   nenhuma chamada à API), que não tem totais — por isso `totais()` devolve `Totais | undefined`.
 
-### [ ] T-0605 · `HttpCarrinhoRepository` faz as quatro operações e trata as recusas
+### [x] T-0605 · `HttpCarrinhoRepository` faz as quatro operações e trata as recusas — 2026-11-30
 
 - **Requisito:** REQ-06-05
 - **Camada:** adaptador
@@ -136,6 +136,21 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `layers/carrinho/adapters/http/http-carrinho-repository.ts`, `http-carrinho-repository.spec.ts`
 - **Fora do escopo:** autenticação (dúvida D1 do PRD).
 - **Depende de:** T-0603, T-0604, T-0103 (`ClienteHttp`)
+- **Decisões:** "a `title` da API", lida ao pé da letra, não chega até este adaptador — o campo
+  JSON `title` do problem+json (`docs/api/examples/erro-422.json`) é descartado por
+  `cliente-http.ts` no 422; só `campos[].mensagem` (por campo) sobrevive em `ErroDoKernel.
+  ErroDeValidacao`. Mudar isso seria alterar um tipo do kernel usado por todo o projeto — mudança
+  de contrato (seção 5 do `AGENTS.md`), fora do escopo desta task. Por isso a mensagem carregada em
+  `QuantidadeInvalida`/`ProdutoIndisponivel` é a do campo (`campos[].mensagem`), não o `title`
+  genérico; registrado aqui, não como Pendência, porque não muda comportamento nenhum visível (a
+  tela ainda mostra uma frase da API, só que a mais específica das duas disponíveis). Um 422 em
+  `quantidade` sempre vira motivo `'maximo'`: é o único caso que a validação local não intercepta
+  antes de chamar a porta (mínimo, máximo e inteiro já são checados em `alterarQuantidade`/
+  `Carrinho.adicionar`), então um 422 do servidor nesse campo só pode ser um limite que o front
+  não sabia (ex.: estoque). `QuantidadeInvalida`/`ProdutoIndisponivel` ganharam `mensagem?: string`
+  (opcional — a validação local nunca a usa, só o 422 traduzido aqui) e `ErroDeCarrinho`
+  (`domain/portas.ts`) cresceu com os dois, mesma lógica de "a porta cresce com quem usa" das
+  tasks anteriores.
 
 ### [ ] T-0606 · O mock guarda um carrinho em memória por sessão
 
