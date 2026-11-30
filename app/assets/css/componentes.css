@@ -860,7 +860,9 @@ html:has(.ts-menu[open]) { overflow: hidden; }
 .ts-filtro-compacto .ts-medida__sep { padding-bottom: 0; }
 .ts-filtro-compacto .ts-campo select { height: 44px; }
 .ts-filtro-compacto .ts-btn { min-height: 44px; padding-block: 0; }
-.ts-filtro-compacto__mais { font-size: var(--ts-fs-sm); margin-left: auto; white-space: nowrap; }
+/* T-0513 · mesmo achado da T-0512 em `.ts-filtro__ajuda`: dentro de um flex, o `<a>` é
+   "blockificado" e perde a isenção do alvo mínimo (WCAG 2.5.8). */
+.ts-filtro-compacto__mais { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--ts-fs-sm); margin-left: auto; white-space: nowrap; }
 @media (max-width: 899px) {
   .ts-filtro-compacto__linha { flex-wrap: wrap; gap: var(--ts-s-3); padding-block: var(--ts-s-3); }
   .ts-filtro-compacto__rotulo { width: 100%; }
