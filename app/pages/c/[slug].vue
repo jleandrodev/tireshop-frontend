@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import '~/assets/css/catalogo.css'
 import { Slug } from '~~/layers/shared'
-import { useCatalogo, useListagem, type Categoria } from '~~/layers/catalogo'
+import { metadadosDaCategoria, useCatalogo, useListagem, type Categoria } from '~~/layers/catalogo'
 
 // T-0316 · REQ-03-01, REQ-03-02, REQ-03-10, REQ-03-12, REQ-03-13, REQ-03-14, REQ-03-16: a página
 // da categoria — topo, facetas, vitrine e paginação. Slug inválido ou categoria inexistente
@@ -47,6 +47,25 @@ function abrirOrdenacao(): void {
   focoNoPainel.value = 'ordenacao'
   painelAberto.value = true
 }
+
+// T-0318 · REQ-03-15: a ordem nunca conta pra canônica (variações de ordenação da mesma lista
+// contam como a mesma página, pro buscador); filtro marcado vira `noindex`.
+const origem = useRequestURL().origin
+const metadados = computed(() => metadadosDaCategoria(categoriaResolvida, criterio.value, origem))
+
+useSeoMeta({
+  title: () => metadados.value.titulo,
+  description: () => metadados.value.descricao,
+  robots: () => metadados.value.robots,
+})
+useHead({
+  link: [{ rel: 'canonical', href: () => metadados.value.canonica }],
+  script: () =>
+    metadados.value.jsonLd.map((bloco) => ({
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify(bloco),
+    })),
+})
 </script>
 
 <template>
@@ -105,6 +124,12 @@ function abrirOrdenacao(): void {
       @alternar="alternar"
       @ordenar="ordenar"
       @limpar="limpar"
+    />
+    <TextoDeApoio
+      v-if="categoriaResolvida.textoApoio"
+      :titulo="categoriaResolvida.textoApoio.titulo ?? categoriaResolvida.titulo"
+      nivel-titulo="h2"
+      :corpo="categoriaResolvida.textoApoio.html"
     />
   </div>
 </template>

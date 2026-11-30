@@ -1,0 +1,41 @@
+import { breadcrumbList, faqPage, rotas, type Metadados, type Migalha } from '#layers/shared'
+import type { Categoria } from '../domain/categoria'
+import { CriterioDeListagem } from '../domain/criterio-de-listagem'
+
+// T-0318 · REQ-03-15 (ADR 0011, docs/domain/catalogo.md): função pura — a página aplica o
+// resultado com `useSeoMeta`/`useHead` (T-0106). A ordem nunca entra na canônica (variações de
+// ordenação da mesma lista contam como a mesma página, para o buscador); página e facetas sim.
+// Filtro marcado vira `noindex`: não vale indexar toda combinação possível de facetas.
+export function metadadosDaCategoria(
+  categoria: Categoria,
+  criterio: CriterioDeListagem,
+  origem: string,
+): Metadados {
+  const titulo =
+    criterio.pagina > 1
+      ? `${categoria.seo.titulo} — página ${criterio.pagina}`
+      : categoria.seo.titulo
+
+  const query = criterio.paraQuery()
+  query.delete('ordem')
+  const canonica = `${origem}${rotas.categoria(categoria.slug.valor)}${
+    query.toString() ? `?${query}` : ''
+  }`
+
+  const migalhas: readonly Migalha[] = [
+    { rotulo: 'Home', href: rotas.home() },
+    ...categoria.migalhas,
+  ]
+
+  const jsonLd: unknown[] = [breadcrumbList(migalhas, origem)]
+  const faq = faqPage(categoria.faq)
+  if (faq) jsonLd.push(faq)
+
+  return {
+    titulo,
+    descricao: categoria.seo.descricao,
+    canonica,
+    robots: criterio.temFiltro() ? 'noindex, follow' : 'index, follow',
+    jsonLd,
+  }
+}
