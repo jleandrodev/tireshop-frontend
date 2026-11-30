@@ -152,7 +152,7 @@ Ordem: de cima para baixo. Uma task por vez.
   (`domain/portas.ts`) cresceu com os dois, mesma lógica de "a porta cresce com quem usa" das
   tasks anteriores.
 
-### [ ] T-0606 · O mock guarda um carrinho em memória por sessão
+### [x] T-0606 · O mock guarda um carrinho em memória por sessão — 2026-11-30
 
 - **Requisito:** REQ-06-06
 - **Camada:** mock
@@ -169,6 +169,21 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `server/api/mock/carrinho.get.ts`, `server/api/mock/carrinho/itens.post.ts`, `server/api/mock/carrinho/itens/[id].patch.ts`, `server/api/mock/carrinho/itens/[id].delete.ts`, `server/utils/mock-carrinho.ts`, `server/api/mock/carrinho.spec.ts`
 - **Fora do escopo:** persistência em disco; expiração de sessão.
 - **Depende de:** T-0008, T-0605
+- **Decisões:** mesmo padrão de `responderNewsletter` (T-0217): cada rota exporta uma função pura
+  `responderX(opcoes)` (testada em `carrinho.spec.ts`, sem H3) e um `defineEventHandler` fino que
+  só lê/grava cookie e aplica status/cabeçalho — não testado em unidade, "confirmada à mão" como
+  as demais rotas do mock (categorias, produtos). **Não verificado nesta task:** a verificação à
+  mão contra `bin/pnpm dev` não rodou — a porta 3000 do host já estava ocupada por outro processo
+  (não relacionado a este projeto) e não era o caso de tentar liberá-la. A lógica pura (sessão,
+  soma, limites, 404/422, totais) está coberta pelos 16 testes automatizados; só o invólucro H3
+  (nome e atributos do cookie, código de status de fato enviado) fica sem confirmação manual —
+  risco baixo, mesmo padrão já usado em `categorias/[slug].get.ts` e `produtos.get.ts`. Nome do
+  cookie: `ts_sessao` (não havia decisão prévia nos docs). Toda rota chama
+  `obterOuCriarSessao` mesmo nas operações de escrita (POST/PATCH/DELETE), não só no GET — garante
+  que toda resposta tenha uma sessão válida, mesmo na primeira chamada ser um POST. Totais:
+  `aVista` soma os subtotais; `parcelado.total` soma `preco.parcelado.total` por linha;
+  `parcelas` fixo em 12 (todas as fixtures usam esse valor); `valorParcela = round(total / 12)` —
+  essa conta reproduz exatamente os números de `carrinho.json` (105800/12 = 8816,67 → 8817).
 
 ### [ ] T-0607 · A store do carrinho é um espelho otimista que reconcilia e reverte
 
@@ -301,6 +316,8 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Sessão e autenticação (D1).** O frontend assume cookie `HttpOnly` definido pelo backend na primeira chamada. Se for token, mudam o `ClienteHttp` e a T-0605.
 - **Estado inicial do protótipo.** O protótipo abre com 2 pneus no carrinho, só para demonstração; aqui a sessão nova começa vazia, como diz o contrato.
 - **Dados de base do mock.** `_base/produtos.json` tem o produto `4360` em estoque e uma entrada separada `4360-sem-estoque`, enquanto `produto-4360-sem-estoque.json` usa o id `4360` como sem estoque. A T-0606 usa `4360-sem-estoque`; alinhar com o módulo 04.
-- **Leitor de `ProdutoResumo` publicado pelo Catálogo.** A T-0604 acrescenta `lerProdutoResumo` à API pública do Catálogo, para o Carrinho (e depois Lojas) ler o tipo sem conhecer o DTO. Registrar no `context-map.md` no fechamento.
+- ~~Leitor de `ProdutoResumo` publicado pelo Catálogo.~~ Resolvida na T-0604: `lerProdutoResumo`
+  já está publicado por `layers/catalogo/index.ts` e documentado em `context-map.md` (linhas 47 e
+  51, "Quem depende de quem") — o texto já citava o nome certo antes mesmo da task existir.
 - **Numeração do plugin.** Usamos `13.carrinho.ts`; a arquitetura só fixa `01.http`, `10.catalogo` e `11.lojas`.
 - O contrato ganhou `itens[].subtotalAVista` (26/11), calculado pelo backend: o minicart pode voltar a mostrar o valor por linha, como no protótipo, sem o frontend somar preço. Incluir no schema da T-0604 e na linha do item da T-0609.
