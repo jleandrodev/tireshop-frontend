@@ -26,7 +26,9 @@ test.describe('página da categoria: computador', () => {
     )
     expect(colunas).toBe(3)
 
-    const primeiraLegend = page.locator('.ts-filtros__grupo legend').first()
+    const primeiraLegend = page
+      .locator('.ts-categoria__lateral .ts-filtros__grupo legend')
+      .first()
     await expect(primeiraLegend).toHaveText('Aro')
   })
 
@@ -34,7 +36,12 @@ test.describe('página da categoria: computador', () => {
     await page.goto('/c/pneus-para-carros')
     await page.waitForLoadState('networkidle')
 
-    await page.locator('.ts-filtros__opcao', { hasText: 'Aro 17' }).locator('input').check()
+    // `.ts-categoria__lateral`: no computador, o painel do celular (T-0317) também existe no
+    // DOM (só escondido por CSS) — sem este escopo, o mesmo rótulo casa com os dois painéis.
+    await page
+      .locator('.ts-categoria__lateral .ts-filtros__opcao', { hasText: 'Aro 17' })
+      .locator('input')
+      .check()
     await page.waitForLoadState('networkidle')
 
     await expect(page).toHaveURL(/aro=17/)
@@ -48,9 +55,15 @@ test.describe('página da categoria: computador', () => {
     await page.goto('/c/pneus-para-carros?aro=17')
     await page.waitForLoadState('networkidle')
 
-    await page.locator('.ts-filtros__opcao', { hasText: 'Hankook' }).locator('input').check()
+    await page
+      .locator('.ts-categoria__lateral .ts-filtros__opcao', { hasText: 'Hankook' })
+      .locator('input')
+      .check()
     await page.waitForLoadState('networkidle')
-    await page.locator('.ts-filtros__opcao', { hasText: 'Fortune' }).locator('input').check()
+    await page
+      .locator('.ts-categoria__lateral .ts-filtros__opcao', { hasText: 'Fortune' })
+      .locator('input')
+      .check()
     await page.waitForLoadState('networkidle')
 
     await expect(page).toHaveURL(/marca=hankook/)
