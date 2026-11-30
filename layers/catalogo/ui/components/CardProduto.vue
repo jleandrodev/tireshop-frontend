@@ -74,7 +74,13 @@ function caminhoSeloFrete(): string {
         </p>
       </div>
       <div v-if="produto.frete" class="ts-card__frete">
-        <img class="ts-selo-frete" :src="caminhoSeloFrete()" :alt="seloFrete(produto)" />
+        <img
+          class="ts-selo-frete"
+          :src="caminhoSeloFrete()"
+          width="196"
+          height="44"
+          :alt="seloFrete(produto)"
+        />
       </div>
       <div class="ts-card__acao">
         <Botao

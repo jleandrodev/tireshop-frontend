@@ -64,7 +64,16 @@ const ALVO_MINIMO_PX = 44
 // escolher"/"Também vendemos") são de propósito (T-0219, CA-02-03: "pelo menos 24 px") —
 // computador, mouse, painel com dezenas de aros por departamento; 44px inflaria o painel sem
 // ajudar quem usa teclado ou toque (o painel nem abre no celular, que tem a gaveta).
-const EXCECOES_ALVO_PEQUENO = ['.ts-carrossel__ponto', '.ts-mega__aros a', '.ts-mega__grupo a']
+// `.ts-filtros__opcao input` é a caixinha de 20px do protótipo (T-0316): o alvo de toque de
+// verdade é o `<label class="ts-filtros__opcao">` que a envolve (`min-height: var(--ts-tap)`,
+// clique em qualquer parte do `<label>` marca o checkbox — comportamento nativo do HTML), não o
+// `<input>` isolado, que é o que este checador mede.
+const EXCECOES_ALVO_PEQUENO = [
+  '.ts-carrossel__ponto',
+  '.ts-mega__aros a',
+  '.ts-mega__grupo a',
+  '.ts-filtros__opcao input',
+]
 
 async function conferirAlvosDeToque(page: Page): Promise<void> {
   const alvos = await page
