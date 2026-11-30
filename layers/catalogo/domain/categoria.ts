@@ -1,9 +1,10 @@
-import type { HtmlSeguro, Slug } from '#layers/shared'
+import type { HtmlSeguro, Migalha, Slug } from '#layers/shared'
 
-// T-0307/T-0310 · REQ-03-01, REQ-03-16 (docs/domain/catalogo.md): a categoria (departamento, aro,
-// medida ou marca) que abre a listagem. Tipo passivo, mesmo padrão de `ProdutoResumo` — sem
-// invariante própria (o `slug` já vem validado). Título, arte, busca pré-preenchida, migalhas,
-// FAQ e SEO entram quando a task que os mostrar precisar (ex.: a página da categoria).
+// T-0307/T-0310/T-0316 · REQ-03-01, REQ-03-16 (docs/domain/catalogo.md): a categoria
+// (departamento, aro, medida ou marca) que abre a listagem. Tipo passivo, mesmo padrão de
+// `ProdutoResumo` — sem invariante própria (o `slug` já vem validado). `titulo` e `migalhas`
+// entraram na T-0316, para o topo da página; arte, busca pré-preenchida, FAQ e SEO continuam
+// fora até a tela que os precisar.
 export type TipoDeCategoria = 'departamento' | 'aro' | 'medida' | 'marca'
 
 export type DepartamentoDaCategoria = {
@@ -20,6 +21,8 @@ export type TextoDeApoioDaCategoria = {
 export type Categoria = {
   readonly slug: Slug
   readonly tipo: TipoDeCategoria
+  readonly titulo: string
+  readonly migalhas: readonly Migalha[]
   readonly departamento?: DepartamentoDaCategoria
   readonly textoApoio?: TextoDeApoioDaCategoria
 }

@@ -37,6 +37,7 @@ type DadosDaListagem = { lista: ListaDeProdutos | null; erro: ErroDeCatalogo | n
 export function useListagem(categoria: string): {
   criterio: ComputedRef<CriterioDeListagem>
   lista: ComputedRef<ListaDeProdutos | null>
+  erro: ComputedRef<ErroDeCatalogo | null>
   estado: ComputedRef<EstadoDaListagem>
   atualizando: ComputedRef<boolean>
   alternar: (chave: string, valor: string) => void
@@ -70,6 +71,7 @@ export function useListagem(categoria: string): {
   return {
     criterio: computed(() => criterio.value),
     lista: computed(() => data.value?.lista ?? null),
+    erro: computed(() => data.value?.erro ?? null),
     estado: computed(() => {
       if (status.value === 'pending' && !data.value) return 'carregando'
       if (data.value?.erro) return 'erro'

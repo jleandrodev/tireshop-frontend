@@ -146,6 +146,7 @@ describe('useListagem', () => {
     await flushPromises()
 
     expect(listagem.estado.value).toBe('erro')
+    expect(listagem.erro.value?.tipo).toBe('ErroDeRede')
   })
 
   test('durante a nova busca, mantém a lista anterior e marca atualizando', async () => {

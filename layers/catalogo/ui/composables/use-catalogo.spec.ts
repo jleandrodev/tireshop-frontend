@@ -65,7 +65,12 @@ describe('useCatalogo (composable)', () => {
     const produtoRepository = criarProdutoRepositoryFalso()
     const lista = umaLista()
     produtoRepository.programarSucesso(lista)
-    const categoria: Categoria = { slug: umSlug('pneus-para-carros'), tipo: 'departamento' }
+    const categoria: Categoria = {
+      slug: umSlug('pneus-para-carros'),
+      tipo: 'departamento',
+      titulo: 'Pneus para carros',
+      migalhas: [],
+    }
     const categoriaRepository = umaCategoriaRepositoryFalsa(categoria)
 
     const wrapper = await montar(produtoRepository, categoriaRepository)

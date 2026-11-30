@@ -22,7 +22,12 @@ function umRepositorioFalso(categoria: Categoria | undefined): CategoriaReposito
 
 describe('obterCategoria', () => {
   test('devolve a categoria pelo slug', async () => {
-    const categoria: Categoria = { slug: umSlug('pneus-para-carros'), tipo: 'departamento' }
+    const categoria: Categoria = {
+      slug: umSlug('pneus-para-carros'),
+      tipo: 'departamento',
+      titulo: 'Pneus para carros',
+      migalhas: [],
+    }
     const repositorio = umRepositorioFalso(categoria)
 
     const resultado = await obterCategoria(repositorio, umSlug('pneus-para-carros'))

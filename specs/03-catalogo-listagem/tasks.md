@@ -457,7 +457,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Fora do escopo:** componentes.
 - **Depende de:** T-0312
 
-### [ ] T-0316 · A página da categoria monta topo, facetas, vitrine e paginação
+### [x] T-0316 · A página da categoria monta topo, facetas, vitrine e paginação — 2026-11-30
 
 - **Requisito:** REQ-03-01, REQ-03-02, REQ-03-10, REQ-03-12, REQ-03-13, REQ-03-14, REQ-03-16
 - **Camada:** ui
@@ -472,6 +472,42 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Arquivos:** `app/pages/c/[slug].vue`, `layers/catalogo/ui/components/{TopoCategoria,VitrineProdutos,OrdenacaoListagem}.vue`, `tests/e2e/listagem.spec.ts`
 - **Fora do escopo:** painel do celular (T-0317), metadados (T-0318).
 - **Depende de:** T-0311, T-0313, T-0314, T-0315, T-0205 (layout padrão)
+- **Decisões:** bloqueio real descoberto só ao renderizar a primeira página com dado de verdade
+  (mesma categoria de achado que o comentário da T-0205 já previa): `Dinheiro`, `Preco`, `Slug` e
+  `HtmlSeguro` também são classes de construtor privado, como `Imagem` — qualquer uma delas num
+  campo de `useAsyncData` (o preço de cada `ProdutoResumo`; o `slug`/`textoApoio.html` da
+  `Categoria`) derrubava o SSR com "Cannot stringify arbitrary non-POJOs". `app/plugins/00.payload.ts`
+  ganhou o reducer/reviver das quatro, no mesmo padrão de `Imagem` (T-0205); `Preco` devolve
+  `Dinheiro` de dentro do próprio reducer — o devalue repete a redução para os valores aninhados.
+  `Categoria` (T-0307/T-0310) ganhou `titulo` e `migalhas` (aditivo; os testes aprovados de
+  `categoria.spec.ts`/`obter-categoria.spec.ts`/`use-catalogo.spec.ts` só precisaram do literal de
+  teste completado, não de asserção alterada) — o topo da página precisa do título e das
+  migalhas, que a T-0310 tinha deixado de fora. O mapper (`categoria.mapper.ts`) os preenche, com
+  1 teste novo em `http-categoria-repository.spec.ts` (os 12 antigos, intocados).
+  `useListagem` (T-0315) ganhou `erro: ComputedRef<ErroDeCatalogo|null>` (aditivo) — `VitrineProdutos`
+  precisa do erro de verdade pra `EstadoDeErro`, não só do `estado`.
+  Achado de acessibilidade pré-existente (T-0313, não desta task): o GIF do selo de frete em
+  `CardProduto.vue` não tinha `width`/`height` — só apareceu agora porque `conferirInvariantes`
+  nunca tinha rodado contra um card de verdade. Corrigido aqui (196×44, o tamanho real dos dois
+  GIFs em `public/img/selos/`).
+  `.ts-filtros__opcao input` (checkbox de 20px) entrou nas exceções de `tests/e2e/_invariantes.ts`:
+  o alvo de toque de 44px é o `<label>` que o envolve (clique nele marca o checkbox, padrão nativo
+  do HTML), não o `<input>` isolado, que é o que o checador mede — mesmo princípio das exceções já
+  nomeadas da T-0111/T-0219, sem mudar a lógica do checador.
+  `app/assets/css/catalogo.css` já existia por completo desde a T-0005 (bulk copy do protótipo,
+  REQ-00-04) — só nunca tinha sido importado por nenhuma página (`nuxt.config.ts` já previa isto:
+  folha por página, não o `css:` global). Esta task é a primeira a importá-lo
+  (`import '~/assets/css/catalogo.css'` na própria página). Cheguei a substituí-lo por um
+  subconjunto menor antes de notar, pelo `git log`, que o arquivo já era o protótipo inteiro —
+  revertido para o original, intocado.
+  Hero (arte do banner) e a caixa `.ts-categoria__filtro` (o widget de busca do módulo 05) ficam
+  fora: nenhuma CA desta task os exige, e `Categoria` ainda não mapeia `arte`.
+  Página sem CA explícito testado: categoria do tipo `medida`/`aro` (CA-03-05, só a faceta some
+  por ter 1 opção — já funciona por `facetasExibiveis`, T-0305) não ganhou teste próprio aqui, só
+  o que as bullets desta task pedem.
+  Verificação local: `tests/e2e/listagem.spec.ts` (10/10 no projeto computador), a suíte e2e
+  inteira (98 passando, 28 puladas por projeto — sem regressão), a suíte de unidade inteira
+  (1176/1176), `typecheck`, `lint` e `format:check` (0 erros).
 
 ### [ ] T-0317 · No celular, a barra fixa abre o painel de filtros
 
