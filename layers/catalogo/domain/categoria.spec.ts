@@ -8,7 +8,14 @@ import { abaInicialDaBusca, type Categoria } from './categoria'
 function umaCategoria(tipo: Categoria['tipo']): Categoria {
   const resultado = Slug.de('pneus-para-carros')
   if (!resultado.ok) throw new Error('slug de prova inválido')
-  return { slug: resultado.valor, tipo, titulo: 'Pneus para carros', migalhas: [] }
+  return {
+    slug: resultado.valor,
+    tipo,
+    titulo: 'Pneus para carros',
+    migalhas: [],
+    seo: { titulo: 'Pneus para carros | TireShop', descricao: 'desc' },
+    faq: [],
+  }
 }
 
 describe('abaInicialDaBusca', () => {

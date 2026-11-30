@@ -151,4 +151,23 @@ test.describe('página da categoria: computador', () => {
     await page.waitForLoadState('networkidle')
     await expect(conferirInvariantes(page)).resolves.toBeUndefined()
   })
+
+  test('T-0318: H1 único, texto de apoio em H2 e JSON-LD válido, já no HTML do servidor', async ({
+    request,
+  }) => {
+    const resposta = await request.get('/c/pneus-para-carros')
+    const html = await resposta.text()
+
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1)
+    expect(html).toMatch(/<h2[^>]*>\s*Pneus para carros: o que saber antes de comprar\s*<\/h2>/)
+
+    const blocos = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)]
+    expect(blocos.length).toBeGreaterThan(0)
+    const tipos = blocos.map((bloco) => JSON.parse(bloco[1]!)['@type'])
+    expect(tipos).toContain('BreadcrumbList')
+    expect(tipos).toContain('FAQPage')
+
+    expect(html).toContain('rel="canonical"')
+    expect(html).not.toMatch(/canonical"[^>]*ordem=/)
+  })
 })
