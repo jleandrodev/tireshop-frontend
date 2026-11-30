@@ -387,7 +387,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   também a suíte inteira (1158/1158). Não verificado: o card ainda não foi visto no navegador —
   isso entra quando alguma página o usar de verdade (T-0316); e2e e build ficam para o CI do PR.
 
-### [ ] T-0314 · `FacetasListagem` marca, conta e limpa
+### [x] T-0314 · `FacetasListagem` marca, conta e limpa — 2026-11-30
 
 - **Requisito:** REQ-03-05, REQ-03-06, REQ-03-08
 - **Camada:** ui
@@ -402,6 +402,24 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Arquivos:** `layers/catalogo/ui/components/FacetasListagem.vue`, `FacetasListagem.spec.ts`
 - **Fora do escopo:** o painel em si (T-0317).
 - **Depende de:** T-0305
+- **Decisões:** o componente chama `facetasExibiveis`/`marcada` (T-0305) por dentro — props
+  `facetas: readonly Faceta[]` (bruto) e `criterio: CriterioDeListagem`, não a lista já filtrada;
+  "faceta com uma opção só" e "opção com total 0" ficam escondidas porque é isso que
+  `facetasExibiveis` já decide, não uma regra duplicada aqui. "Limpar" usa `criterio.temFiltro()`
+  (T-0304) e só emite `limpar` — quem de fato limpa o critério é quem escuta o evento (T-0315).
+  Classes `ts-filtros*` do protótipo (`portal/alta-fidelidade/css/catalogo.css`, achado ao
+  procurar onde ficam as classes de filtro — é uma folha por página, `nuxt.config.ts` já avisa
+  que elas "ficam em app/assets/css/ para import explícito de cada página", diferente de
+  `componentes.css`, que é global) — a folha ainda não existe no projeto; entra com a task que
+  monta a página e a importa (T-0316/T-0317). "Cada label com 44px" não é verificável num teste
+  de unidade sem CSS carregado: o teste confere a classe (`ts-filtros__opcao`, que a folha do
+  protótipo define com `min-height: var(--ts-tap)`); o pixel de verdade é conferido pela
+  invariante genérica `conferirInvariantes` (`tests/e2e/_invariantes.spec.ts`, já existente)
+  assim que este componente aparecer numa página de verdade. `prefixo` entra em todo id/`for`
+  gerado, para a lateral e o painel do celular (T-0317) coexistirem na mesma página sem
+  duplicar id.
+  Verificação local: `FacetasListagem.spec.ts` (8/8), o módulo Catálogo inteiro (111/111),
+  `typecheck`, `lint` e `format:check` (0 erros). E2E e build ficam para o CI do PR.
 
 ### [ ] T-0315 · `useListagem` mantém critério, URL e resultado em sincronia
 
