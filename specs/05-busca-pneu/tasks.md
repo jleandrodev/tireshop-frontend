@@ -290,7 +290,7 @@ outras não são afetadas.
   navegador: ainda não há página que monte `FiltroPneus` (entra na T-0512); e2e e build ficam
   para o CI do PR.
 
-### [ ] T-0509 · A aba "Por veículo" encadeia marca, modelo, versão e medida **(contrato em proposta)**
+### [x] T-0509 · A aba "Por veículo" encadeia marca, modelo, versão e medida **(contrato em proposta)** · 2026-11-30
 
 - **Requisito:** REQ-05-05, REQ-05-12
 - **Camada:** ui
@@ -307,6 +307,37 @@ outras não são afetadas.
 - **Arquivos:** `layers/catalogo/ui/components/PainelPorVeiculo.vue`, `PainelPorVeiculo.spec.ts`, `FiltroPneus.vue`
 - **Fora do escopo:** busca de modelo por digitação.
 - **Depende de:** T-0508
+- **Decisões:** `PainelPorVeiculo` recebe `veiculos`/`estado`/`ativo` por prop e só emite
+  `carregar`/`buscar` — mesmo padrão de apresentação pura de `PainelPorMedida`/`PainelPorAro`
+  (T-0508); `useBuscaPneu().carregarVeiculos` continua só na página (T-0512).
+  `useBuscaPneu.carregarVeiculos` (T-0507) não limpa `veiculos.modelos`/`versoes` antigos
+  enquanto a nova busca está no ar — sem tratar isso aqui, trocar a marca deixaria o Modelo
+  antigo selecionável por um instante com dados de outro fabricante. Corrigido com dois flags
+  locais (`modelosDesatualizados`/`versoesDesatualizadas`): marcados na hora da troca (não só
+  quando a resposta chega) e limpos quando `veiculos` muda de verdade — sem isto, o teste "trocar
+  a marca" não passava, porque a prop `veiculos` do teste não muda sozinha só por trocar o valor
+  de um select.
+  `tentarDeNovo` não é um evento próprio: o botão "Tentar de novo" repete, via `carregar`, o
+  ÚLTIMO filtro pedido (`ultimoFiltroPedido`) — a falha pode ter acontecido pedindo os modelos ou
+  as versões, não só os fabricantes; reemitir sempre o filtro vazio reiniciaria a cascata errado.
+  "Versão e ano" e "Medida" codificam o valor do `<option>` como o próprio texto mostrado
+  (`"1.8 · 2014 a 2017"`, `Medida.rotulo` = `"225/45 R17"`) — únicos dentro da lista de cada
+  select, sem precisar de um índice separado.
+  `FiltroPneus` ganhou `veiculos`/`estadoDeVeiculos` (opcionais, com `?? null`/`?? 'ocioso'`) e
+  `carregarVeiculos` (emit) — aditivo: os testes de T-0508 que não passam essas props continuam
+  passando sem alteração. Um novo `abaAtiva` (por `@mudar` do `Guias`) existe só para
+  `PainelPorVeiculo` saber quando a aba foi aberta a primeira vez.
+  Mensagem de falha ("Não foi possível carregar os veículos.") não está definida na spec (só
+  "Mensagem + Tentar de novo", REQ-05-12/spec.md linha 116) — premissa própria, no mesmo padrão
+  da mensagem de medida/aro ("Não foi possível carregar as medidas."); registrado aqui porque é
+  decisão de texto, não de requisito.
+  Os números do teste (28→2 fabricantes de prova, 7 modelos, "1.8 · 2014 a 2017", 225/45 R17) são
+  os de `mocks/fixtures/busca-veiculos.json` (mesma fixture real de T-0506/T-0507), copiados como
+  literais porque o painel não lê fixture — só recebe `OpcoesDeVeiculo` por prop.
+  Verificação local: `PainelPorVeiculo.spec.ts` (11/11), `FiltroPneus.spec.ts` (11/11, sem
+  alteração), a suíte de unidade inteira (74 arquivos, 1260/1260), `typecheck`, `lint` (0 erros)
+  e `format:check`. Não renderizado no navegador (`FiltroPneus` ainda não está em nenhuma
+  página, T-0512); e2e e build ficam para o CI do PR.
 
 ### [ ] T-0510 · `FiltroPneusCompacto` cabe em uma linha
 

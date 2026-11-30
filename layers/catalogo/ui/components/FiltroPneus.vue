@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { SelecaoDeBusca } from '../../application/resolver-busca'
+import type { FiltroDeVeiculo, OpcoesDeVeiculo } from '../../domain/opcoes-de-veiculo'
 import type { OpcoesDeMedida } from '../../domain/opcoes-de-medida'
-import type { EstadoDaBuscaDeMedida } from '../composables/use-busca-pneu'
+import type { EstadoDaBuscaDeMedida, EstadoDosVeiculos } from '../composables/use-busca-pneu'
 
-// T-0508 · REQ-05-01, REQ-05-02, REQ-05-03, REQ-05-04, REQ-05-07, REQ-05-09, REQ-05-12: o filtro
-// completo da busca por pneu, em abas (`Guias`, T-0110). Puramente de apresentação — `opcoes` e
-// `estado` chegam por prop, `useBuscaPneu` (T-0507) é chamado pela página (T-0512), fora do
-// escopo aqui. "Por veículo" é só a aba (sem painel: `PainelPorVeiculo` é da T-0509).
-// `estado === 'erro'` troca as abas inteiras pela mensagem — sem `opcoes`, nenhum dos três modos
-// funciona, mesma mensagem da T-0505/REQ-05-12 ("Não foi possível carregar as medidas.").
+// T-0508/T-0509 · REQ-05-01, REQ-05-02, REQ-05-03, REQ-05-04, REQ-05-05, REQ-05-07, REQ-05-09,
+// REQ-05-12: o filtro completo da busca por pneu, em abas (`Guias`, T-0110). Puramente de
+// apresentação — `opcoes`/`estado`/`veiculos`/`estadoDeVeiculos` chegam por prop, `useBuscaPneu`
+// (T-0507) é chamado pela página (T-0512), fora do escopo aqui.
+// `estado === 'erro'` troca as abas de medida/aro (dependem da mesma `opcoes`) pela mensagem —
+// a aba de veículo tem a própria falha isolada (REQ-05-12), tratada dentro de `PainelPorVeiculo`.
+// `abaAtiva` (por `@mudar` do `Guias`) existe só para `PainelPorVeiculo` saber quando foi aberta
+// a primeira vez — "os fabricantes só são pedidos quando a aba é aberta pela primeira vez".
 const props = defineProps<{
   opcoes: OpcoesDeMedida | null
   estado: EstadoDaBuscaDeMedida
+  veiculos?: OpcoesDeVeiculo | null
+  estadoDeVeiculos?: EstadoDosVeiculos
   inicial?: { largura?: number; altura?: number; aro?: string }
   prefixo?: string
 }>()
@@ -20,6 +25,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   buscar: [selecao: SelecaoDeBusca]
   tentarDeNovo: []
+  carregarVeiculos: [filtro: FiltroDeVeiculo]
 }>()
 
 const GUIAS = [
@@ -31,6 +37,8 @@ const GUIAS = [
 const guiaInicial = computed(() =>
   props.inicial?.aro !== undefined && props.inicial.largura === undefined ? 'aro' : 'medida',
 )
+
+const abaAtiva = ref<string>(guiaInicial.value)
 </script>
 
 <template>
@@ -46,7 +54,13 @@ const guiaInicial = computed(() =>
       <p>Não foi possível carregar as medidas.</p>
       <button type="button" @click="emit('tentarDeNovo')">Tentar de novo</button>
     </template>
-    <Guias v-else :guias="GUIAS" v-bind="{ ariaLabel: 'Como buscar' }" :guia-inicial="guiaInicial">
+    <Guias
+      v-else
+      :guias="GUIAS"
+      v-bind="{ ariaLabel: 'Como buscar' }"
+      :guia-inicial="guiaInicial"
+      @mudar="abaAtiva = $event"
+    >
       <template #medida>
         <PainelPorMedida
           :opcoes="opcoes"
@@ -60,6 +74,16 @@ const guiaInicial = computed(() =>
           :opcoes="opcoes"
           :inicial="inicial"
           :prefixo="prefixo"
+          @buscar="emit('buscar', $event)"
+        />
+      </template>
+      <template #veiculo>
+        <PainelPorVeiculo
+          :veiculos="veiculos ?? null"
+          :estado="estadoDeVeiculos ?? 'ocioso'"
+          :ativo="abaAtiva === 'veiculo'"
+          :prefixo="prefixo"
+          @carregar="emit('carregarVeiculos', $event)"
           @buscar="emit('buscar', $event)"
         />
       </template>
