@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { rotas } from '#layers/shared'
 import type { SelecaoDeBusca } from '../../application/resolver-busca'
 import type { OpcoesDeMedida } from '../../domain/opcoes-de-medida'
+import { useCascataDeMedida } from '../composables/use-cascata-de-medida'
 
-// T-0508 · REQ-05-01, REQ-05-02, REQ-05-03, REQ-05-04, REQ-05-09: a cascata largura → altura →
-// aro, puramente de apresentação (`opcoes` e `estado` chegam por prop — quem chama `useBuscaPneu`
-// é a página, T-0512). Os refs são `string` (não `number`) porque o placeholder (`value=""`) e as
-// opções reais precisam viver no mesmo tipo pro `v-model` comparar sem ambiguidade; a conversão
-// pro domínio só acontece em `enviar`.
+// T-0508 · REQ-05-01, REQ-05-02, REQ-05-03, REQ-05-04, REQ-05-09: puramente de apresentação
+// (`opcoes` chega por prop — quem chama `useBuscaPneu` é a página, T-0512). A cascata largura →
+// altura → aro é `useCascataDeMedida` (T-0510) — a mesma de `FiltroPneusCompacto`, sem duplicar.
 const props = defineProps<{
   opcoes: OpcoesDeMedida | null
   inicial?: { largura?: number; altura?: number; aro?: string }
@@ -18,34 +17,21 @@ const props = defineProps<{
 const emit = defineEmits<{ buscar: [selecao: SelecaoDeBusca] }>()
 
 const prefixo = computed(() => props.prefixo ?? '')
-const largura = ref(props.inicial?.largura !== undefined ? String(props.inicial.largura) : '')
-const altura = ref(props.inicial?.altura !== undefined ? String(props.inicial.altura) : '')
-const aro = ref(props.inicial?.aro ?? '')
-
-watch(largura, () => {
-  altura.value = ''
-  aro.value = ''
-})
-watch(altura, () => {
-  aro.value = ''
-})
-
-const alturas = computed(() =>
-  largura.value !== '' ? (props.opcoes?.alturasDe(Number(largura.value)) ?? []) : [],
-)
-const aros = computed(() =>
-  largura.value !== '' && altura.value !== ''
-    ? (props.opcoes?.arosDe(Number(largura.value), Number(altura.value)) ?? [])
-    : [],
-)
-
-const larguraTravada = computed(() => !props.opcoes)
-const alturaTravada = computed(() => !props.opcoes || largura.value === '')
-const aroTravada = computed(() => !props.opcoes || altura.value === '')
+const {
+  largura,
+  altura,
+  aro,
+  alturas,
+  aros,
+  larguraTravada,
+  alturaTravada,
+  aroTravada,
+  selecaoAtual,
+} = useCascataDeMedida(() => props.opcoes, props.inicial)
 
 function enviar(): void {
-  if (largura.value === '' || altura.value === '' || aro.value === '') return
-  emit('buscar', { largura: Number(largura.value), altura: Number(altura.value), aro: aro.value })
+  const selecao = selecaoAtual()
+  if (selecao) emit('buscar', selecao)
 }
 </script>
 
