@@ -26,9 +26,7 @@ test.describe('página da categoria: computador', () => {
     )
     expect(colunas).toBe(3)
 
-    const primeiraLegend = page
-      .locator('.ts-categoria__lateral .ts-filtros__grupo legend')
-      .first()
+    const primeiraLegend = page.locator('.ts-categoria__lateral .ts-filtros__grupo legend').first()
     await expect(primeiraLegend).toHaveText('Aro')
   })
 
