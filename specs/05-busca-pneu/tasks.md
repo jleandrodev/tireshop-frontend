@@ -69,7 +69,7 @@ outras não são afetadas.
   para o CI do PR (task isolada, sem tocar shared/kernel).
 - **Depende de:** T-0301
 
-### [ ] T-0503 · A porta `BuscaPneuGateway` e os casos de uso `listarOpcoesDeMedida` e `listarVeiculos`
+### [x] T-0503 · A porta `BuscaPneuGateway` e os casos de uso `listarOpcoesDeMedida` e `listarVeiculos` — 2026-11-30
 
 - **Requisito:** REQ-05-05, REQ-05-13
 - **Camada:** aplicação
@@ -84,6 +84,18 @@ outras não são afetadas.
 - **Arquivos:** `layers/catalogo/domain/portas.ts`, `domain/opcoes-de-veiculo.ts`, `application/listar-opcoes-de-medida.ts`, `application/listar-veiculos.ts`, `application/listar-opcoes-de-busca.spec.ts`, `application/__falsos__/busca-pneu-gateway-falso.ts`
 - **Fora do escopo:** cache (é da composição, T-0507).
 - **Depende de:** T-0501
+- **Decisões:** nomes diferentes entre a porta e o caso de uso, mesmo padrão de
+  `CategoriaRepository.obter`/`obterCategoria` — `BuscaPneuGateway.obterOpcoesDeMedida`/
+  `obterVeiculos` (genérico) vs. `listarOpcoesDeMedida`/`listarVeiculos` (o nome que a tela usa).
+  `modelo` sem `fabricante` vira `Result` de falha (`FiltroDeVeiculoInvalido`), não lançamento —
+  mesma forma de erro do resto do caso de uso, nunca dois jeitos de reportar falha na mesma
+  função; a cascata não tem como responder um modelo sem saber o fabricante (o mesmo modelo
+  existe em fabricantes diferentes). `VersaoDeVeiculo.medidas` é `readonly Medida[]` (o VO já
+  validado, T-0301), não um DTO — o mapeamento HTTP (quando o contrato de veículos for
+  confirmado) fica para a task que montar o adaptador.
+  Verificação local: `listar-opcoes-de-busca.spec.ts` (6/6), o módulo Catálogo inteiro
+  (153/153), `typecheck`, `lint` e `format:check` (0 erros). Suíte completa e e2e ficam para o
+  CI do PR.
 
 ### [ ] T-0504 · `resolverBusca` transforma a escolha na rota de destino
 

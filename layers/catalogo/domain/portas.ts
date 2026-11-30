@@ -2,6 +2,8 @@ import type { ErroDeContrato, ErroDeRede, Result, Slug } from '#layers/shared'
 import type { Categoria } from './categoria'
 import type { CriterioDeListagem, Ordenacao } from './criterio-de-listagem'
 import type { Faceta } from './faceta'
+import type { OpcoesDeMedida } from './opcoes-de-medida'
+import type { FiltroDeVeiculo, OpcoesDeVeiculo } from './opcoes-de-veiculo'
 import type { ProdutoResumo } from './produto-resumo'
 
 // T-0306/T-0307 · REQ-03-02, REQ-03-06 (docs/domain/catalogo.md): as portas de saída do
@@ -43,4 +45,10 @@ export type CategoriaNaoEncontrada = {
 
 export type CategoriaRepository = {
   obter: (slug: Slug) => Promise<Result<Categoria, CategoriaNaoEncontrada | ErroDeCatalogo>>
+}
+
+// T-0503 · REQ-05-05, REQ-05-13 (contrato em proposta, na parte de veículos): a busca por pneu.
+export type BuscaPneuGateway = {
+  obterOpcoesDeMedida: () => Promise<Result<OpcoesDeMedida, ErroDeCatalogo>>
+  obterVeiculos: (filtro?: FiltroDeVeiculo) => Promise<Result<OpcoesDeVeiculo, ErroDeCatalogo>>
 }
