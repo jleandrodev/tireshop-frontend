@@ -497,7 +497,7 @@ outras não são afetadas.
   como a mesma instabilidade sob concorrência já documentada (T-0120/CA-03-02): passam isoladas,
   sem nenhuma mudança desta task envolvida.
 
-### [ ] T-0513 · A busca de pneu funciona com teclado, no computador e no celular
+### [x] T-0513 · A busca de pneu funciona com teclado, no computador e no celular · 2026-11-30
 
 - **Requisito:** REQ-05-01, REQ-05-03, REQ-05-05, REQ-05-06, REQ-05-07, REQ-05-10, REQ-05-12
 - **Camada:** e2e
@@ -514,6 +514,45 @@ outras não são afetadas.
 - **Arquivos:** `tests/e2e/busca-pneu.spec.ts`, `tests/e2e/_paginas-de-prova/filtro-compacto.vue`
 - **Fora do escopo:** regressão visual da Home; o primeiro campo acima da dobra no celular (regra da Home, módulo 09).
 - **Depende de:** T-0509, T-0510, T-0511, T-0512, T-0010
+- **Decisões:** `/_prova/filtro-compacto` (novo, registrado em `nuxt.config.ts` junto de
+  `/_prova/kernel`/`/_prova/erro`/`/_prova/barra-fixa`, T-0120/T-0213/T-0219) — `layout: false`
+  (sem cabeçalho/rodapé reais, mesmo motivo da T-0219), chama `useBuscaPneu()` de verdade (não
+  dado fingido): mede altura/largura reais do `FiltroPneusCompacto` fora de uma página de
+  produto/política que ainda não existe (módulos 04/10/11).
+  **Mais uma regressão real, achada só rodando o e2e** (nenhuma task de T-0508 a T-0510 tinha
+  mostrado o filtro completo numa página de verdade além da T-0512 — o compacto, nunca): o link
+  "Buscar por aro ou veículo" (`.ts-filtro-compacto__mais`, dentro de `.ts-filtro-compacto__linha
+  { display: flex }`) tinha o MESMO problema de blockificação já corrigido na T-0512 pro
+  `.ts-filtro__ajuda` — corrigido igual (`display: inline-flex; align-items: center;
+  min-height: 44px`).
+  **CA-05-10 não dá pra testar de ponta a ponta do jeito que o enunciado sugere, e isso é
+  decisão de detalhe (não de requisito), registrada aqui**: na página da categoria,
+  `useBuscaPneu({ lazy: false })` (T-0512) faz a busca de `/busca/medidas` inteira dentro do
+  processo do servidor (`fetch` simples do Node, não `$fetch`, T-0205) — confirmado com
+  `page.on('request', …)` que o navegador nunca vê essa chamada, mesmo com `page.route` armado
+  (lista vazia). Diferente da busca do cabeçalho (T-0511, `lazy: true`, roda no navegador, onde
+  `page.route` funciona). `CriterioDeListagem` (T-0304) repassa `_falha`/`_atraso` da URL da
+  página pra `/produtos` sem querer (trata chave desconhecida como faceta); `BuscaPneuGateway.
+  obterOpcoesDeMedida()` não recebe parâmetro nenhum, sem repasse equivalente. O teste cobre as
+  duas pontas que dão pra verificar de verdade: o mock aceita `_falha` neste endpoint (como em
+  todos os outros), e o componente mostra a mensagem certa em erro (`FiltroPneus.spec.ts`,
+  T-0508, já cobre isso, sem precisar duplicar). **Pendência**: se um teste e2e de ponta a ponta
+  deste cenário vier a fazer falta, precisa de um jeito de repassar `_falha`/`_atraso` da rota
+  pra `useBuscaPneu`/`BuscaPneuGateway`.
+  Achado testando "cascata só oferece o que existe": o filtro de `.locator('option:not([value=""]))')`
+  por TEXTO (`hasNotText: ''`) pegava a própria opção-exemplo (texto "45", valor vazio) — o
+  exemplo da aba "Por medida" usa de propósito os MESMOS números do enunciado da task (225, 45,
+  17), então filtrar por texto nunca teria funcionado; o filtro certo é por `value`.
+  "CA-05-05" (a aba Por veículo) ganhou `page.waitForLoadState('networkidle')` depois de cada
+  escolha que pede dado novo (marca → modelos; modelo → versões) — achado rodando a suíte e2e
+  inteira (não isolado): sob concorrência pesada, o `toBeEnabled()` por si só corria na frente da
+  resposta de `/busca/veiculos` que preenche as opções.
+  Verificação local: `tests/e2e/busca-pneu.spec.ts` rodado de verdade (18/18 — 9 casos ×
+  computador/celular), a suíte de unidade inteira (76 arquivos, 1275/1275 — sem teste novo, só a
+  correção de CSS), `typecheck`, `lint` (0 erros) e `format:check`. Mais uma rodada de
+  `pnpm test:e2e` inteiro: 139/141 — as 2 falhas (minha "CA-05-05" e a já conhecida
+  "conferirInvariantes… não encontrado") passaram isoladas antes do endurecimento acima, e a
+  segunda já era a mesma instabilidade sob concorrência documentada desde T-0120/T-0512.
 
 ---
 
