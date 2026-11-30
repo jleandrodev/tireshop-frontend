@@ -30,7 +30,9 @@ export type Totais = {
 const QUANTIDADE_MINIMA = 1
 const QUANTIDADE_MAXIMA = 8
 
-function validarQuantidade(quantidade: number): QuantidadeInvalida | undefined {
+// T-0603: exportada pra `alterarQuantidade` (aplicação) validar sem duplicar a regra — a
+// validação não depende do estado do carrinho, só do valor pedido.
+export function validarQuantidade(quantidade: number): QuantidadeInvalida | undefined {
   if (!Number.isInteger(quantidade)) return quantidadeInvalida('nao_inteira')
   if (quantidade < QUANTIDADE_MINIMA) return quantidadeInvalida('minimo')
   if (quantidade > QUANTIDADE_MAXIMA) return quantidadeInvalida('maximo')
