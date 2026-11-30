@@ -17,16 +17,19 @@ function umaMedida(largura: number, altura: number, aro: string): Medida {
   return resultado.valor
 }
 
+const BASE = { aviso: 'Não achou seu veículo?', ilustrativo: true }
+
 function opcoesComFabricantes(): OpcoesDeVeiculo {
-  return { fabricantes: ['Hyundai', 'Toyota'] }
+  return { ...BASE, fabricantes: ['Hyundai', 'Toyota'] }
 }
 
 function opcoesComModelos(): OpcoesDeVeiculo {
-  return { fabricantes: ['Hyundai', 'Toyota'], modelos: ['i30', 'HB20'] }
+  return { ...BASE, fabricantes: ['Hyundai', 'Toyota'], modelos: ['i30', 'HB20'] }
 }
 
 function opcoesComVersoes(): OpcoesDeVeiculo {
   return {
+    ...BASE,
     fabricantes: ['Hyundai', 'Toyota'],
     modelos: ['i30', 'HB20'],
     versoes: [{ versao: '1.8', ano: '2014 a 2017', medidas: [umaMedida(225, 45, '17')] }],

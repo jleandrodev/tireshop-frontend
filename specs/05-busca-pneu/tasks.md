@@ -126,7 +126,7 @@ outras não são afetadas.
   seleção ainda resolve — só não confere se existe produto. A pendência "Destino da busca só
   por aro" (fim deste arquivo) já cobria exatamente essa premissa antes desta task chegar.
 
-### [ ] T-0505 · `HttpBuscaPneuGateway` entende `/busca/medidas` e `/busca/veiculos`
+### [x] T-0505 · `HttpBuscaPneuGateway` entende `/busca/medidas` e `/busca/veiculos` — 2026-11-30
 
 - **Requisito:** REQ-05-13
 - **Camada:** adaptador
@@ -141,6 +141,20 @@ outras não são afetadas.
 - **Arquivos:** `layers/catalogo/adapters/http/busca.schema.ts`, `busca.mapper.ts`, `http-busca-pneu-gateway.ts`, `http-busca-pneu-gateway.spec.ts`
 - **Fora do escopo:** —
 - **Depende de:** T-0503, T-0103 (`ClienteHttp`)
+- **Decisões:** `OpcoesDeVeiculo` (T-0503) ganhou `aviso: string` e `ilustrativo: boolean`
+  (aditivo — a própria T-0503 já previa isso faltando) — os 3 testes que montavam o tipo à mão em
+  `listar-opcoes-de-busca.spec.ts` só precisaram do literal completado, nenhuma asserção mudou.
+  "Chaves de `alturasPorLargura` lidas como número" já era garantido desde a T-0501
+  (`OpcoesDeMedida.de` converte a chave string→number por dentro) — o mapper daqui só repassa o
+  DTO pra `OpcoesDeMedida.de`, sem conversão própria.
+  `paraErroDeCatalogo` (novo, só neste arquivo): `ClienteHttp.obter` devolve `ErroDoKernel`
+  (inclui `NaoEncontrado`/`ErroDeValidacao`), mas a porta só promete `ErroDeCatalogo`
+  (`ErroDeRede | ErroDeContrato`) — `/busca/*` nunca devolve 404/422 de verdade, então qualquer
+  outra coisa vira `ErroDeContrato` genérico (nunca deveria acontecer), mesmo padrão de
+  `HttpCategoriaRepository.obter` (T-0310) pro 404.
+  Verificação local: `http-busca-pneu-gateway.spec.ts` (7/7), o módulo Catálogo inteiro
+  (169/169), a suíte de unidade inteira (1224/1224), `typecheck`, `lint` e `format:check` (0
+  erros). E2E e build ficam para o CI do PR.
 
 ### [ ] T-0506 · O mock de `/busca/medidas` e de `/busca/veiculos` responde em cascata
 
