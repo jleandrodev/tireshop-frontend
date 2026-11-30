@@ -378,7 +378,7 @@ outras não são afetadas.
   Não renderizado no navegador (nenhuma página monta `FiltroPneusCompacto` ainda, módulos 04/10/
   11); e2e e build ficam para o CI do PR.
 
-### [ ] T-0511 · A busca por medida do cabeçalho leva à categoria
+### [x] T-0511 · A busca por medida do cabeçalho leva à categoria · 2026-11-30
 
 - **Requisito:** REQ-05-11
 - **Camada:** ui
@@ -393,6 +393,35 @@ outras não são afetadas.
 - **Arquivos:** `app/layouts/default.vue`, `layers/conteudo/ui/components/BuscaPorMedida.vue`, `BuscaPorMedida.spec.ts`, `SiteCabecalho.vue`, `tests/e2e/busca-cabecalho.spec.ts`
 - **Fora do escopo:** sugestões enquanto digita.
 - **Depende de:** T-0507, T-0206, T-0316 (página da categoria)
+- **Decisões:** `app/layouts/default.vue` chama `useBuscaPneu()` e liga `SiteCabecalho`'s
+  `@buscar` a `buscarPorTexto` — `mensagemDeErroDaBusca` (ref local do layout) vem do que
+  `buscarPorTexto` devolve (`string | undefined`, T-0507) e é reatribuído a cada tentativa, o que
+  já limpa a mensagem sozinho quando a nova busca funciona. `SiteCabecalho` ganhou a prop opcional
+  `mensagemDeErroDaBusca` (aditivo; `SiteCabecalho.spec.ts` não precisou de caso novo, não listado
+  no "Arquivos" da task) só pra repassar pra `BuscaPorMedida` — continua sem importar Catálogo.
+  **Achado rodando a página de verdade** (nenhum teste de unidade serializa o payload): o
+  `useBuscaPneu()` do layout roda em TODA página agora (a busca do cabeçalho existe em todas),
+  e `useAsyncData('busca-medidas', ...)` devolve uma instância de `OpcoesDeMedida` (T-0501,
+  construtor privado) — o serializador do payload do Nuxt (devalue) derrubava o SSR com "Cannot
+  stringify arbitrary non-POJOs" em QUALQUER página, não só numa nova. Corrigido com mais um par
+  `definePayloadReducer`/`definePayloadReviver` em `app/plugins/00.payload.ts` (T-0205/T-0316),
+  igual ao de `Imagem`/`Dinheiro`/`Preco`/`Slug`/`HtmlSeguro`. Como `OpcoesDeMedida` não expõe os
+  mapas internos (só métodos de consulta: `larguras()`, `alturasDe()`, `arosDe()`, `aros()`), a
+  redução reconstrói o formato de `OpcoesDeMedida.de()` varrendo largura × altura por essas
+  consultas públicas, sem acessar campo privado nem mudar a classe.
+  Desvio do ciclo de TDD, registrado aqui: a implementação (`BuscaPorMedida.vue`/`SiteCabecalho.vue`/
+  `default.vue`) foi escrita antes do `tests/e2e/busca-cabecalho.spec.ts` (o teste primeiro da
+  task), ao contrário do portão 1 de verdade — o componente ganhou a própria spec
+  (`BuscaPorMedida.spec.ts`) vermelho→verde primeiro, mas a integração via e2e só foi escrita (e
+  confirmada rodando, de verdade, as 12 combinações) depois de a ligação já estar pronta. Rodou e passou
+  (12/12: 6 casos × computador/celular) só depois do achado do payload acima.
+  Verificação local: `BuscaPorMedida.spec.ts` (3/3), `SiteCabecalho.spec.ts` (10/10, sem
+  alteração), a suíte de unidade inteira (76 arquivos, 1270/1270), `typecheck`, `lint` (0 erros)
+  e `format:check`; `tests/e2e/busca-cabecalho.spec.ts` rodado de verdade (12/12 — `bin/pnpm
+  test:e2e`, não deixado pro CI, por tocar o layout padrão); mais uma rodada de
+  `navegacao.spec.ts`/`listagem.spec.ts`/`fumaca.spec.ts`/`layout.spec.ts` (36/37 — 1 falha de
+  "CA-03-02" sob contenção de todo o lote junto, que passa isolado; mesma categoria de
+  instabilidade já documentada em `navegacao.spec.ts`/T-0120, não uma regressão desta task).
 
 ### [ ] T-0512 · A página da categoria abre com o filtro de pneus preenchido
 
