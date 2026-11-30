@@ -339,7 +339,7 @@ outras não são afetadas.
   e `format:check`. Não renderizado no navegador (`FiltroPneus` ainda não está em nenhuma
   página, T-0512); e2e e build ficam para o CI do PR.
 
-### [ ] T-0510 · `FiltroPneusCompacto` cabe em uma linha
+### [x] T-0510 · `FiltroPneusCompacto` cabe em uma linha · 2026-11-30
 
 - **Requisito:** REQ-05-10, REQ-05-12
 - **Camada:** ui
@@ -355,6 +355,28 @@ outras não são afetadas.
 - **Arquivos:** `layers/catalogo/ui/components/FiltroPneusCompacto.vue`, `FiltroPneusCompacto.spec.ts`
 - **Fora do escopo:** colocar nas páginas de produto, políticas e Sobre nós (módulos 04, 10 e 11).
 - **Depende de:** T-0508
+- **Decisões:** "a mesma lógica de cascata, sem duplicar regra" ficou mais fácil extraindo a
+  cascata largura → altura → aro de `PainelPorMedida` (T-0508) pro composable
+  `use-cascata-de-medida.ts` (novo) — `opcoes` chega como getter (`() => props.opcoes`) pro
+  composable reagir à prop de quem chama. `PainelPorMedida.vue` foi refatorado pra usar o mesmo
+  composable (comportamento idêntico — sem spec própria, continua coberto só por
+  `FiltroPneus.spec.ts`, que seguiu passando sem alteração). Não exportado em `layers/catalogo/
+  index.ts`: só os dois componentes desta layer o usam, nenhuma página chama direto (diferente de
+  `useListagem`, que pages/c/[slug].vue importa).
+  `FiltroPneusCompacto` é só de apresentação, como os outros painéis (T-0508/T-0509) — só emite
+  `buscar`; não depende da T-0507 (só da T-0508), porque quem chama `useBuscaPneu` continua
+  sendo a página.
+  Ids com prefixo próprio `c-*` (`c-largura`/`c-altura`/`c-aro`), diferente do `m-*` do filtro
+  completo — spec.md linha 132: "dois filtros na mesma página não repetem id", e aqui os DOIS
+  filtros (completo e compacto) podem coexistir na mesma página de categoria.
+  Números do teste (225 → 45/50; 225/45 → 17/18) vêm de `umasOpcoesDeMedida()` (T-0501,
+  `domain/__fabricas__/opcoes-de-medida.ts`) — já tinha exatamente esses valores, sem precisar
+  ler a fixture real de novo.
+  Verificação local: `FiltroPneusCompacto.spec.ts` (7/7), `FiltroPneus.spec.ts` (11/11) e
+  `PainelPorVeiculo.spec.ts` (11/11) sem alteração, a suíte de unidade inteira (75 arquivos,
+  1267/1267 — composable novo e compartilhado), `typecheck`, `lint` (0 erros) e `format:check`.
+  Não renderizado no navegador (nenhuma página monta `FiltroPneusCompacto` ainda, módulos 04/10/
+  11); e2e e build ficam para o CI do PR.
 
 ### [ ] T-0511 · A busca por medida do cabeçalho leva à categoria
 
