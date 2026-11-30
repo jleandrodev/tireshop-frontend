@@ -236,7 +236,7 @@ outras não são afetadas.
   mão (`bin/pnpm dev`, status 200) com o plugin servindo as três portas. E2E e build ficam para
   o CI do PR.
 
-### [ ] T-0508 · `FiltroPneus` busca por medida e por aro, em abas
+### [x] T-0508 · `FiltroPneus` busca por medida e por aro, em abas · 2026-11-30
 
 - **Requisito:** REQ-05-01, REQ-05-02, REQ-05-03, REQ-05-04, REQ-05-07, REQ-05-09, REQ-05-12
 - **Camada:** ui
@@ -253,6 +253,42 @@ outras não são afetadas.
 - **Arquivos:** `layers/catalogo/ui/components/FiltroPneus.vue`, `PainelPorMedida.vue`, `PainelPorAro.vue`, `FiltroPneus.spec.ts`
 - **Fora do escopo:** painel de veículo (T-0509); colocar o filtro nas páginas (T-0512).
 - **Depende de:** T-0507, T-0110 (`Guias`), T-0119
+- **Decisões:** componente puramente de apresentação — `opcoes`/`estado` chegam por prop,
+  `useBuscaPneu` (T-0507) só é chamado pela página (T-0512), mesmo padrão de `FacetasListagem`
+  (T-0314: também recebe `criterio`/`facetas` por prop, com `prefixo` para não repetir id).
+  `estado === 'erro'` troca as abas inteiras (medida e aro dependem da mesma `opcoes`) pela
+  mensagem + "Tentar de novo"; "carregando" usa a mesma aparência de "sem escolha"
+  (`opcoes === null` trava os campos nos dois casos — REQ-05-12 já pede exatamente essa
+  aparência). "Por veículo" só existe como aba (sem painel: a T-0509 preenche o slot).
+  Usa `Guias` (T-0110) e `Botao` (T-0119) do kernel; **não usa o componente `Campo`** (T-0119) —
+  `Campo` gera o próprio `id` com `useId()` e não aceita um de fora, o que quebraria o requisito
+  da spec (linha 132: "dois filtros na mesma página não repetem id: o prefixo vem por prop") de
+  ids previsíveis e prefixáveis pelo chamador; em vez disso, replica as classes de `Campo`
+  (`ts-campo`, `ts-campo__rotulo`, `ts-campo__caixa`) com o id vindo de `prefixo`. Decisão
+  registrada aqui porque muda o que o "Pronto quando" da task pedia; não muda nenhum teste.
+  Guias não tem slot para ícone no rótulo da aba (só texto) — as abas ficam sem os ícones do
+  protótipo (`i-ruler`/`i-circle`/`i-car`), gap de fidelidade visual menor, documentado aqui em
+  vez de alterar o `Guias` (T-0110, sem nenhum outro consumidor ainda) fora do escopo desta task.
+  Os refs de largura/altura/aro em `PainelPorMedida`/a medida+aro em `PainelPorAro` são `string`
+  (não `number`), porque o placeholder (`value=""`) e as opções reais precisam do mesmo tipo
+  pro `v-model` comparar sem ambiguidade — a conversão pro domínio só ocorre em `enviar`.
+  Achado no caminho: `Guias.vue` (T-0110) já envolve cada painel num `<div :id="painel-${id}"
+  role="tabpanel">` — dar o MESMO id ao `<form>` de dentro (como o protótipo faz, sem o `Guias`)
+  duplica o id e faz `#painel-medida` resolver pro `<div>` externo, não pro `<form>` (um
+  `.trigger('submit')` nesse div não faz nada). Corrigido tirando `id`/`role`/`aria-labelledby`
+  do `<form>` — já cobertos pelo wrapper do `Guias`.
+  `ariaLabel` (prop do `Guias`) não pode ser passada como `aria-label="..."` num template: Vue
+  trata atributos `aria-*`/`data-*` como passagem direta pro DOM, nunca resolvendo pra uma prop
+  de nome camelCase — e `vue/attribute-hyphenation` (ESLint) desfaz a forma `ariaLabel="..."` de
+  volta pra `aria-label` a cada `--fix`. Contornado com `v-bind="{ ariaLabel: 'Como buscar' }"`.
+  Os números do teste (225 → 45/50/55/65/75; aro 17 → 10 medidas) são os da fixture REAL
+  (`mocks/fixtures/busca-medidas.json`) — só "aro sem medida" usa uma `OpcoesDeMedida` pequena e
+  própria, porque na fixture real todo aro tem pelo menos uma medida.
+  Verificação local: `FiltroPneus.spec.ts` (11/11), a suíte de unidade inteira (73 arquivos,
+  1249/1249 — componente novo e reutilizável, mesmo cuidado extra de T-0314/T-0316/T-0317),
+  `typecheck`, `lint` (0 erros; avisos de estilo de sempre) e `format:check`. Não renderizado no
+  navegador: ainda não há página que monte `FiltroPneus` (entra na T-0512); e2e e build ficam
+  para o CI do PR.
 
 ### [ ] T-0509 · A aba "Por veículo" encadeia marca, modelo, versão e medida **(contrato em proposta)**
 
