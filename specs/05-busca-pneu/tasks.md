@@ -97,7 +97,7 @@ outras não são afetadas.
   (153/153), `typecheck`, `lint` e `format:check` (0 erros). Suíte completa e e2e ficam para o
   CI do PR.
 
-### [ ] T-0504 · `resolverBusca` transforma a escolha na rota de destino
+### [x] T-0504 · `resolverBusca` transforma a escolha na rota de destino — 2026-11-30
 
 - **Requisito:** REQ-05-08, REQ-05-11
 - **Camada:** aplicação
@@ -113,6 +113,18 @@ outras não são afetadas.
 - **Arquivos:** `layers/catalogo/domain/slug-de-busca.ts`, `slug-de-busca.spec.ts`, `application/resolver-busca.ts`, `resolver-busca.spec.ts`
 - **Fora do escopo:** navegar (é da tela); categoria de aro de outros departamentos (ver Pendências).
 - **Depende de:** T-0501, T-0502, T-0105 (`rotas`)
+- **Decisões:** `motivo` de `MedidaInvalida`, aqui, é um código curto (`'largura' | 'altura' |
+  'aro' | 'sem_produto'`), não uma frase — "dizendo o campo que falta" e "com o motivo
+  sem_produto" (bullets) pedem os dois no mesmo formato; quem mostra pro usuário escolhe o
+  texto certo a partir do código, não o domínio.
+  `slugDoAro` fixa o departamento em `"carros"` — único caso coberto agora; aro de outros
+  departamentos (motos, caminhões...) não tem categoria própria resolvida ainda.
+  `resolverBusca` distingue "só aro" (nem largura, nem altura informadas) de "medida incompleta"
+  pela PRESENÇA dos campos, não por um discriminador explícito — `{aro}` sozinho é a busca pela
+  aba "Por aro"; qualquer `largura`/`altura` presente entra no fluxo de medida completa, exigindo
+  os três campos. `opcoes` é opcional de propósito: sem ela (falha de `/busca/medidas`), a
+  seleção ainda resolve — só não confere se existe produto. A pendência "Destino da busca só
+  por aro" (fim deste arquivo) já cobria exatamente essa premissa antes desta task chegar.
 
 ### [ ] T-0505 · `HttpBuscaPneuGateway` entende `/busca/medidas` e `/busca/veiculos`
 
