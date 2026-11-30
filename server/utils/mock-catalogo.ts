@@ -1,0 +1,264 @@
+// T-0311 · REQ-03-05, REQ-03-06, REQ-03-09: filtra, ordena, pagina e conta facetas sobre
+// mocks/fixtures/_base/produtos.json e categorias.json — lógica pura (sem `#imports`, sem
+// Nitro), mesmo padrão de `responderFixture` (server/utils/mock.ts). A rota (`produtos.get.ts`)
+// é só o invólucro que liga `getQuery` a isto.
+export type ProdutoBase = {
+  readonly id: string
+  readonly marca: { readonly slug: string; readonly nome: string }
+  readonly medida: {
+    readonly largura: number
+    readonly altura: number
+    readonly aro: string
+    readonly rotulo: string
+  }
+  readonly departamento: { readonly slug: string; readonly nome: string }
+  readonly preco: { readonly aVista: { readonly valor: { readonly centavos: number } } } | null
+  readonly avaliacao: { readonly nota: number } | null
+  readonly promocao: boolean
+  readonly runFlat: boolean
+  readonly terreno: string
+  readonly desenho: string | null
+}
+
+export type CategoriaBase = {
+  readonly slug: string
+  readonly tipo: 'departamento' | 'aro' | 'medida' | 'marca'
+  readonly departamento: { readonly slug: string } | null
+  readonly busca: {
+    readonly largura: number | null
+    readonly altura: number | null
+    readonly aro: string | null
+  }
+}
+
+export type FiltrosDeProdutos = {
+  categoria?: string
+  vitrine?: string
+  aro?: readonly string[]
+  medida?: readonly string[]
+  marca?: readonly string[]
+  runflat?: readonly string[]
+  terreno?: readonly string[]
+  desenho?: readonly string[]
+  ordem?: string
+  pagina?: number
+  porPagina?: number
+}
+
+type OpcaoDeFaceta = { readonly valor: string; readonly rotulo: string; readonly total: number }
+type Faceta = {
+  readonly chave: string
+  readonly rotulo: string
+  readonly opcoes: readonly OpcaoDeFaceta[]
+}
+
+const ORDENACOES = [
+  { valor: 'mais_vendidos', rotulo: 'Mais vendidos' },
+  { valor: 'menor_preco', rotulo: 'Menor preço' },
+  { valor: 'maior_preco', rotulo: 'Maior preço' },
+  { valor: 'melhor_avaliados', rotulo: 'Melhor avaliados' },
+] as const
+
+const PADRAO_POR_PAGINA = 12
+
+/** Ids com letra/hífen (ex.: "4360-sem-estoque") são fixtures de prova de outro módulo, nunca
+ *  entram em listagem — o produto "de verdade" com esse mesmo conteúdo tem um id só numérico. */
+function ehProdutoDeVerdade(produto: ProdutoBase): boolean {
+  return /^\d+$/.test(produto.id)
+}
+
+export function encontrarCategoria(
+  categorias: readonly CategoriaBase[],
+  slug: string,
+): CategoriaBase | undefined {
+  return categorias.find((categoria) => categoria.slug === slug)
+}
+
+function produtosDaCategoria(
+  produtos: readonly ProdutoBase[],
+  categoria: CategoriaBase,
+): readonly ProdutoBase[] {
+  switch (categoria.tipo) {
+    case 'departamento':
+      return produtos.filter(
+        (produto) => produto.departamento.slug === categoria.departamento?.slug,
+      )
+    case 'aro':
+      return produtos.filter(
+        (produto) =>
+          produto.departamento.slug === categoria.departamento?.slug &&
+          produto.medida.aro === categoria.busca.aro,
+      )
+    case 'medida':
+      return produtos.filter(
+        (produto) =>
+          produto.medida.largura === categoria.busca.largura &&
+          produto.medida.altura === categoria.busca.altura &&
+          produto.medida.aro === categoria.busca.aro,
+      )
+    case 'marca':
+      return produtos.filter((produto) => produto.marca.slug === categoria.slug)
+  }
+}
+
+const CHAVE_DA_FACETA: Record<
+  'aro' | 'medida' | 'marca' | 'runflat' | 'terreno' | 'desenho',
+  (produto: ProdutoBase) => string | null
+> = {
+  aro: (p) => p.medida.aro,
+  medida: (p) => p.medida.rotulo,
+  marca: (p) => p.marca.slug,
+  runflat: (p) => (p.runFlat ? 'Sim' : 'Não'),
+  terreno: (p) => p.terreno,
+  desenho: (p) => p.desenho,
+}
+
+const ROTULO_DA_OPCAO: Record<string, (valor: string, produto: ProdutoBase) => string> = {
+  aro: (valor) => `Aro ${valor}`,
+  medida: (valor) => valor,
+  marca: (_valor, produto) => produto.marca.nome,
+  runflat: (valor) => valor,
+  terreno: (valor) => valor,
+  desenho: (valor) => valor,
+}
+
+function aplicaFacetas(
+  produtos: readonly ProdutoBase[],
+  filtros: FiltrosDeProdutos,
+  ignorar?: keyof typeof CHAVE_DA_FACETA,
+): readonly ProdutoBase[] {
+  let resultado = produtos
+  for (const chave of Object.keys(CHAVE_DA_FACETA) as (keyof typeof CHAVE_DA_FACETA)[]) {
+    if (chave === ignorar) continue
+    const valores = filtros[chave]
+    if (!valores || valores.length === 0) continue
+    const getValor = CHAVE_DA_FACETA[chave]
+    resultado = resultado.filter((produto) => {
+      const valor = getValor(produto)
+      return valor !== null && valores.includes(valor)
+    })
+  }
+  return resultado
+}
+
+function montarFaceta(
+  produtosParaContar: readonly ProdutoBase[],
+  chave: keyof typeof CHAVE_DA_FACETA,
+  rotulo: string,
+): Faceta {
+  const getValor = CHAVE_DA_FACETA[chave]
+  const getRotulo = ROTULO_DA_OPCAO[chave]!
+  const contagem = new Map<string, { rotulo: string; total: number }>()
+
+  for (const produto of produtosParaContar) {
+    const valor = getValor(produto)
+    if (valor === null) continue
+    const atual = contagem.get(valor)
+    if (atual) atual.total += 1
+    else contagem.set(valor, { rotulo: getRotulo(valor, produto), total: 1 })
+  }
+
+  const opcoes = [...contagem.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([valor, { rotulo: rotuloOpcao, total }]) => ({ valor, rotulo: rotuloOpcao, total }))
+
+  return { chave, rotulo, opcoes }
+}
+
+function montarFacetas(
+  produtosDaCategoria: readonly ProdutoBase[],
+  filtros: FiltrosDeProdutos,
+): Faceta[] {
+  const defs: Array<[keyof typeof CHAVE_DA_FACETA, string]> = [
+    ['aro', 'Aro'],
+    ['medida', 'Medida'],
+    ['marca', 'Marca'],
+    ['runflat', 'Run flat'],
+    ['terreno', 'Tipo de terreno'],
+    ['desenho', 'Desenho'],
+  ]
+  return defs.map(([chave, rotulo]) =>
+    montarFaceta(aplicaFacetas(produtosDaCategoria, filtros, chave), chave, rotulo),
+  )
+}
+
+function ordenar(
+  produtos: readonly ProdutoBase[],
+  ordem: string | undefined,
+): readonly ProdutoBase[] {
+  const copia = [...produtos]
+  if (ordem === 'menor_preco') {
+    copia.sort(
+      (a, b) =>
+        (a.preco?.aVista.valor.centavos ?? Infinity) - (b.preco?.aVista.valor.centavos ?? Infinity),
+    )
+  } else if (ordem === 'maior_preco') {
+    copia.sort(
+      (a, b) =>
+        (b.preco?.aVista.valor.centavos ?? -Infinity) -
+        (a.preco?.aVista.valor.centavos ?? -Infinity),
+    )
+  } else if (ordem === 'melhor_avaliados') {
+    copia.sort((a, b) => (b.avaliacao?.nota ?? -Infinity) - (a.avaliacao?.nota ?? -Infinity))
+  }
+  return copia
+}
+
+export function montarListaDeProdutos(
+  produtos: readonly ProdutoBase[],
+  categorias: readonly CategoriaBase[],
+  filtros: FiltrosDeProdutos,
+): { ok: true; corpo: ReturnType<typeof montarCorpo> } | { ok: false } {
+  const deVerdade = produtos.filter(ehProdutoDeVerdade)
+
+  if (filtros.vitrine === 'ofertas') {
+    const itens = deVerdade.filter((produto) => produto.promocao).slice(0, 8)
+    return {
+      ok: true,
+      corpo: montarCorpo(itens, [], { pagina: 1, porPagina: 8, ordem: filtros.ordem }),
+    }
+  }
+
+  let base: readonly ProdutoBase[] = deVerdade
+  if (filtros.categoria) {
+    const categoria = encontrarCategoria(categorias, filtros.categoria)
+    if (!categoria) return { ok: false }
+    base = produtosDaCategoria(deVerdade, categoria)
+  }
+
+  const filtrados = aplicaFacetas(base, filtros)
+  const ordenados = ordenar(filtrados, filtros.ordem)
+  const facetas = montarFacetas(base, filtros)
+
+  return {
+    ok: true,
+    corpo: montarCorpo(ordenados, facetas, {
+      pagina: filtros.pagina,
+      porPagina: filtros.porPagina,
+      ordem: filtros.ordem,
+    }),
+  }
+}
+
+function montarCorpo(
+  itensOrdenados: readonly ProdutoBase[],
+  facetas: readonly Faceta[],
+  opcoes: { pagina?: number; porPagina?: number; ordem?: string },
+) {
+  const pagina = opcoes.pagina && opcoes.pagina >= 1 ? opcoes.pagina : 1
+  const porPagina = opcoes.porPagina && opcoes.porPagina >= 1 ? opcoes.porPagina : PADRAO_POR_PAGINA
+  const total = itensOrdenados.length
+  const totalPaginas = Math.max(1, Math.ceil(total / porPagina))
+  const inicio = (pagina - 1) * porPagina
+
+  return {
+    itens: itensOrdenados.slice(inicio, inicio + porPagina),
+    pagina,
+    porPagina,
+    total,
+    totalPaginas,
+    ordem: opcoes.ordem ?? 'mais_vendidos',
+    ordenacoes: ORDENACOES,
+    facetas,
+  }
+}
