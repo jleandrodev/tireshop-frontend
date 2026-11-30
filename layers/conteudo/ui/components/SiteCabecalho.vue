@@ -10,7 +10,11 @@ import { useNavegacao } from '../composables/use-navegacao'
 // (login fora do escopo, ver Pendências de specs/02-conteudo-navegacao/tasks.md): mostrado como
 // botão, sem ação. O cabeçalho não importa Catálogo, Carrinho nem Lojas — a contagem e a lista
 // de lojas chegam por prop (REQ-02-01, A5).
-defineProps<{ quantidadeNoCarrinho: number; lojas: readonly LojaDoMenu[] }>()
+defineProps<{
+  quantidadeNoCarrinho: number
+  lojas: readonly LojaDoMenu[]
+  mensagemDeErroDaBusca?: string
+}>()
 const emit = defineEmits<{
   buscar: [texto: string]
   'abrir-carrinho': []
@@ -51,7 +55,7 @@ function rotuloDoCarrinho(quantidade: number): string {
       <NuxtLink :to="rotas.home()" class="ts-header__logo" aria-label="TireShop, página inicial">
         <img src="/img/logo-tireshop.svg" alt="" width="168" height="32" />
       </NuxtLink>
-      <BuscaPorMedida @buscar="emit('buscar', $event)" />
+      <BuscaPorMedida :mensagem-de-erro="mensagemDeErroDaBusca" @buscar="emit('buscar', $event)" />
       <div class="ts-header__acoes">
         <button type="button" class="ts-header__acao">
           <Icone nome="user" />
