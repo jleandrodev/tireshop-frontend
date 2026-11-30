@@ -509,7 +509,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   inteira (98 passando, 28 puladas por projeto — sem regressão), a suíte de unidade inteira
   (1176/1176), `typecheck`, `lint` e `format:check` (0 erros).
 
-### [ ] T-0317 · No celular, a barra fixa abre o painel de filtros
+### [x] T-0317 · No celular, a barra fixa abre o painel de filtros — 2026-11-30
 
 - **Requisito:** REQ-03-11
 - **Camada:** ui
@@ -524,6 +524,31 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Arquivos:** `layers/catalogo/ui/components/{BarraFiltrosCelular,PainelFiltrosCelular}.vue`, `tests/e2e/listagem-celular.spec.ts`
 - **Fora do escopo:** —
 - **Depende de:** T-0316
+- **Decisões:** `PainelFiltrosCelular` reaproveita `Dialogo` (T-0112, mesma base do `MenuCelular`,
+  T-0209) — foco preso, Esc e `fecharAcimaDe="900"` vêm de lá; `.ts-dialogo`/`.ts-dialogo--direita`
+  já tinham exatamente as dimensões de `.ts-filtros-painel` (`componentes.css` já documentava essa
+  intenção: "painel de filtros... usa esta base"), então o painel usa só `.ts-filtros-painel__corpo`/
+  `__rodape`/`.ts-ordenacao--painel` (de `catalogo.css`) por dentro do slot, não a classe
+  `.ts-filtros-painel` inteira (duplicaria o shell). "Ver N pneus" só fecha o painel: marcar uma
+  faceta já filtra ao vivo pelo mesmo `@alternar` da lateral (T-0315), igual à T-0316.
+  Achado real (não corrida de código): o `<select>` de ordenação, dentro do painel, tinha
+  `getBoundingClientRect()` zerado — a regra `@media (max-width: 899px) { .ts-ordenacao { display:
+  none } }` (pensada pra lateral do computador) também escondia o `.ts-ordenacao--painel` de
+  dentro do próprio painel do celular, e um elemento 0×0 nunca aceita foco (chequei isso
+  instrumentando `Dialogo.sincronizar` e um `MutationObserver` contra o Chromium de verdade antes
+  de achar a causa certa). Corrigido com uma regra de especificidade maior em `catalogo.css`
+  (`.ts-filtros-painel__corpo .ts-ordenacao { display: flex }`, ao lado do precedente já existente
+  `.ts-filtros-painel__corpo .ts-filtros { border: 0 }`); o foco em si é só um `watch` +
+  `nextTick()` + `.focus()` depois de `Dialogo` abrir, sem truque de timing.
+  Regressão própria corrigida no mesmo lote: `BarraFiltrosCelular`/`PainelFiltrosCelular` ficam
+  sempre no DOM (só escondidos por CSS no computador), então os testes de `tests/e2e/listagem.spec.ts`
+  (T-0316) que localizavam `.ts-filtros__opcao` sem escopo passaram a bater com dois elementos
+  (lateral + painel) e quebraram em "strict mode violation" — escopados para
+  `.ts-categoria__lateral .ts-filtros__opcao` nesta mesma task, como parte de deixar tudo verde.
+  Verificação local: `listagem-celular.spec.ts` (6/6 no projeto celular),
+  `listagem.spec.ts`+`listagem-celular.spec.ts` juntos (16/16), a suíte e2e inteira (104 passando,
+  34 puladas por projeto — sem regressão), a suíte de unidade inteira (1176/1176), `typecheck`,
+  `lint` e `format:check` (0 erros).
 
 ### [ ] T-0318 · Metadados e dados estruturados da categoria
 
