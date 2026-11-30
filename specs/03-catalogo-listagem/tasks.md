@@ -323,7 +323,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   erros); por tocar infraestrutura de mock compartilhada, também a suíte inteira (1141/1141) e
   as rotas confirmadas à mão. E2E e build ficam para o CI do PR.
 
-### [ ] T-0312 · O contexto Catálogo é ligado aos adaptadores em um lugar só
+### [x] T-0312 · O contexto Catálogo é ligado aos adaptadores em um lugar só — 2026-11-30
 
 - **Requisito:** REQ-03-07
 - **Camada:** infra
@@ -335,6 +335,18 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Arquivos:** `app/plugins/10.catalogo.ts`, `layers/catalogo/ui/composables/use-catalogo.ts`, `use-catalogo.spec.ts`, `layers/catalogo/index.ts`
 - **Fora do escopo:** telas.
 - **Depende de:** T-0309, T-0310
+- **Decisões:** mesmo padrão de `useNavegacao` (T-0204) e `useRelacionamento` (T-0218): dois
+  símbolos de injeção (`SIMBOLO_PRODUTO_REPOSITORY`, `SIMBOLO_CATEGORIA_REPOSITORY`), o plugin só
+  cria os repositórios HTTP e os fornece — nenhuma variável de módulo guarda estado entre
+  chamadas, então duas montagens (duas "requisições") nunca compartilham repositório; o terceiro
+  caso do portão 1 prova isso montando dois componentes de teste com pares de falsos distintos e
+  confirmando que as chamadas de um não aparecem no `chamadas` do outro. `useCatalogo()` não
+  busca dado nenhum sozinho (diferente de `useNavegacao`, que sempre busca a navegação fixa):
+  devolve as duas funções de caso de uso já com a porta presa, para a tela decidir quando chamar
+  com qual critério/slug — é por isso que não há `useAsyncData` aqui.
+  Verificação local: `use-catalogo.spec.ts` (3/3), `typecheck`, `lint` e `format:check` (0
+  erros); por acrescentar um `app/plugins/*`, também a suíte inteira (1144/1144). E2E e build
+  ficam para o CI do PR.
 
 ### [ ] T-0313 · `CardProduto` mostra o produto como no protótipo
 
