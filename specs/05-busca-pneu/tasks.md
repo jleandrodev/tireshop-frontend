@@ -480,6 +480,22 @@ outras não são afetadas.
   rodado de verdade (6/6 no projeto computador, 6 pulados no celular — a task é só computador);
   `request.get` confirmou a `<option selected>` real no HTML do servidor pras três rotas
   (medida, aro, departamento).
+  **Duas regressões reais, achadas só rodando `pnpm test:e2e` inteiro** (o filtro nunca tinha
+  sido montado numa página de verdade antes desta task — T-0508/509/510 só tinham spec de
+  componente): (1) o filtro empurrou a vitrine pra baixo, e a mesma distância de pré-carregamento
+  do Chromium (T-0218, achado igual com o formulário de newsletter) não alcançava mais o card
+  mais embaixo — `tests/e2e/listagem.spec.ts`, teste "conferirInvariantes(page) passa", ganhou a
+  mesma rolagem do T-0218 antes de chamar `conferirInvariantes`. (2) o link "Onde encontro a
+  medida?" (`.ts-filtro__ajuda`, dentro de `.ts-filtro__acoes { display: flex }`) é "blockificado"
+  pelo flex (CSS Display Module) — deixa de contar como link de texto corrido (WCAG 2.5.8, a
+  isenção que `conferirAlvosDeToque` já dava) e precisa do alvo mínimo de 44px como qualquer
+  controle — a altura real (uma linha de texto pequeno) ficava em ~22px; corrigido com
+  `display: inline-flex; align-items: center; min-height: 44px` em `.ts-filtro__ajuda`
+  (`componentes.css`, afeta também `PainelPorAro`/`PainelPorVeiculo`/`FiltroPneusCompacto`, que
+  usam a mesma classe). Rodado `pnpm test:e2e` inteiro de novo depois das duas correções: 121
+  passaram, 2 falharam ("CA-03-03" e "conferirInvariantes… não encontrado") — as duas confirmadas
+  como a mesma instabilidade sob concorrência já documentada (T-0120/CA-03-02): passam isoladas,
+  sem nenhuma mudança desta task envolvida.
 
 ### [ ] T-0513 · A busca de pneu funciona com teclado, no computador e no celular
 
