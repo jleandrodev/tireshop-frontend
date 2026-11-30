@@ -54,6 +54,10 @@
 .ts-filtros-painel__cabeca h2 { font-size: var(--ts-fs-lg); }
 .ts-filtros-painel__corpo { flex: 1; overflow: auto; padding: var(--ts-s-4); }
 .ts-filtros-painel__corpo .ts-filtros { border: 0; }
+/* T-0317: sem isto, a regra de "<= 899px .ts-ordenacao { display: none }" (linha ~217, pensada
+   pra lateral do computador) também apaga a ordenação dentro do próprio painel do celular —
+   especificidade maior (2 classes) bate a média de tela independente da ordem no arquivo. */
+.ts-filtros-painel__corpo .ts-ordenacao { display: flex; }
 .ts-ordenacao--painel { justify-content: flex-start; flex-wrap: wrap; }
 .ts-filtros-painel__rodape { padding: var(--ts-s-3) var(--ts-s-4); border-top: 1px solid var(--ts-line); }
 

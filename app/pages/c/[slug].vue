@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import '~/assets/css/catalogo.css'
 import { Slug } from '~~/layers/shared'
 import { useCatalogo, useListagem, type Categoria } from '~~/layers/catalogo'
@@ -32,6 +33,19 @@ const { criterio, lista, erro, estado, alternar, ordenar, irParaPagina, limpar, 
 
 function hrefDaPagina(pagina: number): string {
   return `?${criterio.value.irParaPagina(pagina).paraQuery().toString()}`
+}
+
+const painelAberto = ref(false)
+const focoNoPainel = ref<'ordenacao' | undefined>(undefined)
+
+function abrirFiltros(): void {
+  focoNoPainel.value = undefined
+  painelAberto.value = true
+}
+
+function abrirOrdenacao(): void {
+  focoNoPainel.value = 'ordenacao'
+  painelAberto.value = true
 }
 </script>
 
@@ -75,5 +89,22 @@ function hrefDaPagina(pagina: number): string {
         />
       </div>
     </div>
+    <BarraFiltrosCelular
+      :numero-de-filtros="criterio.facetas.size"
+      @abrir-filtros="abrirFiltros"
+      @abrir-ordenacao="abrirOrdenacao"
+    />
+    <PainelFiltrosCelular
+      :aberto="painelAberto"
+      :facetas="lista?.facetas ?? []"
+      :criterio="criterio"
+      :ordenacoes="lista?.ordenacoes ?? []"
+      :total="lista?.paginacao.total ?? 0"
+      :foco="focoNoPainel"
+      @fechar="painelAberto = false"
+      @alternar="alternar"
+      @ordenar="ordenar"
+      @limpar="limpar"
+    />
   </div>
 </template>
