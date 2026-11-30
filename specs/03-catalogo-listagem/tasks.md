@@ -256,7 +256,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   o contrato, também `bin/pnpm test` completo (1118/1118) e `bin/pnpm test:e2e` completo
   (88/88) — sem regressão nos dois; build no CI do PR.
 
-### [ ] T-0310 · `HttpCategoriaRepository` busca a categoria e trata o 404
+### [x] T-0310 · `HttpCategoriaRepository` busca a categoria e trata o 404 — 2026-11-30
 
 - **Requisito:** REQ-03-01, REQ-03-16
 - **Camada:** adaptador
@@ -269,6 +269,19 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Arquivos:** `layers/catalogo/adapters/http/categoria.schema.ts`, `categoria.mapper.ts`, `http-categoria-repository.ts`, `http-categoria-repository.spec.ts`
 - **Fora do escopo:** —
 - **Depende de:** T-0307, T-0104 (`HtmlSeguro`)
+- **Decisões:** `Categoria` (T-0307) ganhou `departamento?` e `textoApoio?` (`html: HtmlSeguro`) —
+  mudança aditiva, os 3 testes antigos de `categoria.spec.ts` continuam passando sem alteração.
+  Título, arte, busca pré-preenchida, seleção fixa, migalhas, FAQ e SEO
+  (`docs/api/openapi.yaml`, `Categoria`) ficam fora por agora: nenhum teste desta task os exige
+  — entram com a task que monta a página da categoria (provavelmente onde `busca` da API, mais
+  rica que o `abaInicialDaBusca()` da T-0307, acaba substituindo aquela função).
+  404 do `ClienteHttp` (`NaoEncontrado`, com um título genérico) vira `CategoriaNaoEncontrada`
+  com o **slug pedido**, não o título do kernel — quem chamou já sabe qual slug quis, é mais
+  útil que repetir uma mensagem solta.
+  `HtmlSeguro.criar` já devolve `ErroDeContrato` com o próprio endpoint (`'HtmlSeguro'`) — o
+  mapper só repassa (`falha(html.erro)`), sem embrulhar de novo.
+  Verificação local: `http-categoria-repository.spec.ts` (11/11) + todo o módulo Catálogo
+  (86/86), `typecheck`, `lint` e `format:check` (0 erros); suíte inteira/e2e/build no CI do PR.
 
 ### [ ] T-0311 · O mock de `/produtos` filtra, ordena, pagina e conta facetas
 
