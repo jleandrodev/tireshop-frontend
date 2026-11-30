@@ -38,7 +38,7 @@ outras não são afetadas.
   Verificação local: `opcoes-de-medida.spec.ts` (7/7), `typecheck`, `lint` e `format:check` (0
   erros). Suíte completa e e2e ficam para o CI do PR (task isolada, sem tocar shared/kernel).
 
-### [ ] T-0502 · `interpretarMedida` lê a medida digitada no cabeçalho
+### [x] T-0502 · `interpretarMedida` lê a medida digitada no cabeçalho — 2026-11-30
 
 - **Requisito:** REQ-05-11
 - **Camada:** domínio
@@ -52,6 +52,21 @@ outras não são afetadas.
 - **Pronto quando:** função pura que devolve `Result<Medida, MedidaInvalida>`, reutilizando `Medida.criar`.
 - **Arquivos:** `layers/catalogo/domain/interpretar-medida.ts`, `interpretar-medida.spec.ts`
 - **Fora do escopo:** conferir se a medida tem produto (T-0504); sugestões.
+- **Decisões:** a task fala em `Medida.criar`, mas o método de fábrica da T-0301 chama `Medida.de`
+  (mesmo padrão de `Slug.de`/`Dinheiro.deCentavos`/`Imagem.de`/`Preco.de`) — tratado como o
+  mesmo pedido com o nome real, não um método novo.
+  Uma regex só, com grupos de largura `{3}` e altura `{2}` dígitos fixos: é isso que permite
+  fatiar "2254517" (sem separador nenhum) em 225/45/17 de forma determinística — não dá pra
+  aceitar largura ou altura de tamanho variável e ainda cortar esse caso sem ambiguidade.
+  `[\s/-]*`/`[\s-]*` (zero ou mais) entre os grupos aceita barra, espaço, hífen ou nada, na
+  mesma regex; `Z?R?` com `/i` aceita "R", "r", "ZR", "Zr" ou nada antes do aro. Aro com `.`
+  (ponto) é normalizado para `,` (vírgula) depois do match — convenção brasileira, mesma forma
+  que a Medida já guarda ("17,5"). `[A-Za-z]?` pós-aro (ex.: "16C") ficou fora: nenhum bullet
+  desta task pede, e `Medida.de` já aceita qualquer texto não vazio como aro, então nada
+  impede de entrar mais tarde sem mudar esta função.
+  Verificação local: `interpretar-medida.spec.ts` (12/12), junto com `opcoes-de-medida.spec.ts`
+  (19/19 juntos), `typecheck`, `lint` e `format:check` (0 erros). Suíte completa e e2e ficam
+  para o CI do PR (task isolada, sem tocar shared/kernel).
 - **Depende de:** T-0301
 
 ### [ ] T-0503 · A porta `BuscaPneuGateway` e os casos de uso `listarOpcoesDeMedida` e `listarVeiculos`

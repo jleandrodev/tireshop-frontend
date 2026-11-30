@@ -2,6 +2,7 @@
 // layer (tests/infra/arquitetura.spec.ts reprova import de caminho interno).
 export * from './domain/medida'
 export * from './domain/opcoes-de-medida'
+export * from './domain/interpretar-medida'
 export * from './domain/__fabricas__/opcoes-de-medida'
 export * from './domain/preco'
 export * from './domain/produto-resumo'
