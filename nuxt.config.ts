@@ -65,6 +65,15 @@ export default defineNuxtConfig({
           new URL('./tests/e2e/_paginas-de-prova/barra-fixa.vue', import.meta.url),
         ),
       })
+      // T-0513 (REQ-05-10): o filtro compacto fora de uma página de produto/política de verdade
+      // (módulos 04/10/11, ainda não existem) — só pro e2e medir altura/largura.
+      pages.push({
+        name: 'prova-filtro-compacto',
+        path: '/_prova/filtro-compacto',
+        file: fileURLToPath(
+          new URL('./tests/e2e/_paginas-de-prova/filtro-compacto.vue', import.meta.url),
+        ),
+      })
     },
   },
 })
