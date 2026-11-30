@@ -43,3 +43,28 @@ export type Categoria = {
 export function abaInicialDaBusca(categoria: Categoria): 'medida' | 'aro' {
   return categoria.tipo === 'aro' ? 'aro' : 'medida'
 }
+
+const REGEX_SLUG_DE_MEDIDA = /^(\d+)-(\d+)-r(.+)$/i
+const REGEX_SLUG_DE_ARO = /-aro-(.+)$/i
+
+export type FiltroInicialDaBusca = { largura?: number; altura?: number; aro?: string }
+
+/** A medida ou o aro pré-selecionado vem do próprio slug (mesmo formato de `slugDaMedida`/
+ *  `slugDoAro`, T-0504) — não depende de um campo novo no contrato da API. */
+export function filtroInicial(categoria: Categoria): FiltroInicialDaBusca | undefined {
+  const slug = categoria.slug.valor
+
+  if (categoria.tipo === 'medida') {
+    const resultado = REGEX_SLUG_DE_MEDIDA.exec(slug)
+    if (!resultado) return undefined
+    return { largura: Number(resultado[1]), altura: Number(resultado[2]), aro: resultado[3] }
+  }
+
+  if (categoria.tipo === 'aro') {
+    const resultado = REGEX_SLUG_DE_ARO.exec(slug)
+    if (!resultado) return undefined
+    return { aro: resultado[1] }
+  }
+
+  return undefined
+}

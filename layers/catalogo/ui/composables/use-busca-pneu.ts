@@ -9,12 +9,17 @@ import { useCatalogo } from './use-catalogo'
 // T-0507 · REQ-05-08, REQ-05-12, REQ-05-13: a chave do `useAsyncData` das opções de medida é
 // FIXA (não derivada de critério, diferente de `useListagem`/T-0315) — de propósito, pra duas
 // montagens na mesma página (filtro completo e compacto) compartilharem a mesma busca em vez de
-// pedir duas vezes. `lazy: true`: o filtro aparece em várias páginas (não só a de categoria), e
-// não pode travar o Suspense da página inteira — os campos ficam travados com o exemplo
-// (REQ-05-12) enquanto a busca ainda está no ar. `dedupe: 'defer'`: o padrão do Nuxt
+// pedir duas vezes. `lazy: true` por padrão: o filtro aparece em várias páginas (não só a de
+// categoria), e não pode travar o Suspense da página inteira — os campos ficam travados com o
+// exemplo (REQ-05-12) enquanto a busca ainda está no ar. `dedupe: 'defer'`: o padrão do Nuxt
 // (`'cancel'`) cancela a busca em andamento e começa outra quando a mesma chave é pedida de
 // novo — `'defer'` é o que faz as duas montagens aproveitarem a busca já em voo, em vez de
 // disparar duas.
+// T-0512 · REQ-05-08, REQ-05-09: `{ lazy: false }` é pra quem chama primeiro (layout ou página —
+// quem monta primeiro "ganha" a chave fixa, Nuxt ignora o `lazy` de quem chega depois) precisar
+// que a busca trave o Suspense (a página da categoria precisa das opções já resolvidas no HTML
+// do servidor, pra mostrar a medida pré-selecionada de verdade — não só o `v-model` sem a
+// `<option>` correspondente).
 const CHAVE_OPCOES_DE_MEDIDA = 'busca-medidas'
 
 export type EstadoDaBuscaDeMedida = 'carregando' | 'sucesso' | 'erro'
@@ -22,7 +27,7 @@ export type EstadoDosVeiculos = 'ocioso' | 'carregando' | 'sucesso' | 'erro'
 
 type DadosDeMedida = { opcoes: OpcoesDeMedida | null; erro: ErroDeCatalogo | null }
 
-export function useBuscaPneu(): {
+export function useBuscaPneu(config?: { lazy?: boolean }): {
   opcoes: ComputedRef<OpcoesDeMedida | null>
   estado: ComputedRef<EstadoDaBuscaDeMedida>
   tentarDeNovo: () => Promise<void>
@@ -42,7 +47,7 @@ export function useBuscaPneu(): {
         ? { opcoes: resultado.valor, erro: null }
         : { opcoes: null, erro: resultado.erro }
     },
-    { lazy: true, dedupe: 'defer' },
+    { lazy: config?.lazy ?? true, dedupe: 'defer' },
   )
 
   const veiculos = ref<OpcoesDeVeiculo | null>(null)

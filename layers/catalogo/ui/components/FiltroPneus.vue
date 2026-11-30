@@ -19,6 +19,7 @@ const props = defineProps<{
   veiculos?: OpcoesDeVeiculo | null
   estadoDeVeiculos?: EstadoDosVeiculos
   inicial?: { largura?: number; altura?: number; aro?: string }
+  abaInicial?: 'medida' | 'aro'
   prefixo?: string
 }>()
 
@@ -34,8 +35,14 @@ const GUIAS = [
   { id: 'veiculo', rotulo: 'Por veículo' },
 ] as const
 
-const guiaInicial = computed(() =>
-  props.inicial?.aro !== undefined && props.inicial.largura === undefined ? 'aro' : 'medida',
+// T-0512: `abaInicial` explícito (de `abaInicialDaBusca`, que só olha o tipo da categoria) é
+// mais confiável que inferir de `inicial` sozinho — uma categoria de aro cujo slug não dá pra
+// decodificar (aro com vírgula ou letra, ainda sem formato definido, ver Pendências) chegaria
+// sem `inicial.aro`, e a inferência cairia errado pra "medida".
+const guiaInicial = computed(
+  () =>
+    props.abaInicial ??
+    (props.inicial?.aro !== undefined && props.inicial.largura === undefined ? 'aro' : 'medida'),
 )
 
 const abaAtiva = ref<string>(guiaInicial.value)

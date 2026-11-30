@@ -50,7 +50,7 @@ function enviar(): void {
               :disabled="larguraTravada"
             >
               <option value="" disabled>225</option>
-              <option v-for="valor in opcoes?.larguras() ?? []" :key="valor" :value="valor">
+              <option v-for="valor in opcoes?.larguras() ?? []" :key="valor" :value="String(valor)">
                 {{ valor }}
               </option>
             </select>
@@ -62,7 +62,7 @@ function enviar(): void {
           <div class="ts-campo__caixa">
             <select :id="`${prefixo}m-altura`" v-model="altura" required :disabled="alturaTravada">
               <option value="" disabled>45</option>
-              <option v-for="valor in alturas" :key="valor" :value="valor">
+              <option v-for="valor in alturas" :key="valor" :value="String(valor)">
                 {{ valor }}
               </option>
             </select>
