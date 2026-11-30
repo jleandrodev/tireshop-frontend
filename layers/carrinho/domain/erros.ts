@@ -12,10 +12,19 @@ export type ItemNaoEncontrado = {
   readonly tipo: 'ItemNaoEncontrado'
 }
 
+// T-0602 · REQ-06-02 (docs/domain/carrinho.md): produto sem estoque nunca entra no carrinho.
+export type ProdutoIndisponivel = {
+  readonly tipo: 'ProdutoIndisponivel'
+}
+
 export function quantidadeInvalida(motivo: MotivoDeQuantidadeInvalida): QuantidadeInvalida {
   return { tipo: 'QuantidadeInvalida', motivo }
 }
 
 export function itemNaoEncontrado(): ItemNaoEncontrado {
   return { tipo: 'ItemNaoEncontrado' }
+}
+
+export function produtoIndisponivel(): ProdutoIndisponivel {
+  return { tipo: 'ProdutoIndisponivel' }
 }

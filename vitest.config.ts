@@ -5,9 +5,12 @@ import { defineConfig } from 'vitest/config'
 // T-0201: `#layers/shared` é o alias que o próprio Nuxt gera (um por layer, em `.nuxt/tsconfig.
 // *.json`) para o import cruzado de contexto (docs/architecture.md, A5) — só o TypeScript sabe
 // dele; o projeto "unidade" roda sem o Nuxt, então precisa do alias de novo, para resolver em
-// tempo de execução. Cresce um item por contexto que vier a importar o shared (hoje só ele).
+// tempo de execução. Cresce um item por contexto de onde outro contexto importar **valor** (não
+// `import type`: o tipo é apagado antes da resolução de módulo, não precisa de alias — achado na
+// T-0601). T-0602: `adicionar-ao-carrinho.ts` importa `podeComprar` (função) do Catálogo.
 const ALIAS_LAYERS_SHARED = {
   '#layers/shared': fileURLToPath(new URL('./layers/shared', import.meta.url)),
+  '#layers/catalogo': fileURLToPath(new URL('./layers/catalogo', import.meta.url)),
 }
 
 // Dois projetos (T-0003): "unidade" roda em node, sem carregar o Nuxt — domínio, aplicação e os
