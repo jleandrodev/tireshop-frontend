@@ -70,6 +70,8 @@ describe('useCatalogo (composable)', () => {
       tipo: 'departamento',
       titulo: 'Pneus para carros',
       migalhas: [],
+      seo: { titulo: 'Pneus para carros | TireShop', descricao: 'desc' },
+      faq: [],
     }
     const categoriaRepository = umaCategoriaRepositoryFalsa(categoria)
 

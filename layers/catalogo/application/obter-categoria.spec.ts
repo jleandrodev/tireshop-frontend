@@ -27,6 +27,8 @@ describe('obterCategoria', () => {
       tipo: 'departamento',
       titulo: 'Pneus para carros',
       migalhas: [],
+      seo: { titulo: 'Pneus para carros | TireShop', descricao: 'desc' },
+      faq: [],
     }
     const repositorio = umRepositorioFalso(categoria)
 

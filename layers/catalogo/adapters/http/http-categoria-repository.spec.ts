@@ -69,6 +69,19 @@ describe('criarHttpCategoriaRepository', () => {
     expect(resultado.valor.migalhas).toEqual(dto.migalhas)
   })
 
+  test('T-0318: seo e faq chegam à Categoria', async () => {
+    const dto = CategoriaSchema.parse(fixture('categoria-pneus-para-carros'))
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarSucesso('/categorias/pneus-para-carros', dto)
+    const repositorio = criarHttpCategoriaRepository(clienteHttp)
+
+    const resultado = await repositorio.obter(umSlug('pneus-para-carros'))
+
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.valor.seo).toEqual(dto.seo)
+    expect(resultado.valor.faq).toEqual(dto.faq)
+  })
+
   test('departamento: null (categoria de marca) vira ausência, sem erro', async () => {
     const dto = CategoriaSchema.parse(fixture('categoria-hankook'))
     const clienteHttp = criarClienteHttpFalso()
