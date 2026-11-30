@@ -550,7 +550,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   34 puladas por projeto — sem regressão), a suíte de unidade inteira (1176/1176), `typecheck`,
   `lint` e `format:check` (0 erros).
 
-### [ ] T-0318 · Metadados e dados estruturados da categoria
+### [x] T-0318 · Metadados e dados estruturados da categoria — 2026-11-30
 
 - **Requisito:** REQ-03-15
 - **Camada:** aplicação
@@ -564,6 +564,28 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Arquivos:** `layers/catalogo/application/metadados-da-categoria.ts`, `metadados-da-categoria.spec.ts`, `app/pages/c/[slug].vue`, `tests/e2e/listagem.spec.ts`
 - **Fora do escopo:** sitemap.
 - **Depende de:** T-0316, T-0106 (`shared/seo`)
+- **Decisões:** `Categoria` ganhou `seo: {titulo, descricao}` e `faq: {pergunta, respostaHtml}[]`
+  (aditivo, mesmo padrão de `titulo`/`migalhas` na T-0316) — o mapper já tinha o `CategoriaSchema`
+  pronto desde a T-0310, só faltava repassar os dois campos; 1 teste novo em
+  `http-categoria-repository.spec.ts` (os 13 antigos, intocados).
+  Canônica sem `ordem`: `criterio.paraQuery()` e depois `query.delete('ordem')` — não
+  `criterio.comOrdem(ordemPadrao)`, porque `comOrdem` também zera a página de volta pra 1 (regra
+  de navegação certa pro usuário, errada pra canônica, que precisa manter a página de verdade).
+  `breadcrumbList`/`faqPage` (T-0106, `shared/seo/json-ld.ts`) já existiam prontos, genéricos —
+  só prefixei `categoria.migalhas` com Home, do mesmo jeito que `Migalhas.vue` já faz pro topo da
+  página (T-0116), replicado aqui porque `metadadosDaCategoria` é função pura de `application/`,
+  não pode importar o componente Vue.
+  `TextoDeApoio` (T-0115, já existia, com `nivelTitulo: 'h2'` documentado desde aquela task pra
+  "páginas de categoria") entrou na página só agora — nenhuma task anterior de módulo 03
+  precisava mostrá-lo; usa `categoria.textoApoio.titulo ?? categoria.titulo` pro título nunca
+  ficar vazio quando o SEO não escreveu um título de apoio específico.
+  `useSeoMeta`/`useHead` recebem getters (`() => metadados.value...`), não valores — precisa ser
+  reativo porque `metadados` é `computed` sobre `criterio` (ordenar/paginar/filtrar muda o
+  `robots`/a canônica sem recarregar a página).
+  Verificação local: `metadados-da-categoria.spec.ts` (6/6), `listagem.spec.ts` (11/11 no projeto
+  computador), a suíte e2e inteira (105 passando, 35 puladas por projeto — sem regressão), a
+  suíte de unidade inteira (1183/1183), `typecheck`, `lint` e `format:check` (0 erros).
+  Módulo 03 (Catálogo listagem) fecha aqui: 18/18 tasks.
 
 ---
 
