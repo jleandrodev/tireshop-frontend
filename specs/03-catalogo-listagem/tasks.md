@@ -421,7 +421,7 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   Verificação local: `FacetasListagem.spec.ts` (8/8), o módulo Catálogo inteiro (111/111),
   `typecheck`, `lint` e `format:check` (0 erros). E2E e build ficam para o CI do PR.
 
-### [ ] T-0315 · `useListagem` mantém critério, URL e resultado em sincronia
+### [x] T-0315 · `useListagem` mantém critério, URL e resultado em sincronia — 2026-11-30
 
 - **Requisito:** REQ-03-06, REQ-03-07, REQ-03-09, REQ-03-12
 - **Camada:** ui
@@ -434,6 +434,26 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
   - a chave do `useAsyncData` muda com o critério (sem resposta trocada entre categorias)
 - **Pronto quando:** nenhum dado da listagem vai para store (ADR 0007).
 - **Arquivos:** `layers/catalogo/ui/composables/use-listagem.ts`, `use-listagem.spec.ts`
+- **Decisões:** a chave do `useAsyncData` é `` `listagem:${categoria}:${criterio.paraQuery()}` ``
+  (Nuxt 4.7 aceita `MaybeRefOrGetter<string>` como chave) — muda com o critério, então duas
+  categorias (ou dois filtros) nunca compartilham o cache da outra; a lista "anterior durante
+  atualizando" vem de graça disto: o `data` do Nuxt só troca quando a nova chave já resolveu, não
+  quando ela muda. `estado`/`atualizando` são computados a partir de `status`/`data`, sem
+  `error` do próprio `useAsyncData` — o `Result` do caso de uso é sempre desembrulhado para
+  `{lista, erro}` dentro do `data` (mesmo padrão de `useNavegacao`, T-0204), porque misturar as
+  duas noções de erro (a do fetch e a do domínio) complicaria `estado` sem necessidade.
+  `CriterioDeListagem.limpar()` (T-0304) só tira as facetas e a página, mantém a ordem — um
+  teste inicial meu presumia o contrário (a ordem também seria limpa) e foi corrigido para bater
+  com o domínio já aprovado, não o domínio alterado para bater com o teste.
+  `router.replace({ query })` só troca a query, mantém o path atual — por isso os testes montam
+  em `/` (única página que existe até agora; a rota `/c/[slug]` nasce na T-0316) e passam a
+  categoria como argumento de `useListagem`, não extraída da URL. `clearNuxtData` por prefixo
+  (`listagem:`) no `afterEach`, mesmo motivo do `use-navegacao.spec.ts` (T-0204): os testes deste
+  arquivo compartilham um único app de teste.
+  Verificação local: `use-listagem.spec.ts` (9/9), o módulo Catálogo inteiro (120/120),
+  `typecheck`, `lint` e `format:check` (0 erros); por ser o primeiro composable a usar
+  `useRoute`/`useRouter`/chave reativa do `useAsyncData` no projeto, também a suíte inteira
+  (1175/1175). E2E e build ficam para o CI do PR.
 - **Fora do escopo:** componentes.
 - **Depende de:** T-0312
 
