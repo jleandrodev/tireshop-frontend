@@ -91,7 +91,7 @@ Ordem: de cima para baixo. Uma task por vez.
   domínio, portas, fábrica, falso e os quatro casos de uso, mesmo padrão dos barrels de Catálogo e
   Relacionamento.
 
-### [ ] T-0604 · O schema e o mapper de `Carrinho` entendem a API
+### [x] T-0604 · O schema e o mapper de `Carrinho` entendem a API — 2026-11-30
 
 - **Requisito:** REQ-06-04, REQ-06-05
 - **Camada:** adaptador
@@ -106,6 +106,20 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `layers/carrinho/adapters/http/carrinho.schema.ts`, `carrinho.mapper.ts`, `carrinho.mapper.spec.ts`, `layers/catalogo/index.ts`, `layers/catalogo/adapters/http/ler-produto-resumo.ts`
 - **Fora do escopo:** chamadas HTTP (T-0605).
 - **Depende de:** T-0601, T-0308 (schema de `ProdutoResumo`)
+- **Decisões:** `CarrinhoSchema` trata `produto` como `z.unknown()` — não duplica os ~15 campos de
+  `ProdutoResumoSchema`; quem valida e mapeia esse pedaço é `lerProdutoResumo` (Catálogo), chamado
+  de dentro de `paraCarrinho`, exatamente a relação cliente/fornecedor que `context-map.md` já
+  previa. `ItemCarrinho` (T-0601) ganhou `subtotalAVista?: Dinheiro` — opcional porque um item
+  criado localmente (`adicionar`, antes de qualquer resposta da API) ainda não tem esse valor; só
+  vem preenchido quando o item chega de `Carrinho.de()` (este mapper). `Carrinho` ganhou três
+  capacidades novas, todas exigidas por este mapper (e usadas depois pela tela do Minicart,
+  T-0609): `itens()` (lista os itens — por isso o campo privado virou `porProduto`, pra não colidir
+  de nome), `totais()` e `Carrinho.de(itens, totais)`, que reconstrói o agregado a partir de dados
+  já validados, sem revalidar. `adicionar`/`alterarQuantidade`/`remover` preservam os totais
+  recebidos (não os zera nem recalcula) — ficam "desatualizados" até a tela reconciliar com a
+  resposta da porta (T-0607 decide se/como marcar isso como esmaecido). `carrinho-vazio.json` prova
+  que "vazio" como resposta da API carrega totais zerados, diferente de `Carrinho.vazio()` (sem
+  nenhuma chamada à API), que não tem totais — por isso `totais()` devolve `Totais | undefined`.
 
 ### [ ] T-0605 · `HttpCarrinhoRepository` faz as quatro operações e trata as recusas
 
