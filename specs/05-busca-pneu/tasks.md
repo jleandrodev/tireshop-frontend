@@ -156,7 +156,7 @@ outras não são afetadas.
   (169/169), a suíte de unidade inteira (1224/1224), `typecheck`, `lint` e `format:check` (0
   erros). E2E e build ficam para o CI do PR.
 
-### [ ] T-0506 · O mock de `/busca/medidas` e de `/busca/veiculos` responde em cascata
+### [x] T-0506 · O mock de `/busca/medidas` e de `/busca/veiculos` responde em cascata · 2026-11-30
 
 - **Requisito:** REQ-05-12, REQ-05-13
 - **Camada:** mock
@@ -172,6 +172,22 @@ outras não são afetadas.
 - **Arquivos:** `server/api/mock/busca/medidas.get.ts`, `server/api/mock/busca/veiculos.get.ts`, `server/api/mock/busca.get.spec.ts`
 - **Fora do escopo:** base real de veículos.
 - **Depende de:** T-0008, T-0505
+- **Decisões:** a lógica em cascata foi para `server/utils/mock-busca.ts`
+  (`montarOpcoesDeVeiculo`), testada direto contra a fixture real em `mock-busca.spec.ts` (6 casos
+  da cascata + 1 de integridade cruzada de `busca-medidas.json`) — mesmo padrão de
+  `mock-catalogo.ts` (T-0311). As rotas (`busca/medidas.get.ts`, `busca/veiculos.get.ts`) ficaram
+  sem spec própria: são o invólucro fino de sempre (`simularRede`/`responderFixture`, já testados
+  desde a T-0008) e foram confirmadas à mão contra `bin/pnpm dev` — mesmo padrão de
+  `navegacao.get.ts` (T-0008), que também não tem spec de rota. Validação do schema contra a
+  fixture de `/busca/medidas` já é coberta pela T-0505 (`http-busca-pneu-gateway.spec.ts`), que
+  busca essa mesma fixture por `ClienteHttp` e valida no `OpcoesDeMedidaSchema`.
+  Verificação local: `mock-busca.spec.ts` (6/6), `typecheck`, `lint` (0 erros; os 105 avisos
+  pré-existentes são de `tests/e2e/_paginas-de-prova/kernel.vue`, fora do escopo) e
+  `format:check`; as duas rotas confirmadas à mão (`bin/pnpm dev` + `fetch`): `/busca/medidas`
+  devolve a fixture; `/busca/veiculos` sem fabricante e com `fabricante=Toyota` devolvem
+  `modelos: []`/`versoes: []`; `fabricante=Hyundai` devolve os 7 modelos; `fabricante=Hyundai&
+  modelo=i30` devolve a versão 1.8/2014 a 2017/225/45 R17 com `ilustrativo: true`; `?_falha=404` e
+  `?_atraso=200` funcionam. Suíte de unidade completa, E2E e build ficam para o CI do PR.
 
 ### [ ] T-0507 · `useBuscaPneu` entrega as opções e executa a busca
 
