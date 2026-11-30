@@ -64,7 +64,7 @@ Ordem: de cima para baixo. Uma task por vez.
   disponibilidade — não duplica a checagem. `vitest.config.ts` ganhou o alias `#layers/catalogo`:
   a primeira importação de **valor** (não tipo) entre os dois contextos nesta suíte.
 
-### [ ] T-0603 · Casos de uso `alterarQuantidade` e `removerDoCarrinho`
+### [x] T-0603 · Casos de uso `alterarQuantidade` e `removerDoCarrinho` — 2026-11-30
 
 - **Requisito:** REQ-06-03
 - **Camada:** aplicação
@@ -79,6 +79,17 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `layers/carrinho/application/alterar-quantidade.ts`, `remover-do-carrinho.ts`, `alterar-e-remover.spec.ts`, `layers/carrinho/index.ts`
 - **Fora do escopo:** esvaziar o carrinho de uma vez (não existe no protótipo).
 - **Depende de:** T-0602
+- **Decisões:** `validarQuantidade` (antes privada em `carrinho.ts`, T-0601) passou a exportada —
+  `alterarQuantidade` reaproveita a mesma regra (inteira, 1 a 8) sem duplicar, e sem precisar
+  chamar `obter()` primeiro: a validação não depende do carrinho atual, só do valor pedido (ao
+  contrário de `adicionarAoCarrinho`, que soma e por isso precisa do estado atual). `ErroDeCarrinho`
+  cresceu pra incluir `ErroDeValidacao` e `NaoEncontrado` nos quatro métodos da porta (não só em
+  `alterar`/`remover`): o `CarrinhoRepositoryFalso` guarda uma única resposta programada,
+  compartilhada entre os métodos, e widening uniforme evita ter que tipar essa resposta de forma
+  diferente por método. `layers/carrinho/index.ts` nasce aqui — primeira vez que algo de fora do
+  contexto carrinho poderia importá-lo — exportando tudo que os módulos 07/08/12 vão precisar:
+  domínio, portas, fábrica, falso e os quatro casos de uso, mesmo padrão dos barrels de Catálogo e
+  Relacionamento.
 
 ### [ ] T-0604 · O schema e o mapper de `Carrinho` entendem a API
 
