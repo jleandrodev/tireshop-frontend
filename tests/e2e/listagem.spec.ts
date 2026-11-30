@@ -149,6 +149,12 @@ test.describe('página da categoria: computador', () => {
     test.slow()
     await page.goto('/c/pneus-para-carros')
     await page.waitForLoadState('networkidle')
+    // T-0512 empurrou a vitrine pra baixo (o filtro de pneus entrou entre o topo e as facetas):
+    // sem rolar, a mesma distância de pré-carregamento do Chromium (T-0218, achado igual com o
+    // formulário de newsletter) não alcança mais o card mais embaixo — a imagem nunca chega a
+    // carregar de verdade.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await page.waitForLoadState('networkidle')
     await expect(conferirInvariantes(page)).resolves.toBeUndefined()
   })
 

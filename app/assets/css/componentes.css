@@ -232,7 +232,11 @@
   gap: var(--ts-s-3) var(--ts-s-5); margin-top: var(--ts-s-5);
 }
 .ts-filtro__acoes .ts-btn { min-width: 180px; min-height: 52px; font-size: var(--ts-fs-lg); }
-.ts-filtro__ajuda { font-size: var(--ts-fs-sm); }
+/* T-0512 · achado rodando conferirInvariantes de verdade: dentro de `.ts-filtro__acoes` (flex),
+   um `<a>` sem `display: inline` explícito é "blockificado" pelo flex (CSS Display Module) —
+   deixa de contar como link de texto corrido (WCAG 2.5.8) e precisa do alvo mínimo de 44px como
+   qualquer outro controle; sem isto, a altura real (uma linha de texto pequeno) ficava em ~22px. */
+.ts-filtro__ajuda { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--ts-fs-sm); }
 
 .ts-grade-campos { display: grid; gap: var(--ts-s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ts-grade-campos--aro { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
