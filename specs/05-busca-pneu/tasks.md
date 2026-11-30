@@ -189,7 +189,7 @@ outras não são afetadas.
   modelo=i30` devolve a versão 1.8/2014 a 2017/225/45 R17 com `ilustrativo: true`; `?_falha=404` e
   `?_atraso=200` funcionam. Suíte de unidade completa, E2E e build ficam para o CI do PR.
 
-### [ ] T-0507 · `useBuscaPneu` entrega as opções e executa a busca
+### [x] T-0507 · `useBuscaPneu` entrega as opções e executa a busca · 2026-11-30
 
 - **Requisito:** REQ-05-08, REQ-05-12, REQ-05-13
 - **Camada:** ui
@@ -204,6 +204,37 @@ outras não são afetadas.
 - **Arquivos:** `layers/catalogo/ui/composables/use-busca-pneu.ts`, `use-busca-pneu.spec.ts`, `use-catalogo.ts`, `app/plugins/10.catalogo.ts`, `layers/catalogo/index.ts`
 - **Fora do escopo:** componentes.
 - **Depende de:** T-0504, T-0505, T-0312 (`useCatalogo`)
+- **Decisões:** `useCatalogo()` ganhou `listarOpcoesDeMedida`/`listarVeiculos`/`resolverBusca`
+  (aditivo) — diferente de `ProdutoRepository`/`CategoriaRepository`, a falta do
+  `BuscaPneuGateway` injetado só lança na hora de chamar `listarOpcoesDeMedida`/`listarVeiculos`
+  (não na entrada de `useCatalogo()`), pra `use-catalogo.spec.ts` (T-0312, já aprovado) continuar
+  passando sem precisar fornecer um `BuscaPneuGateway` de prova.
+  A chave do `useAsyncData` das opções é fixa (`busca-medidas`) com `lazy: true` (o filtro não
+  pode travar o Suspense da página) e `dedupe: 'defer'` — o padrão do Nuxt (`'cancel'`) cancela a
+  busca em andamento e começa outra quando a mesma chave é pedida de novo; `'defer'` é o que faz
+  duas montagens (filtro completo e compacto) aproveitarem a busca já em voo em vez de disparar
+  duas (confirmado batendo no código-fonte do Nuxt, `node_modules/nuxt/dist/app/composables/
+  asyncData.js`, não só na documentação).
+  `buscar`/`buscarPorTexto` devolvem a mensagem de erro como `string | undefined` (não um
+  `Result`) — a única falha coberta por teste (texto que `interpretarMedida` não reconhece) já
+  vem como frase pronta de `MedidaInvalida.motivo` (T-0502); o texto final de "sem_produto"
+  continua em aberto (Pendência da T-0503/T-0504), fora do escopo daqui.
+  No teste, `navigateTo` é trocado por `mockNuxtImport` (em vez de deixar navegar de verdade):
+  navegar de verdade renderiza a página de destino (`/c/[slug].vue`), que precisaria de
+  `ProdutoRepository`/`CategoriaRepository` de prova só para este teste de composable não ter
+  nada a ver com a página de categoria. Por a chave ser fixa (ao contrário da chave por critério
+  de `useListagem`/T-0315), toda montagem do arquivo de teste disputa a mesma entrada em
+  `nuxtApp._asyncData['busca-medidas']` — por isso `wrapper.unmount()` em todo `afterEach`
+  (aciona `_off()`/`_init = false` do Nuxt, forçando a próxima montagem a reconstruir a entrada
+  com o próprio handler, em vez de reexecutar o handler fechado sobre o gateway falso de um
+  teste anterior).
+  Verificação local: `use-busca-pneu.spec.ts` (8/8), a suíte de unidade inteira (72 arquivos,
+  1238/1238 — cresceu por tocar `use-catalogo.ts`/`app/plugins/10.catalogo.ts`, usados pelo
+  módulo inteiro), `typecheck`, `lint` (0 erros; 107 avisos, 2 novos e pré-existentes de
+  `vue/one-component-per-file` por haver dois `defineComponent` no arquivo de teste — tolerado,
+  mesmo padrão dos avisos de `kernel.vue`) e `format:check`; `/c/pneus-para-carros` confirmado à
+  mão (`bin/pnpm dev`, status 200) com o plugin servindo as três portas. E2E e build ficam para
+  o CI do PR.
 
 ### [ ] T-0508 · `FiltroPneus` busca por medida e por aro, em abas
 
