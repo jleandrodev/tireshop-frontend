@@ -2,7 +2,15 @@
 import { computed, ref } from 'vue'
 import '~/assets/css/catalogo.css'
 import { Slug } from '~~/layers/shared'
-import { metadadosDaCategoria, useCatalogo, useListagem, type Categoria } from '~~/layers/catalogo'
+import {
+  abaInicialDaBusca,
+  filtroInicial,
+  metadadosDaCategoria,
+  useBuscaPneu,
+  useCatalogo,
+  useListagem,
+  type Categoria,
+} from '~~/layers/catalogo'
 
 // T-0316 · REQ-03-01, REQ-03-02, REQ-03-10, REQ-03-12, REQ-03-13, REQ-03-14, REQ-03-16: a página
 // da categoria — topo, facetas, vitrine e paginação. Slug inválido ou categoria inexistente
@@ -30,6 +38,24 @@ const categoriaResolvida: Categoria = categoria.value
 
 const { criterio, lista, erro, estado, alternar, ordenar, irParaPagina, limpar, tentarDeNovo } =
   useListagem(parametro)
+
+// T-0512 · REQ-05-08, REQ-05-09: o lugar reservado pela T-0316 (`.ts-categoria__hero`, sem a
+// arte — `Categoria` ainda não mapeia ela). `filtroInicial`/`abaInicialDaBusca` (T-0512/T-0307)
+// derivam a medida/aro pré-selecionado do próprio slug — a categoria já diz isso, sem precisar
+// de outro campo no contrato. `useBuscaPneu` repete a mesma chamada do layout padrão (T-0511):
+// como ele é quem decide, por rota, que esta página busca sem `lazy` (as opções já resolvidas
+// no HTML do servidor), esta chamada só lê o que já chegou — não dispara uma segunda busca.
+const {
+  opcoes: opcoesDeMedida,
+  estado: estadoDaBusca,
+  veiculos,
+  estadoDeVeiculos,
+  buscar: buscarPneu,
+  tentarDeNovo: tentarDeNovoDaBusca,
+  carregarVeiculos,
+} = useBuscaPneu()
+const inicialDaBusca = filtroInicial(categoriaResolvida)
+const abaInicial = abaInicialDaBusca(categoriaResolvida)
 
 function hrefDaPagina(pagina: number): string {
   return `?${criterio.value.irParaPagina(pagina).paraQuery().toString()}`
@@ -76,6 +102,21 @@ useHead({
       :pagina="lista?.paginacao.pagina ?? 1"
       :total-paginas="lista?.paginacao.totalPaginas ?? 1"
     />
+    <div class="ts-categoria__hero">
+      <div class="ts-categoria__filtro">
+        <FiltroPneus
+          :opcoes="opcoesDeMedida"
+          :estado="estadoDaBusca"
+          :veiculos="veiculos"
+          :estado-de-veiculos="estadoDeVeiculos"
+          :inicial="inicialDaBusca"
+          :aba-inicial="abaInicial"
+          @buscar="buscarPneu"
+          @tentar-de-novo="tentarDeNovoDaBusca"
+          @carregar-veiculos="carregarVeiculos"
+        />
+      </div>
+    </div>
     <div class="ts-categoria__layout">
       <aside class="ts-categoria__lateral" aria-label="Filtros">
         <FacetasListagem

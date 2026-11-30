@@ -140,6 +140,14 @@ describe('FiltroPneus', () => {
     expect((wrapper.find('#a-aro').element as HTMLSelectElement).value).toBe('17')
   })
 
+  test('com abaInicial="aro" explícito (sem inicial.aro), a aba Por aro vem ativa', async () => {
+    const wrapper = await mountSuspended(FiltroPneus, {
+      props: { opcoes: opcoesReais(), estado: 'sucesso', abaInicial: 'aro' },
+    })
+
+    expect(wrapper.find('#aba-aro').attributes('aria-selected')).toBe('true')
+  })
+
   test('com o estado erro, mostra "Não foi possível carregar as medidas." e "Tentar de novo"', async () => {
     const wrapper = await mountSuspended(FiltroPneus, {
       props: { opcoes: null, estado: 'erro' },

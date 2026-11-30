@@ -423,7 +423,7 @@ outras não são afetadas.
   "CA-03-02" sob contenção de todo o lote junto, que passa isolado; mesma categoria de
   instabilidade já documentada em `navegacao.spec.ts`/T-0120, não uma regressão desta task).
 
-### [ ] T-0512 · A página da categoria abre com o filtro de pneus preenchido
+### [x] T-0512 · A página da categoria abre com o filtro de pneus preenchido · 2026-11-30
 
 - **Requisito:** REQ-05-08, REQ-05-09
 - **Camada:** ui
@@ -438,6 +438,64 @@ outras não são afetadas.
 - **Arquivos:** `app/pages/c/[slug].vue`, `tests/e2e/busca-categoria.spec.ts`
 - **Fora do escopo:** Home (módulo 09).
 - **Depende de:** T-0508, T-0506, T-0316 (página da categoria)
+- **Decisões:** `filtroInicial(categoria)` (novo, `domain/categoria.ts`, junto de
+  `abaInicialDaBusca`) decodifica a medida/aro pré-selecionado do próprio `slug`
+  (`225-45-r17`/`carros-aro-17`, o mesmo formato de `slugDaMedida`/`slugDoAro`, T-0504) — sem
+  precisar de campo novo no contrato da API, e sem contrato ainda proposto pra isso.
+  **Achado testando de verdade** (um `Agent` fork mediu, de propósito, com `console.log` + o
+  `nuxt dev` de verdade — não só lendo o código-fonte): o layout padrão sempre monta ANTES da
+  página, e os dois chamam `useBuscaPneu()` com a MESMA chave fixa (`busca-medidas`) — o Nuxt
+  reaproveita a config de quem registrou a chave primeiro (o layout), ignorando um `lazy`
+  diferente pedido depois pela página. Por isso a decisão de `lazy` foi pro layout, por rota
+  (`resolverRota(path).tipo === 'categoria'`) — `useBuscaPneu` (T-0507) ganhou um parâmetro
+  `{ lazy? }` opcional (aditivo; a suíte de T-0507 não passa isso e continua igual). A página
+  repete a MESMA chamada `useBuscaPneu()` (sem opções) só pra ler o que o layout já resolveu —
+  não dispara uma segunda busca.
+  `FiltroPneus` ganhou a prop opcional `abaInicial` (aditivo) — mais confiável que inferir de
+  `inicial` sozinho: uma categoria de aro cujo slug não dá pra decodificar (aro com vírgula ou
+  letra, Pendência já registrada) chegaria sem `inicial.aro`, e a inferência cairia errado pra
+  "medida"; `abaInicialDaBusca` só olha o tipo da categoria, não depende do parse do slug.
+  O lugar reservado pela T-0316 é `.ts-categoria__hero`/`.ts-categoria__filtro` (classes já no
+  `catalogo.css` desde a T-0005) — sem `.ts-categoria__arte` (banner), que `Categoria` ainda não
+  mapeia, mesmo motivo já registrado pela T-0316 (`TopoCategoria`).
+  **Achado rodando o e2e de verdade, não óbvio lendo o código**: `locator.selectOption(valor)`
+  no painel "Por medida" (`#m-largura`/`#m-altura`/`#m-aro`, o painel ativo já no SSR) trava 30s
+  com "option being selected is not enabled", mesmo com a `<option>` claramente habilitada
+  (confirmado por `outerHTML`/`isDisabled()` no instante exato da chamada) — `selectOption({
+  index })` e setar `.value` + disparar `change` direto no DOM funcionam. Não reproduz no painel
+  "Por aro" (só fica ativo depois de um clique, não já no SSR), então parece uma corrida de
+  hidratação do Chromium deste projeto com um painel que já nasce visível, não um bug do
+  componente — não é causado pelo tipo `number` das opções de largura/altura (testado com e sem
+  `String(valor)` na option, sem diferença; a conversão ficou em `PainelPorMedida`/
+  `FiltroPneusCompacto`, T-0508/T-0510, como reforço de consistência de tipo, não como a
+  correção). Contornado no teste (função `selecionar`, que seta o DOM direto); é o primeiro e2e
+  deste projeto a interagir com um `<select>` nativo por valor — a T-0513 provavelmente precisa
+  do mesmo contorno.
+  Verificação local: `categoria.spec.ts` (6/6), `use-busca-pneu.spec.ts` (9/9 — `{ lazy: false }`
+  só confirma que a opção chega inteira ao composable; o travamento do Suspense em si só existe
+  em SSR de verdade, `onServerPrefetch`, inerte no `mountSuspended` deste harness — verificado
+  de verdade abaixo), `FiltroPneus.spec.ts` (12/12), `FiltroPneusCompacto.spec.ts`/
+  `PainelPorVeiculo.spec.ts` (sem alteração), a suíte de unidade inteira (76 arquivos,
+  1275/1275), `typecheck`, `lint` (0 erros) e `format:check`. `tests/e2e/busca-categoria.spec.ts`
+  rodado de verdade (6/6 no projeto computador, 6 pulados no celular — a task é só computador);
+  `request.get` confirmou a `<option selected>` real no HTML do servidor pras três rotas
+  (medida, aro, departamento).
+  **Duas regressões reais, achadas só rodando `pnpm test:e2e` inteiro** (o filtro nunca tinha
+  sido montado numa página de verdade antes desta task — T-0508/509/510 só tinham spec de
+  componente): (1) o filtro empurrou a vitrine pra baixo, e a mesma distância de pré-carregamento
+  do Chromium (T-0218, achado igual com o formulário de newsletter) não alcançava mais o card
+  mais embaixo — `tests/e2e/listagem.spec.ts`, teste "conferirInvariantes(page) passa", ganhou a
+  mesma rolagem do T-0218 antes de chamar `conferirInvariantes`. (2) o link "Onde encontro a
+  medida?" (`.ts-filtro__ajuda`, dentro de `.ts-filtro__acoes { display: flex }`) é "blockificado"
+  pelo flex (CSS Display Module) — deixa de contar como link de texto corrido (WCAG 2.5.8, a
+  isenção que `conferirAlvosDeToque` já dava) e precisa do alvo mínimo de 44px como qualquer
+  controle — a altura real (uma linha de texto pequeno) ficava em ~22px; corrigido com
+  `display: inline-flex; align-items: center; min-height: 44px` em `.ts-filtro__ajuda`
+  (`componentes.css`, afeta também `PainelPorAro`/`PainelPorVeiculo`/`FiltroPneusCompacto`, que
+  usam a mesma classe). Rodado `pnpm test:e2e` inteiro de novo depois das duas correções: 121
+  passaram, 2 falharam ("CA-03-03" e "conferirInvariantes… não encontrado") — as duas confirmadas
+  como a mesma instabilidade sob concorrência já documentada (T-0120/CA-03-02): passam isoladas,
+  sem nenhuma mudança desta task envolvida.
 
 ### [ ] T-0513 · A busca de pneu funciona com teclado, no computador e no celular
 

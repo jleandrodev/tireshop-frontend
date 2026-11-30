@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { resolverRota } from '~~/layers/shared'
 import { useBuscaPneu } from '~~/layers/catalogo'
 
 // T-0205..T-0218 · REQ-02-02 (RNF-01, RNF-02): a moldura do site, nesta ordem — link "Pular para
@@ -15,7 +16,14 @@ import { useBuscaPneu } from '~~/layers/catalogo'
 // `buscar` dele se liga a `useBuscaPneu().buscarPorTexto` (Catálogo). `mensagemDeErroDaBusca`
 // nasce e some neste nível: `buscarPorTexto` devolve a mensagem na falha (já pronta, T-0502) e
 // `undefined` quando navega.
-const { buscarPorTexto } = useBuscaPneu()
+// T-0512 · REQ-05-08, REQ-05-09: o layout é quem sempre monta primeiro (a chave fixa
+// `useAsyncData('busca-medidas', …)` reaproveita a config de quem chama primeiro — achado
+// testando de verdade: a página de categoria não conseguiria travar o Suspense sozinha depois).
+// Por isso a decisão de `lazy` mora aqui, por rota: a página de categoria precisa das opções já
+// resolvidas no HTML do servidor (pra pré-selecionar a medida/aro de verdade); o resto do site
+// continua sem travar o Suspense por um widget do cabeçalho.
+const eCategoria = resolverRota(useRoute().path).tipo === 'categoria'
+const { buscarPorTexto } = useBuscaPneu({ lazy: !eCategoria })
 const mensagemDeErroDaBusca = ref<string>()
 
 function aoBuscar(texto: string): void {
