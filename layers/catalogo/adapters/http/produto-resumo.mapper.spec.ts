@@ -88,5 +88,32 @@ describe('paraProdutoResumo', () => {
 
     expect(seloFrete(produto)).toBeUndefined()
     expect(estrelasCheias(produto)).toBeUndefined()
+    expect(produto.totalAvaliacoes).toBeUndefined()
+  })
+
+  test('T-0313: id, slug, nome, imagem, promocao, tem360 e o total de avaliações chegam ao ProdutoResumo', () => {
+    const base = umItemValido()
+    const produto = mapear()
+
+    expect(produto.id).toBe(base.id)
+    expect(produto.slug).toBe(base.slug)
+    expect(produto.nome).toBe(base.nome)
+    expect(produto.imagem.src).toBe((base.imagem as { src: string }).src)
+    expect(produto.promocao).toBe(base.promocao)
+    expect(produto.tem360).toBe(base.tem360)
+    expect(produto.totalAvaliacoes).toBe((base.avaliacao as { total: number }).total)
+  })
+
+  test('T-0313: imagem fora da lista branca (largura inválida) vira ErroDeContrato', () => {
+    const base = umItemValido()
+    const dto = ProdutoResumoSchema.parse({
+      ...base,
+      imagem: { ...(base.imagem as Record<string, unknown>), largura: 0 },
+    })
+
+    const resultado = paraProdutoResumo(dto)
+
+    if (resultado.ok) throw new Error('esperava falha')
+    expect(resultado.erro.tipo).toBe('ErroDeContrato')
   })
 })
