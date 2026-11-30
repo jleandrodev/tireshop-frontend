@@ -1,5 +1,6 @@
 import {
   Dinheiro,
+  Imagem,
   erroDeContrato,
   falha,
   ok,
@@ -10,11 +11,16 @@ import { Preco } from '../../domain/preco'
 import type { ProdutoResumo, SeloFrete } from '../../domain/produto-resumo'
 import type { ProdutoResumoDTO } from './produto-resumo.schema'
 
-// T-0308 · REQ-03-03, REQ-03-04 (docs/api/openapi.yaml): traduz o DTO pro modelo do contexto. O
-// DTO não sai de adapters/ — quem chama este mapper só vê `ProdutoResumo`. Só os campos que esta
-// task testa (preço, selo de frete, nota, disponibilidade) — nome, imagem, marca etc. entram
-// quando a task que os mostrar (o card) precisar.
+// T-0308/T-0313 · REQ-03-03, REQ-03-04 (docs/api/openapi.yaml): traduz o DTO pro modelo do
+// contexto. O DTO não sai de adapters/ — quem chama este mapper só vê `ProdutoResumo`. `marca`
+// e os demais campos de exibição que nenhuma tela ainda usa entram quando precisarem.
 const ENDPOINT = 'GET /produtos'
+
+function paraImagem(dto: ProdutoResumoDTO['imagem']): Result<Imagem, ErroDeContrato> {
+  const resultado = Imagem.de(dto)
+  if (!resultado.ok) return falha(erroDeContrato(ENDPOINT, 'imagem', resultado.erro.motivo))
+  return resultado
+}
 
 function paraDinheiro(
   dto: { centavos: number; moeda: string },
@@ -59,6 +65,9 @@ function paraPreco(
 }
 
 export function paraProdutoResumo(dto: ProdutoResumoDTO): Result<ProdutoResumo, ErroDeContrato> {
+  const imagem = paraImagem(dto.imagem)
+  if (!imagem.ok) return imagem
+
   const preco = paraPreco(dto.preco, 'preco')
   if (!preco.ok) return preco
 
@@ -70,9 +79,16 @@ export function paraProdutoResumo(dto: ProdutoResumoDTO): Result<ProdutoResumo, 
   }
 
   return ok({
+    id: dto.id,
+    slug: dto.slug,
+    nome: dto.nome,
+    imagem: imagem.valor,
     disponibilidade: dto.disponibilidade,
+    promocao: dto.promocao,
+    tem360: dto.tem360,
     preco: preco.valor,
     nota: dto.avaliacao?.nota,
+    totalAvaliacoes: dto.avaliacao?.total,
     frete,
   })
 }
