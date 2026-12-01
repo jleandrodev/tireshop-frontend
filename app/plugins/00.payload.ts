@@ -8,6 +8,19 @@ import {
   Produto,
   type DadosDoProduto,
 } from '~~/layers/catalogo'
+import {
+  Contato,
+  Endereco,
+  Horario,
+  HubDeLojas,
+  Loja,
+  LojaResumo,
+  type DadosDaLoja,
+  type DadosDaLojaResumo,
+  type DadosDoContato,
+  type DadosDoEndereco,
+  type DadosDoHubDeLojas,
+} from '~~/layers/lojas'
 
 // T-0205/T-0316: classes com construtor privado (T-0107, T-0102, T-0104...) — o serializador do
 // payload do Nuxt (devalue) só sabe serializar POJOs; sem isto, qualquer `useAsyncData` que
@@ -115,6 +128,55 @@ export default definePayloadPlugin(() => {
     (dado): DadosDoProduto | false => dado instanceof Produto && dado.paraDados(),
   )
   definePayloadReviver('Produto', (dados: DadosDoProduto) => Produto.de(dados))
+
+  // T-1203/T-1204: as classes do contexto Lojas que atravessam o `useAsyncData` do hub e da
+  // página de loja (módulo 12, T-1214 em diante). Os agregados vão como os próprios dados
+  // (`paraDados()`); os value objects de dentro deles, pelos redutores deles, aninhados — o
+  // reviver de `Loja` já recebe `Endereco`, `Horario`, `Contato`, `Imagem` e `HtmlSeguro` revividos.
+  definePayloadReducer(
+    'Endereco',
+    (dado): DadosDoEndereco | false => dado instanceof Endereco && dado.paraDados(),
+  )
+  definePayloadReviver('Endereco', (dados: DadosDoEndereco) => {
+    const resultado = Endereco.criar(dados)
+    return resultado.ok ? resultado.valor : undefined
+  })
+
+  definePayloadReducer(
+    'Horario',
+    (dado): readonly string[] | false => dado instanceof Horario && [...dado.linhas],
+  )
+  definePayloadReviver('Horario', (linhas: readonly string[]) => {
+    const resultado = Horario.criar(linhas)
+    return resultado.ok ? resultado.valor : undefined
+  })
+
+  definePayloadReducer(
+    'Contato',
+    (dado): DadosDoContato | false => dado instanceof Contato && dado.paraDados(),
+  )
+  definePayloadReviver('Contato', (dados: DadosDoContato) => {
+    const resultado = Contato.criar(dados)
+    return resultado.ok ? resultado.valor : undefined
+  })
+
+  definePayloadReducer(
+    'LojaResumo',
+    (dado): DadosDaLojaResumo | false => dado instanceof LojaResumo && dado.paraDados(),
+  )
+  definePayloadReviver('LojaResumo', (dados: DadosDaLojaResumo) => LojaResumo.de(dados))
+
+  definePayloadReducer(
+    'HubDeLojas',
+    (dado): DadosDoHubDeLojas | false => dado instanceof HubDeLojas && dado.paraDados(),
+  )
+  definePayloadReviver('HubDeLojas', (dados: DadosDoHubDeLojas) => HubDeLojas.de(dados))
+
+  definePayloadReducer(
+    'Loja',
+    (dado): DadosDaLoja | false => dado instanceof Loja && dado.paraDados(),
+  )
+  definePayloadReviver('Loja', (dados: DadosDaLoja) => Loja.de(dados))
 
   definePayloadReducer(
     'Giro360',

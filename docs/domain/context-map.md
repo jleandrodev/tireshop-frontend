@@ -35,7 +35,7 @@ raso de propósito: Conteúdo é quase só leitura e exibição, e ali entidades
    └───────────┘                  │           │  ◄──────────  ┌────────────────┐
    ┌───────────┐  ProdutoResumo   │           │  ProdutoId    │ Relacionamento │
    │   Lojas   │ ───────────────► └───────────┘               └────────────────┘
-   └───────────┘   (só o tipo, para a vitrine)
+   └───────────┘   (tipo e leitor, para a vitrine)
 
    ┌───────────┐
    │ Conteúdo  │   não depende de nenhum contexto; a composição (app/) junta os blocos
@@ -55,6 +55,9 @@ Regras:
 
 - **Lojas não conhece Carrinho, Entrega nem a navegação do e-commerce.** É a independência pedida pelo
   cliente (ADR 0009). A vitrine da loja mostra produtos com preço de loja e leva ao WhatsApp da loja.
+  O lint reprova import de `layers/carrinho`, `layers/entrega` e `layers/conteudo` dentro de
+  `layers/lojas/`, mesmo pela API pública (T-1212, `eslint.config.mjs`). A vitrine lê cada produto
+  com `lerProdutoResumo`, do Catálogo (T-1209).
 - **Conteúdo não conhece Catálogo.** A Home mostra a vitrine de ofertas porque a **página** junta um
   bloco de Conteúdo com um bloco de Catálogo; um contexto não chama o outro.
 - **Catálogo não conhece ninguém** além do kernel. É o fornecedor.
