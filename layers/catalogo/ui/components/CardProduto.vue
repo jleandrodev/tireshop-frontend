@@ -11,9 +11,19 @@ import { caminhoDoSeloFrete } from '../selo-frete'
 // T-0313 · REQ-03-03, REQ-03-04: mostra o produto como no protótipo (classes `ts-card*`,
 // `ts-preco*`, `ts-selo*`, `ts-estrelas` — nenhuma classe nova). Nunca recalcula preço (RNF-07):
 // só formata o que a API já mandou pronto.
-const props = defineProps<{
-  produto: ProdutoResumo
-}>()
+// T-1221 · REQ-12-14 (spec 12): a variante `loja` é a vitrine da página de loja física — o preço
+// da loja como veio da API (`parcelas`, `valorParcela`, `aVista` e o `descontoPercentual` "em
+// compras na loja"), o botão "Pedir no WhatsApp" para o link recebido (o WhatsApp da loja), sem
+// selo de frete, sem Comprar e sem link no nome (um link levaria ao e-commerce, ADR 0009). Sem a
+// prop, o card do e-commerce não muda.
+const props = withDefaults(
+  defineProps<{
+    produto: ProdutoResumo
+    variante?: 'site' | 'loja'
+    linkWhatsapp?: string
+  }>(),
+  { variante: 'site', linkWhatsapp: undefined },
+)
 
 const emit = defineEmits<{ comprar: [id: string] }>()
 
@@ -40,7 +50,8 @@ function caminhoSeloFrete(): string {
     </div>
     <div class="ts-card__corpo">
       <h2 class="ts-card__nome">
-        <a :href="rotas.produto(produto)">{{ produto.nome }}</a>
+        <template v-if="variante === 'loja'">{{ produto.nome }}</template>
+        <a v-else :href="rotas.produto(produto)">{{ produto.nome }}</a>
       </h2>
       <div v-if="produto.nota !== undefined" class="ts-card__avaliacao">
         <span class="ts-estrelas" :aria-label="textoDaAvaliacao(produto)">
@@ -52,7 +63,28 @@ function caminhoSeloFrete(): string {
           />
         </span>
       </div>
-      <div v-if="podeComprar(produto) && produto.preco" class="ts-preco">
+      <div v-if="variante === 'loja' && produto.preco" class="ts-preco">
+        <div class="ts-preco__prazo">
+          <strong class="ts-preco__valor">{{ produto.preco.parcelado.total.formatar() }}</strong>
+          <span class="ts-preco__rotulo"
+            >em até
+            <strong
+              >{{ produto.preco.parcelado.parcelas }}x de
+              {{ produto.preco.parcelado.valorParcela.formatar() }}</strong
+            >
+            sem juros</span
+          >
+        </div>
+        <p class="ts-preco__vista">
+          <span
+            ><strong>{{ produto.preco.aVista.valor.formatar() }}</strong> à vista</span
+          >
+          <span class="ts-preco__rotulo"
+            >{{ produto.preco.aVista.descontoPercentual }}% de desconto em compras na loja</span
+          >
+        </p>
+      </div>
+      <div v-else-if="podeComprar(produto) && produto.preco" class="ts-preco">
         <span v-if="produto.preco.de" class="ts-preco__de">
           {{ produto.preco.de.formatar() }}
           <span class="ts-sr-only">Preço anterior</span>
@@ -68,7 +100,7 @@ function caminhoSeloFrete(): string {
           <strong>{{ produto.preco.aVista.valor.formatar() }}</strong> à vista
         </p>
       </div>
-      <div v-if="produto.frete" class="ts-card__frete">
+      <div v-if="produto.frete && variante !== 'loja'" class="ts-card__frete">
         <img
           class="ts-selo-frete"
           :src="caminhoSeloFrete()"
@@ -78,7 +110,16 @@ function caminhoSeloFrete(): string {
           :alt="seloFrete(produto)"
         />
       </div>
-      <div class="ts-card__acao">
+      <div v-if="variante === 'loja'" class="ts-card__acao">
+        <a
+          class="ts-btn ts-btn--whatsapp ts-btn--block"
+          :href="linkWhatsapp"
+          rel="noopener"
+          :aria-label="`Pedir ${produto.nome} pelo WhatsApp da loja`"
+          >Pedir no WhatsApp</a
+        >
+      </div>
+      <div v-else class="ts-card__acao">
         <Botao
           v-if="podeComprar(produto)"
           type="button"
