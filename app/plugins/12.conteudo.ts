@@ -1,5 +1,10 @@
 import { getQuery, setResponseHeader } from 'h3'
-import { criarHttpNavegacaoRepository, SIMBOLO_NAVEGACAO_REPOSITORY } from '~~/layers/conteudo'
+import {
+  criarHttpConteudoRepository,
+  criarHttpNavegacaoRepository,
+  SIMBOLO_CONTEUDO_REPOSITORY,
+  SIMBOLO_NAVEGACAO_REPOSITORY,
+} from '~~/layers/conteudo'
 import type { NavegacaoRepository } from '~~/layers/conteudo'
 import { erroDeRede, falha, useClienteHttp } from '~~/layers/shared'
 
@@ -7,9 +12,13 @@ import { erroDeRede, falha, useClienteHttp } from '~~/layers/shared'
 // vez por app Vue — no servidor, uma vez por requisição (SSR do Nuxt), igual ao `01.http.ts`: o
 // `ClienteHttp` injetado já é o do visitante da requisição atual (T-0118), então o repositório
 // criado aqui nunca é compartilhado entre requisições.
+// T-0906 · REQ-09-16: o `ConteudoRepository` (a Home; depois políticas e institucional) nasce no
+// mesmo plugin, com o mesmo `ClienteHttp` — o único lugar que chama `criarHttpConteudoRepository`.
 export default defineNuxtPlugin((nuxtApp) => {
-  const repositorio = criarHttpNavegacaoRepository(useClienteHttp())
+  const clienteHttp = useClienteHttp()
+  const repositorio = criarHttpNavegacaoRepository(clienteHttp)
   nuxtApp.vueApp.provide(SIMBOLO_NAVEGACAO_REPOSITORY, paraTestesEmDev(repositorio))
+  nuxtApp.vueApp.provide(SIMBOLO_CONTEUDO_REPOSITORY, criarHttpConteudoRepository(clienteHttp))
 })
 
 // T-0205: o e2e (tests/e2e/layout.spec.ts) precisa provar duas coisas que o Playwright não vê do

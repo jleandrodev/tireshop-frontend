@@ -9,6 +9,7 @@ import {
 import { obterCategoria as obterCategoriaCasoDeUso } from '../../application/obter-categoria'
 import { criarCompararProdutos, type CompararProdutos } from '../../application/comparar-produtos'
 import { criarListarCandidatos, type ListarCandidatos } from '../../application/listar-candidatos'
+import { criarListarOfertas, type ListarOfertas } from '../../application/listar-ofertas'
 import { criarListarRelacionados } from '../../application/listar-relacionados'
 import { criarObterProduto } from '../../application/obter-produto'
 import {
@@ -66,6 +67,7 @@ export function useCatalogo(): {
   listarRelacionados: (id: string) => Promise<Result<readonly ProdutoResumo[], ErroDeCatalogo>>
   compararProdutos: CompararProdutos
   listarCandidatos: ListarCandidatos
+  listarOfertas: ListarOfertas
 } {
   const produtoRepository = inject(SIMBOLO_PRODUTO_REPOSITORY)
   const categoriaRepository = inject(SIMBOLO_CATEGORIA_REPOSITORY)
@@ -97,5 +99,7 @@ export function useCatalogo(): {
     // T-0810 · REQ-08-01, REQ-08-03, REQ-08-17: os casos de uso do Comparar, pela mesma porta.
     compararProdutos: criarCompararProdutos(produtoRepository),
     listarCandidatos: criarListarCandidatos(produtoRepository),
+    // T-0906 · REQ-09-04: a vitrine "Ofertas da semana" da Home, pela mesma porta.
+    listarOfertas: criarListarOfertas(produtoRepository),
   }
 }
