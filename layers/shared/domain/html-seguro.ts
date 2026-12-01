@@ -5,7 +5,9 @@ import { ok, falha, type Result } from './result'
 // Regex, não DOM (roda em node, sem dependência nova): o conteúdo é pequeno e estruturado
 // (parágrafos, listas, links), não precisa de um parser completo de HTML.
 const TAGS_PADRAO = new Set(['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'br'])
-const TAGS_TABELA = new Set(['table', 'tr', 'td'])
+// T-0409: thead, tbody e th entram com a descrição do produto (docs/api/openapi.yaml, Produto.
+// descricaoHtml: "tabela (table, thead, tbody, tr, th, td)").
+const TAGS_TABELA = new Set(['table', 'thead', 'tbody', 'tr', 'th', 'td'])
 const ATRIBUTO_PERMITIDO = 'href'
 
 const REGEX_TAG = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^<>]*)?)\s*\/?>/g

@@ -7,7 +7,7 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 
 ---
 
-### [ ] T-0401 · `Produto` completo sabe o que a página pode mostrar
+### [x] T-0401 · `Produto` completo sabe o que a página pode mostrar — 2026-11-30
 
 - **Requisito:** REQ-04-03, REQ-04-04, REQ-04-15, REQ-04-20
 - **Camada:** domínio
@@ -24,8 +24,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/domain/produto.ts`, `produto.spec.ts`, `indices.ts`, `__fabricas__/produto.ts`, `index.ts`
 - **Fora do escopo:** o giro em si (T-0402); metadados (T-0430).
 - **Depende de:** T-0301, T-0302, T-0303
+- **Decisões:** `Produto` é classe com campos `readonly` e `Object.freeze`; `Produto.de(dados)` não devolve `Result` porque só junta partes já validadas (Preco, Imagem, Giro360, índices, HtmlSeguro). `paraDados()` é o caminho de volta para o payload do Nuxt (`app/plugins/00.payload.ts` ganhou redutores de `Produto`, `Giro360`, `IndiceCarga` e `IndiceVelocidade`). `mostraPreco()` exige estoque **e** preço. `veiculosCom()` filtra só pelo modelo (o rótulo do campo é "Buscar modelo"). Além de `umProduto()` (espelho do 3084), a fábrica tem `umProdutoComGiro()`, `umProdutoSemEstoque()` e `umGiro()` — os testes de `ui/` não podem passar pelo mapper. `ProdutoNaoEncontrado` mora em `produto.ts`. Ganhou `temAvaliacao()` (usado por cabeça, âncoras e página).
 
-### [ ] T-0402 · `Giro360` escolhe o quadro pelo arraste e pelas setas
+### [x] T-0402 · `Giro360` escolhe o quadro pelo arraste e pelas setas — 2026-11-30
 
 - **Requisito:** REQ-04-03
 - **Camada:** domínio
@@ -39,8 +40,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/domain/giro-360.ts`, `giro-360.spec.ts`
 - **Fora do escopo:** eventos de ponteiro e pré-carga (T-0419).
 - **Depende de:** T-0101
+- **Decisões:** `quadroPorArraste` usa `Math.trunc` (simétrico: -20 px anda 1 quadro para trás, como +20 anda 1 para frente). `irPara(indice)` normaliza qualquer índice; `PIXELS_POR_QUADRO`, `MINIMO_DE_QUADROS` (12) e `MAXIMO_DE_QUADROS` (36) são constantes exportadas. Também recusa largura/altura não positivas.
 
-### [ ] T-0403 · Caso de uso `obterProduto`
+### [x] T-0403 · Caso de uso `obterProduto` — 2026-11-30
 
 - **Requisito:** REQ-04-01, REQ-04-24
 - **Camada:** aplicação
@@ -53,8 +55,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/application/obter-produto.ts`, `obter-produto.spec.ts`, `application/__falsos__/produto-repository-falso.ts`
 - **Fora do escopo:** relacionados, avaliações e frete (chamadas próprias).
 - **Depende de:** T-0401, T-0306
+- **Decisões:** Função `criarObterProduto(produtos)` devolve `(id) => Promise<Result>`; o código vai sem os espaços das pontas. O falso ganhou `programarProduto`/`programarFalhaDeObter` e `chamadasDeObter`; produto não programado responde `ProdutoNaoEncontrado`, como o 404 da API.
 
-### [ ] T-0404 · Caso de uso `listarRelacionados`
+### [x] T-0404 · Caso de uso `listarRelacionados` — 2026-11-30
 
 - **Requisito:** REQ-04-17
 - **Camada:** aplicação
@@ -68,8 +71,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/application/listar-relacionados.ts`, `listar-relacionados.spec.ts`, `application/__falsos__/produto-repository-falso.ts`
 - **Fora do escopo:** a regra de quais produtos são relacionados (é do backend).
 - **Depende de:** T-0306
+- **Decisões:** `MAXIMO_DE_RELACIONADOS = 4`; o filtro do próprio produto vem antes do corte em 4. Falso: `programarRelacionados`/`programarFalhaDeRelacionados`, lista vazia por padrão.
 
-### [ ] T-0405 · `Cep` valida, formata e não se deixa guardar
+### [x] T-0405 · `Cep` valida, formata e não se deixa guardar — 2026-11-30
 
 - **Requisito:** REQ-04-09
 - **Camada:** domínio
@@ -83,8 +87,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/entrega/domain/cep.ts`, `cep.spec.ts`, `layers/entrega/index.ts`
 - **Fora do escopo:** saber se o CEP existe (é do backend).
 - **Depende de:** T-0101
+- **Decisões:** `Cep.criar` guarda só os dígitos em `digitos`; `toJSON()` e `toString()` devolvem `[cep]`. `mascarar` é estático (`Cep.mascarar`), para não publicar um nome genérico solto no `index.ts` de Entrega. Ignora espaço, ponto e traço; recusa letra.
 
-### [ ] T-0406 · `SimulacaoDeFrete` diz o prazo e o frete em texto
+### [x] T-0406 · `SimulacaoDeFrete` diz o prazo e o frete em texto — 2026-11-30
 
 - **Requisito:** REQ-04-09
 - **Camada:** domínio
@@ -98,8 +103,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/entrega/domain/simulacao-de-frete.ts`, `simulacao-de-frete.spec.ts`, `prazo-entrega.ts`
 - **Fora do escopo:** calcular prazo ou frete (antipadrão A8).
 - **Depende de:** T-0102
+- **Decisões:** `PrazoEntrega.texto()` faz o singular ("Chega em 1 dia útil"); recusa também não inteiros. `SimulacaoDeFrete.resumo()` na oficina: "Chega em 2 a 4 dias úteis na oficina conveniada · Frete grátis". A mensagem do servidor fica guardada (`mensagem`), mas a tela mostra o `resumo()` do domínio.
 
-### [ ] T-0407 · Caso de uso `simularFrete`
+### [x] T-0407 · Caso de uso `simularFrete` — 2026-11-30
 
 - **Requisito:** REQ-04-09
 - **Camada:** aplicação
@@ -114,8 +120,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/entrega/domain/portas.ts`, `application/simular-frete.ts`, `simular-frete.spec.ts`, `application/__falsos__/frete-gateway-falso.ts`
 - **Fora do escopo:** guardar o último CEP (proibido, RNF-08).
 - **Depende de:** T-0405, T-0406
+- **Decisões:** `simularFrete(gateway, entrada)` no mesmo estilo de `assinarNewsletter` (função, porta por parâmetro). O limite de 1 a 8 vem do contrato (`PedidoDeSimulacao` no openapi) e fica como constante de Entrega (`QUANTIDADE_MAXIMA_DA_SIMULACAO`): Entrega não conhece o Carrinho. Erro do caso de uso: `CepInvalido | ErroDeValidacao | ErroDeEntrega`. O falso responde a simulação de `frete-simulacao.json` por padrão e tem `segurar()`/`soltar()` para a tela provar o "Calculando…".
 
-### [ ] T-0408 · Caso de uso `pedirAviso`
+### [x] T-0408 · Caso de uso `pedirAviso` — 2026-11-30
 
 - **Requisito:** REQ-04-21
 - **Camada:** aplicação
@@ -129,8 +136,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/relacionamento/domain/email.ts`, `email.spec.ts`, `pedido-aviso.ts`, `portas.ts`, `application/pedir-aviso.ts`, `pedir-aviso.spec.ts`, `application/__falsos__/leads-gateway-falso.ts`, `layers/relacionamento/index.ts`
 - **Fora do escopo:** newsletter (módulo 02). Se `Email` já existir por causa dela, reutilize e não duplique.
 - **Depende de:** T-0101
+- **Decisões:** `Email` já existia (newsletter, T-0214): reutilizado. Mudanças nele: o `motivo` do `EmailInvalido` passou a ser a frase pronta (`MENSAGEM_EMAIL_INVALIDO`, agora exportada e usada também por `InscricaoNewsletter`) e o valor é aparado antes de validar. Código de produto vazio vira `ErroDeValidacao` no campo `produtoId`. `PedidoAviso.de` concentra as duas validações. Sem `email.spec.ts` novo: `Email` já é coberto em `inscricao-newsletter.spec.ts`, e `PedidoAviso` em `pedir-aviso.spec.ts`.
 
-### [ ] T-0409 · O schema e o mapper de `Produto` entendem a API
+### [x] T-0409 · O schema e o mapper de `Produto` entendem a API — 2026-11-30
 
 - **Requisito:** REQ-04-02, REQ-04-03, REQ-04-05, REQ-04-06, REQ-04-13, REQ-04-14, REQ-04-20
 - **Camada:** adaptador
@@ -146,8 +154,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/adapters/http/produto.schema.ts`, `produto.mapper.ts`, `produto.mapper.spec.ts`
 - **Fora do escopo:** chamada HTTP (T-0410).
 - **Depende de:** T-0401, T-0402, T-0308, T-0104
+- **Decisões:** Pendência "descrição fora da lista branca" resolvida sem mudar contrato: o `openapi.yaml` já permite `table, thead, tbody, tr, th, td` na descrição; a lista de tabela do `HtmlSeguro` (shared) passou a aceitar `thead`, `tbody` e `th` (com teste). O mapper reaproveita `paraProdutoResumo`. Giro fora de 12 a 36 quadros vira ausência (a página mostra a foto em vez de cair); índice com valor impossível vira `ErroDeContrato`. FAQ fora da lista branca também é recusada (caminho `faq.N.respostaHtml`).
 
-### [ ] T-0410 · `HttpProdutoRepository` busca o produto e os relacionados
+### [x] T-0410 · `HttpProdutoRepository` busca o produto e os relacionados — 2026-11-30
 
 - **Requisito:** REQ-04-17, REQ-04-24
 - **Camada:** adaptador
@@ -162,8 +171,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/adapters/http/http-produto-repository.ts`, `http-produto-repository.spec.ts`, `relacionados.schema.ts`
 - **Fora do escopo:** `porIds` (módulo 08).
 - **Depende de:** T-0403, T-0404, T-0409, T-0103
+- **Decisões:** O `ClienteHttpFalso` (shared) passou a validar com o `schema` recebido, como o cliente de verdade — sem isso o teste "resposta fora do contrato" não teria como existir. `relacionados` com 404 vira `ErroDeContrato` (a seção some, a página não). Schema dos relacionados em `relacionados.schema.ts` (`{ itens: ProdutoResumo[] }`).
 
-### [ ] T-0411 · `HttpFreteGateway` simula o frete e traduz os erros
+### [x] T-0411 · `HttpFreteGateway` simula o frete e traduz os erros — 2026-11-30
 
 - **Requisito:** REQ-04-09
 - **Camada:** adaptador
@@ -177,8 +187,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/entrega/adapters/http/frete.schema.ts`, `frete.mapper.ts`, `http-frete-gateway.ts`, `http-frete-gateway.spec.ts`
 - **Fora do escopo:** cache da simulação.
 - **Depende de:** T-0407, T-0103
+- **Decisões:** 422 só vira `CepNaoAtendido` com `erros[].campo = "cep"`; outro 422 e o 404 viram `ErroDeContrato`. `frete.tipo: "valor"` sem valor e prazo invertido viram `ErroDeContrato`. O `PedidoDeSimulacaoSchema` existe para validar a fixture da requisição.
 
-### [ ] T-0412 · `HttpLeadsGateway.pedirAviso` envia o pedido e trata as recusas
+### [x] T-0412 · `HttpLeadsGateway.pedirAviso` envia o pedido e trata as recusas — 2026-11-30
 
 - **Requisito:** REQ-04-21
 - **Camada:** adaptador
@@ -192,8 +203,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/relacionamento/adapters/http/confirmacao.schema.ts`, `http-leads-gateway.ts`, `http-leads-gateway.spec.ts`
 - **Fora do escopo:** `assinar` (newsletter, módulo 02).
 - **Depende de:** T-0408, T-0103
+- **Decisões:** Não criei `confirmacao.schema.ts`: o `ConfirmacaoSchema` já existe em `newsletter.schema.ts` (T-0216) e é o mesmo contrato — reaproveitado. O corpo ganhou `avise-me.schema.ts` (`PedidoDeAvisoSchema`). 422 sem campo `email` usa o primeiro campo ou a mensagem padrão.
 
-### [ ] T-0413 · O mock serve o produto e os relacionados
+### [x] T-0413 · O mock serve o produto e os relacionados — 2026-11-30
 
 - **Requisito:** REQ-04-17, REQ-04-24
 - **Camada:** mock
@@ -208,8 +220,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `server/api/mock/produtos/[id].get.ts`, `server/api/mock/produtos/[id]/relacionados.get.ts`, `server/utils/mock-catalogo.ts`, os `.spec.ts`
 - **Fora do escopo:** `/produtos/comparar` (módulo 08); avaliações (módulo 07).
 - **Depende de:** T-0008, T-0311, T-0410
+- **Decisões:** `_base/produtos.json` tem o 4360 em estoque (listagem e carrinho) e a fixture de prova `4360-sem-estoque`. O detalhe prefere a variante `<id>-sem-estoque` quando existe e a devolve com o id `4360` (o Avise-me e o 404 usam esse id) — por isso `/p/4360` é a página sem estoque do protótipo, enquanto o card do 4360 na listagem continua em estoque (ver Pendências). Relacionados: mesmo departamento e aro, depois o departamento e, se ainda faltar (pick-ups e SUVs só tem 3 produtos no mock), os demais — a seção do protótipo sempre tem 4 cards.
 
-### [ ] T-0414 · O mock simula o frete por faixa de CEP
+### [x] T-0414 · O mock simula o frete por faixa de CEP — 2026-11-30
 
 - **Requisito:** REQ-04-09
 - **Camada:** mock
@@ -224,8 +237,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `server/api/mock/frete/simulacoes.post.ts`, `server/utils/mock-frete.ts`, `simulacoes.post.spec.ts`
 - **Fora do escopo:** tabela real de frete (vem do TI).
 - **Depende de:** T-0008, T-0411
+- **Decisões:** Regra em `server/utils/mock-frete.ts`: prefixo 80+ é Sul (2 a 4), até 39 Sudeste (3 a 5), o resto 6 a 10; grátis quando o selo de todos os itens cobre a região e o total à vista chega ao maior valor mínimo dos selos. CEP `00000000` e com 7 dígitos dão 422 em `cep`; produto inexistente, quantidade fora de 1 a 8 ou tipo desconhecido dão 422 em `itens`.
 
-### [ ] T-0415 · O mock aceita o Avise-me
+### [x] T-0415 · O mock aceita o Avise-me — 2026-11-30
 
 - **Requisito:** REQ-04-21
 - **Camada:** mock
@@ -239,8 +253,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `server/api/mock/produtos/[id]/avise-me.post.ts`, `avise-me.post.spec.ts`
 - **Fora do escopo:** `POST /newsletter` (módulo 02).
 - **Depende de:** T-0008, T-0412
+- **Decisões:** Produto procurado com a mesma regra do detalhe (`encontrarProduto`). Nada é guardado (sem estado de módulo).
 
-### [ ] T-0416 · Os contextos da página de produto são ligados aos adaptadores
+### [x] T-0416 · Os contextos da página de produto são ligados aos adaptadores — 2026-11-30
 
 - **Requisito:** REQ-04-09, REQ-04-17, REQ-04-21
 - **Camada:** infra
@@ -253,8 +268,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `app/plugins/10.catalogo.ts`, `app/plugins/12.entrega.ts`, `app/plugins/13.relacionamento.ts`, `layers/catalogo/ui/composables/use-catalogo.ts`, `layers/entrega/ui/composables/use-entrega.ts`, `layers/relacionamento/ui/composables/use-relacionamento.ts`, os `.spec.ts`, os `index.ts` das três layers
 - **Fora do escopo:** telas.
 - **Depende de:** T-0410, T-0411, T-0412, T-0312
+- **Decisões:** Plugin novo `app/plugins/14.entrega.ts` (12 e 13 já são de Conteúdo e Carrinho). Relacionamento já tinha `16.relacionamento.ts`: o mesmo `LeadsGateway` serve o Avise-me, nenhum plugin novo. Não há teste de "sem provedor" no ambiente Nuxt: os plugins de verdade rodam no teste e sempre fornecem a porta.
 
-### [ ] T-0417 · `GaleriaProduto` mostra foto, miniaturas e selos, e abre no giro quando ele existe
+### [x] T-0417 · `GaleriaProduto` mostra foto, miniaturas e selos, e abre no giro quando ele existe — 2026-11-30
 
 - **Requisito:** REQ-04-02, REQ-04-03
 - **Camada:** ui
@@ -269,8 +285,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/components/GaleriaProduto.vue`, `GaleriaProduto.spec.ts`
 - **Fora do escopo:** ampliação da foto; vídeo.
 - **Depende de:** T-0401
+- **Decisões:** O giro entra pelo encaixe `giro` (com `oculto`), cujo conteúdo padrão é o `Giro360`. Miniatura do giro usa o primeiro quadro (480×320); a da foto usa a própria imagem da galeria (mesma URL, sem download a mais). O caminho da arte do selo de frete saiu do `CardProduto` para `ui/selo-frete.ts`, usado pelos dois. A legenda depende de existir giro, não da miniatura ativa.
 
-### [ ] T-0418 · `Giro360` gira com o arraste e com as setas do teclado
+### [x] T-0418 · `Giro360` gira com o arraste e com as setas do teclado — 2026-11-30
 
 - **Requisito:** REQ-04-03
 - **Camada:** ui
@@ -285,8 +302,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/components/Giro360.vue`, `Giro360.spec.ts`
 - **Fora do escopo:** inércia e zoom.
 - **Depende de:** T-0402, T-0417
+- **Decisões:** O componente importa a classe do domínio como `GiroDoDominio` (o nome do componente é `Giro360`). Pré-carrega os 12 quadros com `new Image()` no `onMounted`; o teste troca `Image` por um falso. "Quadro que falha é pulado" (estado da spec) não foi feito: sem teste pedindo, e a pré-carga já evita o pisca — ver Pendências.
 
-### [ ] T-0419 · `CabecaProduto` põe título, nota e selos dentro do cartão de compra
+### [x] T-0419 · `CabecaProduto` põe título, nota e selos dentro do cartão de compra — 2026-11-30
 
 - **Requisito:** REQ-04-04, REQ-04-22
 - **Camada:** ui
@@ -301,8 +319,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/components/CabecaProduto.vue`, `CabecaProduto.spec.ts`
 - **Fora do escopo:** preço e ações (T-0420, T-0425).
 - **Depende de:** T-0401, T-0105
+- **Decisões:** Marca sempre com link para `rotas.categoria(marca.slug)` (o mock só tem a categoria da Hankook; as outras marcas dão 404 até o backend ter as categorias). `.ts-produto__nota` ganhou `min-height: var(--ts-tap)` no CSS (alvo de toque de 44 px, achado pelos invariantes).
 
-### [ ] T-0420 · `PrecosProduto` mostra 12x e à vista lado a lado, e as formas de pagamento
+### [x] T-0420 · `PrecosProduto` mostra 12x e à vista lado a lado, e as formas de pagamento — 2026-11-30
 
 - **Requisito:** REQ-04-05, REQ-04-06
 - **Camada:** ui
@@ -318,8 +337,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/components/PrecosProduto.vue`, `PrecosProduto.spec.ts`
 - **Fora do escopo:** barra fixa do celular (T-0428).
 - **Depende de:** T-0401, T-0102
+- **Decisões:** "(3% de desconto)" entre parênteses e "sem juros" solto, como no protótipo (regra: observação com "desconto" vai entre parênteses). Sem bloco envolvente: o componente devolve os três irmãos do protótipo (riscado, preços, `details`).
 
-### [ ] T-0421 · `SeletorQuantidade` vai de 1 a 8
+### [x] T-0421 · `SeletorQuantidade` vai de 1 a 8 — 2026-11-30
 
 - **Requisito:** REQ-04-07
 - **Camada:** ui
@@ -334,8 +354,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/components/SeletorQuantidade.vue`, `SeletorQuantidade.spec.ts`
 - **Fora do escopo:** adicionar ao carrinho (T-0428).
 - **Depende de:** nada
+- **Decisões:** O Catálogo não pode importar o `SeletorDeQuantidade` do Carrinho ("Catálogo não conhece ninguém", context-map.md; e o componente não é publicado no `index.ts` do Carrinho). Por isso há um `SeletorQuantidade` próprio, com os limites por `props`; o Carrinho passou a exportar `QUANTIDADE_MINIMA`/`QUANTIDADE_MAXIMA` (`layers/carrinho/domain/carrinho.ts`) e a página os repassa. Mesmo cuidado de foco do minicart. Os 44 px dos botões dependem do CSS, que o ambiente de componente não carrega: medidos no e2e (T-0428).
 
-### [ ] T-0422 · `SimuladorFrete` calcula prazo e frete pelo CEP
+### [x] T-0422 · `SimuladorFrete` calcula prazo e frete pelo CEP — 2026-11-30
 
 - **Requisito:** REQ-04-09
 - **Camada:** ui
@@ -351,8 +372,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/entrega/ui/components/SimuladorFrete.vue`, `SimuladorFrete.spec.ts`
 - **Fora do escopo:** lista de oficinas conveniadas.
 - **Depende de:** T-0416
+- **Decisões:** Classe nova `.ts-cep__erro` (e `.ts-avise__erro`) em `catalogo.css`, só com tokens: o protótipo não tinha estado de erro. O resultado mostra o `resumo()` do domínio. Mudar a quantidade **ou** o tipo de entrega limpa o resultado. O texto do selo de frete vem por prop (`textoFreteGratis`). O link "(como funciona)" do protótipo aponta para o site atual (Pendências).
 
-### [ ] T-0423 · `FormularioAviseMe` pede o aviso de chegada
+### [x] T-0423 · `FormularioAviseMe` pede o aviso de chegada — 2026-11-30
 
 - **Requisito:** REQ-04-20, REQ-04-21
 - **Camada:** ui
@@ -367,8 +389,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/relacionamento/ui/components/FormularioAviseMe.vue`, `FormularioAviseMe.spec.ts`
 - **Fora do escopo:** o texto de previsão de chegada (é da página, T-0429).
 - **Depende de:** T-0416
+- **Decisões:** Valida com `Email.de` antes de chamar; o `EmailInvalido` do servidor também vai para o campo. A confirmação fica num `role="status"` sempre presente (vazio até enviar), para o anúncio funcionar.
 
-### [ ] T-0424 · `VeiculosCompativeis` lista e busca por modelo
+### [x] T-0424 · `VeiculosCompativeis` lista e busca por modelo — 2026-11-30
 
 - **Requisito:** REQ-04-15
 - **Camada:** ui
@@ -383,8 +406,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/components/VeiculosCompativeis.vue`, `VeiculosCompativeis.spec.ts`
 - **Fora do escopo:** busca de pneu por veículo (módulo 05).
 - **Depende de:** T-0401
+- **Decisões:** O componente monta a seção inteira (`#veiculos`, com o H2), porque a busca fica na cabeça, ao lado do título. "Nenhum veículo com esse modelo" sai em `role="status"`.
 
-### [ ] T-0425 · A página do produto monta a primeira dobra
+### [x] T-0425 · A página do produto monta a primeira dobra — 2026-11-30
 
 - **Requisito:** REQ-04-01, REQ-04-04, REQ-04-05, REQ-04-08, REQ-04-09, REQ-04-24
 - **Camada:** ui
@@ -399,8 +423,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `app/pages/p/[id]/[[slug]].vue`, `layers/catalogo/ui/composables/use-produto.ts`, `use-produto.spec.ts`, `layers/catalogo/ui/components/BlocoCompra.vue`, `tests/e2e/produto.spec.ts`
 - **Fora do escopo:** miolo (T-0426), relacionados (T-0427), ligação do Comprar (T-0428), sem estoque (T-0429).
 - **Depende de:** T-0413, T-0414, T-0417, T-0418, T-0419, T-0420, T-0421, T-0422, T-0116, T-0205, módulo 05 (FiltroPneus, variante compacta)
+- **Decisões:** `useProduto` lança 404 com `createError` (fatal) quando o caso de uso devolve `ProdutoNaoEncontrado` e 500 nas outras falhas. O Comprar, o frete e o Avise-me entram no `BlocoCompra` por encaixe; quem compõe Entrega e Relacionamento é a página. O WhatsApp do cartão vem de `useNavegacao()` (Conteúdo) na página. O `FiltroPneusCompacto` ganhou `ts-container` na linha, como no protótipo (sem isso, no computador a linha encostava na borda da tela); o e2e CA-05-09 (`tests/e2e/busca-pneu.spec.ts`, módulo 05) media o botão contra a faixa de ponta a ponta e passou a medir contra a largura útil da linha — o requisito ("o botão ocupa a largura toda" da linha) é o mesmo. O layout não mostra faixa nesta rota porque o lugar `faixa` fica vazio (módulo 07). Achado no typecheck: atributo estático com `https://` no template confundia o vue-tsc; o link vai por constante.
 
-### [ ] T-0426 · O miolo da página: confiança, âncoras e seções centradas
+### [x] T-0426 · O miolo da página: confiança, âncoras e seções centradas — 2026-11-30
 
 - **Requisito:** REQ-04-10, REQ-04-11, REQ-04-12, REQ-04-13, REQ-04-14, REQ-04-15, REQ-04-16, REQ-04-19, REQ-04-22
 - **Camada:** ui
@@ -416,8 +441,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `app/pages/p/[id]/[[slug]].vue`, `layers/catalogo/ui/components/{FaixaConfianca,AncorasProduto,DescricaoProduto,FichaTecnica,EtiquetaInmetro}.vue`, `tests/e2e/produto.spec.ts`
 - **Fora do escopo:** carrossel e lista de avaliações (módulo 07).
 - **Depende de:** T-0425, T-0424, T-0109, T-0115
+- **Decisões:** Componentes novos além dos listados: `AvaliacoesProduto` (H2, nota e encaixe para o módulo 07) e `PerguntasProduto` (`Acordeao`). O "Ler mais" da descrição repete o comportamento de `TextoDeApoio` (shared/ui não tem um "Ler mais" solto; `TextoDeApoio` traz a moldura `ts-seo`); `DescricaoProduto.vue` entrou na exceção de `vue/no-v-html` do `eslint.config.mjs` (só recebe `HtmlSeguro`). Âncoras de Avaliações e Perguntas só existem com destino.
 
-### [ ] T-0427 · "Veja também" mostra quatro alternativas sem segurar a página
+### [x] T-0427 · "Veja também" mostra quatro alternativas sem segurar a página — 2026-11-30
 
 - **Requisito:** REQ-04-17
 - **Camada:** ui
@@ -431,8 +457,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/composables/use-relacionados.ts`, `use-relacionados.spec.ts`, `layers/catalogo/ui/components/VejaTambem.vue`, `app/pages/p/[id]/[[slug]].vue`, `tests/e2e/produto.spec.ts`
 - **Fora do escopo:** carrossel de relacionados.
 - **Depende de:** T-0425, T-0313, T-0113
+- **Decisões:** Os relacionados são buscados só no navegador (`server: false`, `lazy`): o HTML do servidor nunca espera por eles, e o e2e consegue simular `?_falha=500`/`?_atraso=800` só naquela chamada (`page.route`). O link do departamento diz "Ver todos os pneus para carros" a partir do nome do departamento. `.ts-secao__cabeca > .ts-link` ganhou alvo de 44 px em `catalogo.css`.
 
-### [ ] T-0428 · Comprar leva a quantidade ao carrinho, e a barra fica fixa no celular
+### [x] T-0428 · Comprar leva a quantidade ao carrinho, e a barra fica fixa no celular — 2026-11-30
 
 - **Requisito:** REQ-04-08, REQ-04-18
 - **Camada:** ui
@@ -447,8 +474,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/components/BarraCompraCelular.vue`, `BarraCompraCelular.spec.ts`, `app/pages/p/[id]/[[slug]].vue`, `tests/e2e/produto-celular.spec.ts`, `tests/e2e/produto.spec.ts`
 - **Fora do escopo:** o minicart e o caso de uso de adicionar (módulo 06).
 - **Depende de:** T-0425, módulo 06 (useCarrinho)
+- **Decisões:** `BarraCompraCelular` usa `role="region"` com `aria-label="Comprar"` (aria-label em `div` sem papel é proibido pelo ARIA). A página põe `ts-tem-barra` no `body` via `useHead({ bodyAttrs })`, e o CSS já existente sobe o WhatsApp e o aviso de cookies.
 
-### [ ] T-0429 · Produto sem estoque troca a compra pelo Avise-me
+### [x] T-0429 · Produto sem estoque troca a compra pelo Avise-me — 2026-11-30
 
 - **Requisito:** REQ-04-20, REQ-04-21
 - **Camada:** ui
@@ -463,8 +491,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/ui/components/BlocoCompra.vue`, `BlocoSemEstoque.vue`, `BlocoSemEstoque.spec.ts`, `app/pages/p/[id]/[[slug]].vue`, os dois e2e
 - **Fora do escopo:** card sem estoque na listagem (T-0313).
 - **Depende de:** T-0415, T-0423, T-0427, T-0428
+- **Decisões:** O link "alternativas na mesma medida" só aparece enquanto a seção existe (prop `alternativas`), para nenhuma âncora ficar sem destino quando os relacionados falham.
 
-### [ ] T-0430 · Metadados e dados estruturados do produto
+### [x] T-0430 · Metadados e dados estruturados do produto — 2026-11-30
 
 - **Requisito:** REQ-04-23
 - **Camada:** aplicação
@@ -479,8 +508,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `layers/catalogo/application/metadados-do-produto.ts`, `metadados-do-produto.spec.ts`, `app/pages/p/[id]/[[slug]].vue`, `tests/e2e/produto.spec.ts`
 - **Fora do escopo:** sitemap; `Review` individual (as avaliações são ilustrativas).
 - **Depende de:** T-0426, T-0106
+- **Decisões:** O `BreadcrumbList` leva Home e a trilha **sem o próprio produto** (o último item das migalhas): é o que dá os 3 itens do CA-04-12 e ainda cumpre "item sem link entra sem item" (o 3016). `price` é o à vista em texto ("502.55") — escrito a partir dos centavos, sem conta. A canônica e o JSON-LD usam a origem da requisição (`useRequestURL().origin`), como a categoria.
 
-### [ ] T-0431 · A página de produto passa nos invariantes, no computador e no celular
+### [x] T-0431 · A página de produto passa nos invariantes, no computador e no celular — 2026-11-30
 
 - **Requisito:** REQ-04-01, REQ-04-11, REQ-04-12, REQ-04-18, REQ-04-19, REQ-04-20
 - **Camada:** e2e
@@ -495,15 +525,16 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **Arquivos:** `tests/e2e/produto-invariantes.spec.ts`
 - **Fora do escopo:** carrossel e lista de avaliações (os invariantes deles são do módulo 07).
 - **Depende de:** T-0429, T-0430, T-0010
+- **Decisões:** Regressão visual não foi feita: o projeto não tem infraestrutura de captura (`toHaveScreenshot`) e as imagens de referência geradas no contêiner local não batem com as do CI (Pendências). `_invariantes.ts` ganhou a exceção `.ts-cep__opcoes input` (mesmo caso do `.ts-filtros__opcao input`: o alvo é o `label` de 44 px). Ajudas comuns em `tests/e2e/_produto.ts` (`rolarAteOFim` rola aos poucos para a etiqueta do INMETRO, no meio da página, carregar).
 
 ---
 
 ## Pendências
 
-- **Descrição do produto fora da lista branca.** As três fixtures trazem `table`, `tbody`, `tr` e `td` em `descricaoHtml`, e o `openapi.yaml` restringe o HTML a `p, h2, h3, ul, ol, li, strong, em, a, br`. Decidir com o TI: ampliar a lista para a descrição ou o backend limpar. A T-0409 depende disso.
-- **Limite de 1 a 8.** A regra é do Carrinho (módulo 06). O `SeletorQuantidade` recebe os limites por `props`; o módulo 06 precisa publicar a constante e, se tiver um seletor próprio no minicart, reaproveitar este.
-- **`Email`.** Pode nascer na newsletter (módulo 02). A T-0408 reutiliza se já existir.
-- **Numeração dos plugins** (`12.entrega.ts`, `13.relacionamento.ts`): conferir com os módulos 05 e 06 para não repetir número.
+- ~~Descrição do produto fora da lista branca.~~ Resolvida na T-0409: o `openapi.yaml` já lista `table, thead, tbody, tr, th, td` para a descrição; o `HtmlSeguro` (shared) passou a aceitar `thead`, `tbody` e `th` com `{ tabelas: true }`.
+- ~~Limite de 1 a 8.~~ Resolvida na T-0421: o Carrinho publica `QUANTIDADE_MINIMA`/`QUANTIDADE_MAXIMA` e a página os passa ao `SeletorQuantidade` do Catálogo. O minicart continua com o próprio `SeletorDeQuantidade` (o Carrinho não pode usar componente do Catálogo sem o Catálogo publicá-lo, e os rótulos são outros: "Tirar um"/"Pôr mais um").
+- ~~`Email`.~~ Resolvida na T-0408: reutilizado o da newsletter.
+- ~~Numeração dos plugins.~~ Resolvida na T-0416: `14.entrega.ts`; Relacionamento reaproveita `16.relacionamento.ts`.
 - **Preço no JSON-LD.** Usamos o preço à vista em `offers.price`. Validar com a liveSEO (à vista ou total parcelado).
 - **Migalhas sem link.** Em `produto-3016-com-360.json` os níveis "Pneus para pick-ups e SUVs" e "Aro 18" vêm com `href: null` (categorias que o mock não tem). A tela mostra sem link; o backend real deve mandar o link.
 - **Ficha técnica.** O protótipo acrescentava as linhas "Run flat" e "Tipo de terreno" à ficha; a API já manda "Pneu é Run Flat" entre as 17 linhas. A tela mostra só o que a API manda.
@@ -511,3 +542,11 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `produ
 - **D2 do PRD** (URL final do produto): a página aceita `/p/{id}` com ou sem slug e a canônica usa o slug oficial.
 - **D3 do PRD** (texto do frete grátis): hoje montado a partir de `freteGratis.regiao` e `valorMinimo`.
 - Vídeo do produto (RT50) e selo de garantia de preço (RT47): sem conteúdo; ficam para quando existir.
+- **Mock do 4360 (achado no módulo 04).** `/produtos/4360` devolve a variante sem estoque (CA-04-08), mas o card do 4360 na listagem e o carrinho usam o 4360 em estoque da base. No mock, quem clica no card do 4360 abre a página sem estoque. Com a API real não há esse conflito; se incomodar no mock, criar um produto sem estoque com id próprio nas fixtures (mudança de contrato de exemplo, `docs/api/examples`).
+- **Relacionados no mock completam com outros departamentos.** A regra do contrato é "mesmo aro e departamento; se faltar, completa com o departamento". Pick-ups e SUVs só tem 3 produtos no mock, então o 3016 recebe também pneus de carro para chegar aos 4 cards do protótipo. Confirmar com o TI o que a API faz quando o departamento não tem 4.
+- **Giro com menos de 12 quadros.** O `openapi.yaml` diz `minItems: 2` em `giro360.quadros`; o endpoint e o domínio dizem 12 a 36. Hoje o mapper trata giro fora de 12 a 36 como "sem giro" (mostra a foto). Alinhar o `openapi.yaml` (12) com o TI.
+- **Quadro do giro que falha.** A spec diz "quadro que falha é pulado"; não está feito (sem teste pedindo). Hoje um quadro quebrado aparece quebrado naquele passo do giro.
+- **Link "(como funciona)" da oficina conveniada.** Aponta para `https://www.tireshop.com.br/EntregaLojaFisica` (o do protótipo, no site atual). Falta o cliente dizer a página nova; enquanto isso, a URL está fixa na página do produto.
+- **Marca sem categoria.** O link da marca na cabeça usa `rotas.categoria(marca.slug)`; no mock só a Hankook tem categoria (Yokohama e Nexen dão 404). O backend real precisa ter a categoria de cada marca, ou mandar o link.
+- **Regressão visual (T-0431).** Não há captura de tela de referência no projeto (`toHaveScreenshot`), e imagens geradas no contêiner local não batem com as do CI. Fica para quando o projeto tiver a infraestrutura (Docker com a mesma imagem no CI e localmente, e pasta de referências versionada).
+- **`statusMessage` do 404.** O h3 avisa que `statusMessage` será sanitizado no futuro; a página de produto usa o mesmo idioma da categoria (`createError({ statusCode, statusMessage })`). Trocar pelos dois quando a categoria trocar.

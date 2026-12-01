@@ -67,12 +67,14 @@ const ALVO_MINIMO_PX = 44
 // `.ts-filtros__opcao input` é a caixinha de 20px do protótipo (T-0316): o alvo de toque de
 // verdade é o `<label class="ts-filtros__opcao">` que a envolve (`min-height: var(--ts-tap)`,
 // clique em qualquer parte do `<label>` marca o checkbox — comportamento nativo do HTML), não o
-// `<input>` isolado, que é o que este checador mede.
+// `<input>` isolado, que é o que este checador mede. `.ts-cep__opcoes input` (T-0422): mesmo caso,
+// o rádio de 20px do "Onde receber" fica dentro de um `<label>` com `min-height: var(--ts-tap)`.
 const EXCECOES_ALVO_PEQUENO = [
   '.ts-carrossel__ponto',
   '.ts-mega__aros a',
   '.ts-mega__grupo a',
   '.ts-filtros__opcao input',
+  '.ts-cep__opcoes input',
 ]
 
 async function conferirAlvosDeToque(page: Page): Promise<void> {

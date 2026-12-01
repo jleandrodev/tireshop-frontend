@@ -109,12 +109,13 @@ export default tseslint.config(
       'layers/shared/ui/SpriteDeIcones.vue',
       'layers/shared/ui/Acordeao.vue',
       'layers/shared/ui/TextoDeApoio.vue',
+      'layers/catalogo/ui/components/DescricaoProduto.vue',
     ],
     rules: {
       // Comentário de template do Vue vira nó real no HTML (poluiria toda página); por isso a
       // exceção vem daqui, não de um <!-- eslint-disable --> dentro do <template>. Em
       // SpriteDeIcones, `sprite` é string fixa, montada em build time a partir dos SVGs do
-      // projeto. Em Acordeao e TextoDeApoio, o conteúdo só chega como `HtmlSeguro` (T-0104): já
+      // projeto. Em Acordeao, TextoDeApoio e DescricaoProduto (T-0426), o conteúdo só chega como `HtmlSeguro` (T-0104): já
       // passou pela lista branca de tags/atributos, nunca é HTML arbitrário do usuário.
       'vue/no-v-html': 'off',
     },

@@ -30,8 +30,10 @@ export type Totais = {
   readonly quantidade: number
 }
 
-const QUANTIDADE_MINIMA = 1
-const QUANTIDADE_MAXIMA = 8
+// T-0425: publicadas — a página de produto passa os limites ao `SeletorQuantidade` do Catálogo
+// (que não conhece o Carrinho); a regra de 1 a 8 continua morando aqui.
+export const QUANTIDADE_MINIMA = 1
+export const QUANTIDADE_MAXIMA = 8
 
 // T-0603: exportada pra `alterarQuantidade` (aplicação) validar sem duplicar a regra — a
 // validação não depende do estado do carrinho, só do valor pedido.

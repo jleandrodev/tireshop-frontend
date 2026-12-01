@@ -68,7 +68,7 @@
 .ts-produto__marca { font-size: var(--ts-fs-sm); font-weight: var(--w-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ts-text-soft); }
 .ts-produto__marca a { color: var(--ts-ink); text-decoration-color: var(--ts-brand); text-decoration-thickness: 2px; }
 .ts-produto__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ts-s-2) var(--ts-s-5); margin-top: var(--ts-s-3); font-size: var(--ts-fs-sm); color: var(--ts-text); }
-.ts-produto__nota { display: inline-flex; align-items: center; gap: var(--ts-s-2); color: var(--ts-text); text-decoration: none; }
+.ts-produto__nota { display: inline-flex; align-items: center; gap: var(--ts-s-2); min-height: var(--ts-tap); color: var(--ts-text); text-decoration: none; } /* T-0419: alvo de toque de 44px */
 .ts-produto__nota:hover { text-decoration: underline; }
 .ts-selo--original { display: inline-flex; align-items: center; gap: 6px; background: var(--ts-ink); color: var(--ts-paper); }
 .ts-selo--original svg { width: 16px; height: 16px; color: var(--ts-brand); }  /* sobre preto */
@@ -137,7 +137,13 @@
 .ts-cep__opcoes { display: grid; gap: var(--ts-s-1); margin: var(--ts-s-3) 0 0; padding: 0; border: 0; }
 .ts-cep__opcoes label { display: flex; align-items: center; gap: var(--ts-s-2); min-height: var(--ts-tap); font-size: var(--ts-fs-sm); color: var(--ts-ink); }
 .ts-cep__opcoes input { width: 20px; height: 20px; margin: 0; accent-color: var(--ts-ink); }
+/* T-0431: o link "(como funciona)" vira item flex dentro do rótulo; ganha o alvo de 44px */
+.ts-cep__opcoes label a { display: inline-flex; align-items: center; min-height: var(--ts-tap); }
 .ts-cep__nota { margin-top: var(--ts-s-2); font-size: var(--ts-fs-xs); color: var(--ts-text-soft); }
+/* T-0422/T-0423: erro de campo e de rede no CEP e no Avise-me (o protótipo só tinha o caminho feliz) */
+.ts-cep__erro, .ts-avise__erro { margin-top: var(--ts-s-2); padding: var(--ts-s-2) var(--ts-s-3); border-left: 3px solid var(--ts-ink); background: var(--ts-surface); font-size: var(--ts-fs-sm); color: var(--ts-ink); }
+.ts-avise__erro { grid-column: 1 / -1; margin-top: 0; }
+.ts-cep__erro .ts-btn, .ts-avise__erro .ts-btn { margin-top: var(--ts-s-2); min-height: var(--ts-tap); }
 
 .ts-confianca { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ts-s-3); list-style: none; margin: var(--ts-s-8) 0 0; padding: var(--ts-s-4) 0; border-block: 1px solid var(--ts-line); }
 .ts-confianca li { display: flex; align-items: center; gap: var(--ts-s-2); font-size: var(--ts-fs-sm); color: var(--ts-text); }
@@ -199,6 +205,8 @@
 .ts-avaliacao__texto { grid-area: texto; color: var(--ts-text); }
 .ts-avaliacoes__mais { margin-top: var(--ts-s-4); }
 .ts-grade-produtos--4 > :nth-child(n+5) { display: none; }
+/* T-0427: "Ver todos os…" do Veja também é item flex da cabeça da seção; alvo de 44px (T-0431) */
+.ts-secao__cabeca > .ts-link { display: inline-flex; align-items: center; min-height: var(--ts-tap); }
 
 /* barra de compra fixa no celular (N6, §2.5.1): o WhatsApp sobe para não cobrir */
 .ts-barra-compra { display: none; }

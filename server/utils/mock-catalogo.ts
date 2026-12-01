@@ -262,3 +262,45 @@ function montarCorpo(
     facetas,
   }
 }
+
+// T-0413 · REQ-04-17, REQ-04-24: o produto e os relacionados da página de produto.
+// `_base/produtos.json` traz o 4360 em estoque (para a listagem e o carrinho) e, ao lado, a
+// fixture de prova `4360-sem-estoque`. A página de produto do 4360 é a do protótipo sem estoque
+// (`produto-4360-sem-estoque.html`, CA-04-08): por isso o detalhe prefere a variante
+// `<id>-sem-estoque` quando ela existe, devolvida com o id "de verdade" (o Avise-me e o carrinho
+// usam esse id).
+const SUFIXO_SEM_ESTOQUE = '-sem-estoque'
+
+export function encontrarProduto<T extends { readonly id: string }>(
+  produtos: readonly T[],
+  id: string,
+): T | undefined {
+  const semEstoque = produtos.find((produto) => produto.id === `${id}${SUFIXO_SEM_ESTOQUE}`)
+  if (semEstoque) return { ...semEstoque, id }
+  return produtos.find((produto) => produto.id === id)
+}
+
+const MAXIMO_DE_RELACIONADOS = 4
+
+/** Até 4 do mesmo departamento e aro, na ordem da base; se faltar, completa com o departamento e,
+ *  se o departamento inteiro não chega a 4 (pick-ups e SUVs no mock tem 3), com os demais — a
+ *  seção do protótipo sempre tem 4 cards. Nunca o próprio produto nem as fixtures de prova. */
+export function montarRelacionados<T extends ProdutoBase>(
+  produtos: readonly T[],
+  id: string,
+): T[] | undefined {
+  const produto = encontrarProduto(produtos, id)
+  if (!produto) return undefined
+
+  const candidatos = produtos.filter(
+    (outro) => ehProdutoDeVerdade(outro) && outro.id !== produto.id,
+  )
+  const doDepartamento = candidatos.filter(
+    (outro) => outro.departamento.slug === produto.departamento.slug,
+  )
+  const mesmoAro = doDepartamento.filter((outro) => outro.medida.aro === produto.medida.aro)
+  const resto = doDepartamento.filter((outro) => outro.medida.aro !== produto.medida.aro)
+  const outros = candidatos.filter((outro) => outro.departamento.slug !== produto.departamento.slug)
+
+  return [...mesmoAro, ...resto, ...outros].slice(0, MAXIMO_DE_RELACIONADOS)
+}

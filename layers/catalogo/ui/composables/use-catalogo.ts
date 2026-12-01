@@ -7,6 +7,8 @@ import {
   type FiltroDeVeiculoInvalido,
 } from '../../application/listar-veiculos'
 import { obterCategoria as obterCategoriaCasoDeUso } from '../../application/obter-categoria'
+import { criarListarRelacionados } from '../../application/listar-relacionados'
+import { criarObterProduto } from '../../application/obter-produto'
 import {
   resolverBusca as resolverBuscaCasoDeUso,
   type SelecaoDeBusca,
@@ -24,6 +26,8 @@ import type {
   ListaDeProdutos,
   ProdutoRepository,
 } from '../../domain/portas'
+import type { Produto, ProdutoNaoEncontrado } from '../../domain/produto'
+import type { ProdutoResumo } from '../../domain/produto-resumo'
 
 // T-0312 · REQ-03-07 (ADR 0002, ADR 0007): `ProdutoRepository`/`CategoriaRepository` nascem num
 // lugar só (app/plugins/10.catalogo.ts) e chegam aqui por injeção — nunca por
@@ -52,6 +56,8 @@ export function useCatalogo(): {
     selecao: SelecaoDeBusca,
     opcoes?: OpcoesDeMedida,
   ) => Result<string, MedidaInvalida>
+  obterProduto: (id: string) => Promise<Result<Produto, ProdutoNaoEncontrado | ErroDeCatalogo>>
+  listarRelacionados: (id: string) => Promise<Result<readonly ProdutoResumo[], ErroDeCatalogo>>
 } {
   const produtoRepository = inject(SIMBOLO_PRODUTO_REPOSITORY)
   const categoriaRepository = inject(SIMBOLO_CATEGORIA_REPOSITORY)
@@ -77,5 +83,8 @@ export function useCatalogo(): {
     listarOpcoesDeMedida: () => listarOpcoesDeMedidaCasoDeUso(gatewayDeBuscaOuFalha()),
     listarVeiculos: (filtro) => listarVeiculosCasoDeUso(gatewayDeBuscaOuFalha(), filtro),
     resolverBusca: (selecao, opcoes) => resolverBuscaCasoDeUso(selecao, opcoes),
+    // T-0416 · REQ-04-17, REQ-04-24: os casos de uso da página de produto, pela mesma porta.
+    obterProduto: criarObterProduto(produtoRepository),
+    listarRelacionados: criarListarRelacionados(produtoRepository),
   }
 }

@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { criarClienteHttpFalso, erroDeRede, erroDeValidacao } from '#layers/shared'
+import { criarClienteHttpFalso, erroDeRede, erroDeValidacao, naoEncontrado } from '#layers/shared'
 import { InscricaoNewsletter } from '../../domain/inscricao-newsletter'
+import { PedidoAviso } from '../../domain/pedido-aviso'
+import { PedidoDeAvisoSchema } from './avise-me.schema'
 import { criarHttpLeadsGateway } from './http-leads-gateway'
 import { ConfirmacaoSchema, InscricaoNewsletterSchema } from './newsletter.schema'
 
@@ -92,6 +94,95 @@ describe('criarHttpLeadsGateway', () => {
 
     const resultado = await gateway.assinar(inscricaoValida())
 
+    if (resultado.ok) throw new Error('esperava falha')
+    expect(resultado.erro.tipo).toBe('ErroDeRede')
+  })
+})
+
+// T-0412 · REQ-04-21 (docs/api/endpoints/relacionamento.md): o Avise-me do produto sem estoque.
+describe('criarHttpLeadsGateway: pedirAviso', () => {
+  const CAMINHO = '/produtos/4360/avise-me'
+
+  function umPedido(email = 'cliente@exemplo.com.br'): PedidoAviso {
+    const resultado = PedidoAviso.de({ produtoId: '4360', email })
+    if (!resultado.ok) throw new Error('pedido de prova inválido')
+    return resultado.valor
+  }
+
+  test('avise-me.requisicao.json valida no PedidoDeAvisoSchema', () => {
+    expect(PedidoDeAvisoSchema.safeParse(fixture('avise-me.requisicao')).success).toBe(true)
+  })
+
+  test('envia POST /produtos/4360/avise-me com { "email": "cliente@exemplo.com.br" }', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarSucesso(CAMINHO, fixture('confirmacao'))
+
+    await criarHttpLeadsGateway(clienteHttp).pedirAviso(umPedido())
+
+    expect(clienteHttp.chamadas).toEqual([
+      { metodo: 'POST', caminho: CAMINHO, corpo: fixture('avise-me.requisicao') },
+    ])
+  })
+
+  test('201 com confirmacao.json devolve a mensagem da API', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarSucesso(CAMINHO, fixture('confirmacao'))
+
+    const resultado = await criarHttpLeadsGateway(clienteHttp).pedirAviso(umPedido())
+
+    expect(resultado).toEqual({
+      ok: true,
+      valor: {
+        mensagem: 'Pronto: avisamos cliente@exemplo.com.br assim que o pneu voltar ao estoque.',
+      },
+    })
+  })
+
+  test('422 vira EmailInvalido, com a mensagem do servidor', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarFalha(
+      CAMINHO,
+      erroDeValidacao([{ campo: 'email', mensagem: 'Este e-mail não recebe mensagens.' }]),
+    )
+
+    const resultado = await criarHttpLeadsGateway(clienteHttp).pedirAviso(umPedido())
+
+    expect(resultado).toEqual({
+      ok: false,
+      erro: { tipo: 'EmailInvalido', motivo: 'Este e-mail não recebe mensagens.' },
+    })
+  })
+
+  test('422 sem campos usa a mensagem padrão do e-mail', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarFalha(CAMINHO, erroDeValidacao([]))
+
+    const resultado = await criarHttpLeadsGateway(clienteHttp).pedirAviso(umPedido())
+
+    expect(resultado).toEqual({
+      ok: false,
+      erro: { tipo: 'EmailInvalido', motivo: 'Digite um e-mail válido, como nome@exemplo.com.br.' },
+    })
+  })
+
+  test('404 vira erro de produto não encontrado', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarFalha(CAMINHO, naoEncontrado('Produto não encontrado'))
+
+    const resultado = await criarHttpLeadsGateway(clienteHttp).pedirAviso(umPedido())
+
+    expect(resultado.ok).toBe(false)
+    if (resultado.ok) throw new Error('esperava falha')
+    expect(resultado.erro.tipo).toBe('NaoEncontrado')
+  })
+
+  test('falha de rede vira ErroDeRede', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarFalha(CAMINHO, erroDeRede('tempo esgotado'))
+
+    const resultado = await criarHttpLeadsGateway(clienteHttp).pedirAviso(umPedido())
+
+    expect(resultado.ok).toBe(false)
     if (resultado.ok) throw new Error('esperava falha')
     expect(resultado.erro.tipo).toBe('ErroDeRede')
   })

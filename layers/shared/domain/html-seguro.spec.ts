@@ -34,6 +34,14 @@ describe('HtmlSeguro.criar: tags', () => {
     expect(aceita(html)).toBe(false)
     expect(aceita(html, { tabelas: true })).toBe(true)
   })
+
+  test('thead, tbody e th também passam com { tabelas: true } (T-0409, descrição do produto)', () => {
+    const html =
+      '<table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b</td></tr></tbody></table>'
+
+    expect(aceita(html)).toBe(false)
+    expect(aceita(html, { tabelas: true })).toBe(true)
+  })
 })
 
 describe('HtmlSeguro.criar: atributos', () => {

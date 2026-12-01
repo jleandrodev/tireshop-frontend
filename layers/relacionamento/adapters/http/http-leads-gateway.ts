@@ -1,5 +1,18 @@
-import { erroDeContrato, type ClienteHttp, type ErroDoKernel, type Result } from '#layers/shared'
-import type { Confirmacao, ErroDeRelacionamento, LeadsGateway } from '../../domain/portas'
+import {
+  erroDeContrato,
+  falha,
+  ok,
+  type ClienteHttp,
+  type ErroDoKernel,
+  type Result,
+} from '#layers/shared'
+import { MENSAGEM_EMAIL_INVALIDO } from '../../domain/email'
+import type {
+  Confirmacao,
+  ErroDeRelacionamento,
+  ErroDoAviso,
+  LeadsGateway,
+} from '../../domain/portas'
 import { ConfirmacaoSchema } from './newsletter.schema'
 
 const ENDPOINT = 'POST /newsletter'
@@ -10,6 +23,17 @@ const ENDPOINT = 'POST /newsletter'
 function paraErroDeRelacionamento(erro: ErroDoKernel): ErroDeRelacionamento {
   if (erro.tipo === 'NaoEncontrado') {
     return erroDeContrato(ENDPOINT, '', 'resposta inesperada do servidor: NaoEncontrado')
+  }
+  return erro
+}
+
+// T-0412 · REQ-04-21: no Avise-me, o 422 é o e-mail que o servidor recusou — vira `EmailInvalido`
+// com a mensagem dele (ou a padrão, se não vier); o 404 é produto que não existe e passa como
+// `NaoEncontrado`. Nada é gravado no navegador: o e-mail só atravessa esta chamada.
+function paraErroDoAviso(erro: ErroDoKernel): ErroDoAviso {
+  if (erro.tipo === 'ErroDeValidacao') {
+    const campo = erro.campos.find((c) => c.campo === 'email') ?? erro.campos[0]
+    return { tipo: 'EmailInvalido', motivo: campo?.mensagem ?? MENSAGEM_EMAIL_INVALIDO }
   }
   return erro
 }
@@ -28,6 +52,17 @@ export function criarHttpLeadsGateway(clienteHttp: ClienteHttp): LeadsGateway {
       })
       if (!resultado.ok) return { ok: false, erro: paraErroDeRelacionamento(resultado.erro) }
       return { ok: true, valor: resultado.valor }
+    },
+    pedirAviso: async (pedido): Promise<Result<Confirmacao, ErroDoAviso>> => {
+      const caminho = `/produtos/${encodeURIComponent(pedido.produtoId)}/avise-me`
+      const resultado = await clienteHttp.enviar(
+        'POST',
+        caminho,
+        { email: pedido.email.valor },
+        { schema: ConfirmacaoSchema },
+      )
+      if (!resultado.ok) return falha(paraErroDoAviso(resultado.erro))
+      return ok(resultado.valor)
     },
   }
 }

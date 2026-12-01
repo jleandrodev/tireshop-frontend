@@ -168,10 +168,20 @@ test.describe('busca de pneu: filtro compacto', () => {
     if (testInfo.project.name === 'computador') {
       expect(caixa!.height).toBeLessThanOrEqual(80)
     } else {
+      // T-0425: a linha do filtro ganhou `ts-container`, como no protótipo (a faixa cinza vai de
+      // ponta a ponta; o conteúdo respeita a margem lateral). "Largura toda" é a da linha, sem o
+      // respiro lateral do container — não a da faixa.
       const botao = await page.getByRole('button', { name: 'Buscar pneus' }).boundingBox()
-      const container = await page.locator('.ts-filtro-compacto').boundingBox()
+      const larguraDaLinha = await page.locator('.ts-filtro-compacto__linha').evaluate((el) => {
+        const estilo = getComputedStyle(el)
+        return (
+          el.getBoundingClientRect().width -
+          parseFloat(estilo.paddingLeft) -
+          parseFloat(estilo.paddingRight)
+        )
+      })
       expect(botao).not.toBeNull()
-      expect(Math.round(botao!.width)).toBe(Math.round(container!.width))
+      expect(Math.round(botao!.width)).toBe(Math.round(larguraDaLinha))
     }
   })
 

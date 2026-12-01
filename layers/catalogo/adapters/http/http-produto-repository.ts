@@ -1,5 +1,7 @@
 import {
   erroDeContrato,
+  falha,
+  ok,
   type ClienteHttp,
   type Consulta,
   type ErroDoKernel,
@@ -7,17 +9,27 @@ import {
 } from '#layers/shared'
 import { paraListaDeProdutos } from './lista-de-produtos.mapper'
 import { ListaDeProdutosSchema } from './lista-de-produtos.schema'
+import { paraProduto } from './produto.mapper'
+import { ProdutoSchema } from './produto.schema'
+import { paraProdutoResumo } from './produto-resumo.mapper'
+import { RelacionadosSchema } from './relacionados.schema'
 import type { CriterioDeListagem } from '../../domain/criterio-de-listagem'
 import type { ErroDeCatalogo, ListaDeProdutos, ProdutoRepository } from '../../domain/portas'
+import type { Produto, ProdutoNaoEncontrado } from '../../domain/produto'
+import type { ProdutoResumo } from '../../domain/produto-resumo'
 
 const ENDPOINT = 'GET /produtos'
 
 // 404 (NaoEncontrado) e 422 (ErroDeValidacao) do ErroDoKernel não fazem sentido para `/produtos`
 // (sem parâmetro de caminho), mas o ClienteHttp os admite para qualquer endpoint — mesmo padrão
 // de http-navegacao-repository.ts.
-function paraErroDeCatalogo(erro: ErroDoKernel): ErroDeCatalogo {
+function paraErroDeCatalogo(erro: ErroDoKernel, endpoint = ENDPOINT): ErroDeCatalogo {
   if (erro.tipo === 'ErroDeRede' || erro.tipo === 'ErroDeContrato') return erro
-  return erroDeContrato(ENDPOINT, '', `resposta inesperada do servidor: ${erro.tipo}`)
+  return erroDeContrato(endpoint, '', `resposta inesperada do servidor: ${erro.tipo}`)
+}
+
+function caminhoDoProduto(id: string): string {
+  return `/produtos/${encodeURIComponent(id)}`
 }
 
 function paraConsulta(criterio: CriterioDeListagem): Consulta {
@@ -42,6 +54,35 @@ export function criarHttpProdutoRepository(clienteHttp: ClienteHttp): ProdutoRep
       })
       if (!resultado.ok) return { ok: false, erro: paraErroDeCatalogo(resultado.erro) }
       return paraListaDeProdutos(resultado.valor)
+    },
+
+    // T-0410 · REQ-04-24: 404 vira `ProdutoNaoEncontrado` (a página responde 404); o resto do
+    // `ErroDoKernel` segue a mesma tradução de `listar`. O código vai codificado na URL.
+    obter: async (id): Promise<Result<Produto, ProdutoNaoEncontrado | ErroDeCatalogo>> => {
+      const resultado = await clienteHttp.obter(caminhoDoProduto(id), { schema: ProdutoSchema })
+      if (!resultado.ok) {
+        if (resultado.erro.tipo === 'NaoEncontrado') {
+          return falha({ tipo: 'ProdutoNaoEncontrado', id })
+        }
+        return falha(paraErroDeCatalogo(resultado.erro, 'GET /produtos/{id}'))
+      }
+      return paraProduto(resultado.valor)
+    },
+
+    // T-0410 · REQ-04-17: `{ "itens": [] }` é lista vazia, não erro.
+    relacionados: async (id): Promise<Result<readonly ProdutoResumo[], ErroDeCatalogo>> => {
+      const endpoint = 'GET /produtos/{id}/relacionados'
+      const resultado = await clienteHttp.obter(`${caminhoDoProduto(id)}/relacionados`, {
+        schema: RelacionadosSchema,
+      })
+      if (!resultado.ok) return falha(paraErroDeCatalogo(resultado.erro, endpoint))
+      const itens: ProdutoResumo[] = []
+      for (const dto of resultado.valor.itens) {
+        const item = paraProdutoResumo(dto)
+        if (!item.ok) return item
+        itens.push(item.valor)
+      }
+      return ok(itens)
     },
   }
 }

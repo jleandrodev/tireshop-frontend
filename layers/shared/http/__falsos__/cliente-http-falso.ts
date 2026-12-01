@@ -1,6 +1,6 @@
-import type { ErroDoKernel } from '../../domain/erros'
-import { ok, type Result } from '../../domain/result'
-import type { ClienteHttp, Consulta } from '../cliente-http'
+import { erroDeContrato, type ErroDoKernel } from '../../domain/erros'
+import { falha, ok, type Result } from '../../domain/result'
+import type { ClienteHttp, Consulta, SchemaComSafeParse } from '../cliente-http'
 
 // T-0103 (docs/testing.md, "Portas falsas"): implementação em memória do ClienteHttp, para os
 // adaptadores dos contextos testarem sem subir rede nenhuma.
@@ -25,9 +25,28 @@ export function criarClienteHttpFalso(): ClienteHttpFalso {
   const respostas = new Map<string, Result<unknown, ErroDoKernel>>()
   const chamadas: ChamadaHttp[] = []
 
-  function resposta<T>(caminho: string): Result<T, ErroDoKernel> {
-    const programada = respostas.get(caminho)
-    return (programada ?? ok(undefined)) as Result<T, ErroDoKernel>
+  // T-0410: com `schema`, valida a resposta programada como o `ClienteHttp` de verdade — o
+  // adaptador consegue provar que resposta fora do contrato vira `ErroDeContrato`, com o
+  // endpoint e o caminho do campo.
+  function resposta<T>(
+    metodo: string,
+    caminho: string,
+    schema?: SchemaComSafeParse<T>,
+  ): Result<T, ErroDoKernel> {
+    const programada = respostas.get(caminho) ?? ok(undefined)
+    if (!programada.ok || !schema || programada.valor === undefined) {
+      return programada as Result<T, ErroDoKernel>
+    }
+    const validado = schema.safeParse(programada.valor)
+    if (validado.success) return ok(validado.data)
+    const primeiro = validado.error.issues[0]
+    return falha(
+      erroDeContrato(
+        `${metodo} ${caminho}`,
+        primeiro?.path.join('.') ?? '',
+        primeiro?.message ?? 'resposta fora do contrato',
+      ),
+    )
   }
 
   return {
@@ -36,11 +55,11 @@ export function criarClienteHttpFalso(): ClienteHttpFalso {
     programarFalha: (caminho, erro) => respostas.set(caminho, { ok: false, erro }),
     obter: async (caminho, opcoes) => {
       chamadas.push({ metodo: 'GET', caminho, corpo: undefined, consulta: opcoes?.consulta })
-      return resposta(caminho)
+      return resposta('GET', caminho, opcoes?.schema)
     },
-    enviar: async (metodo, caminho, corpo) => {
+    enviar: async (metodo, caminho, corpo, opcoes) => {
       chamadas.push({ metodo, caminho, corpo })
-      return resposta(caminho)
+      return resposta(metodo, caminho, opcoes?.schema)
     },
   }
 }

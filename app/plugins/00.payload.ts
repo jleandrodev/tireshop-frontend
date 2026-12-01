@@ -1,5 +1,13 @@
 import { Dinheiro, HtmlSeguro, Imagem, Slug } from '~~/layers/shared'
-import { OpcoesDeMedida, Preco } from '~~/layers/catalogo'
+import {
+  Giro360,
+  IndiceCarga,
+  IndiceVelocidade,
+  OpcoesDeMedida,
+  Preco,
+  Produto,
+  type DadosDoProduto,
+} from '~~/layers/catalogo'
 
 // T-0205/T-0316: classes com construtor privado (T-0107, T-0102, T-0104...) — o serializador do
 // payload do Nuxt (devalue) só sabe serializar POJOs; sem isto, qualquer `useAsyncData` que
@@ -40,6 +48,11 @@ function paraDadosDeOpcoesDeMedida(opcoes: OpcoesDeMedida): OpcoesDeMedidaSerial
   }
   return [larguras, alturasPorLargura, arosPorMedida, opcoes.aros()]
 }
+
+// T-0425: `Produto` (T-0401) atravessa como os próprios dados (`paraDados()`); as partes que
+// também são classes (Imagem, Preco, HtmlSeguro, Giro360, índices) são reduzidas pelos seus
+// próprios redutores, aninhados — o reviver de `Produto` já recebe tudo revivido.
+type Giro360Serializado = [quadros: readonly string[], largura: number, altura: number]
 
 export default definePayloadPlugin(() => {
   definePayloadReducer(
@@ -96,4 +109,38 @@ export default definePayloadPlugin(() => {
     ([larguras, alturasPorLargura, arosPorMedida, aros]: OpcoesDeMedidaSerializada) =>
       OpcoesDeMedida.de({ larguras, alturasPorLargura, arosPorMedida, aros }),
   )
+
+  definePayloadReducer(
+    'Produto',
+    (dado): DadosDoProduto | false => dado instanceof Produto && dado.paraDados(),
+  )
+  definePayloadReviver('Produto', (dados: DadosDoProduto) => Produto.de(dados))
+
+  definePayloadReducer(
+    'Giro360',
+    (dado): Giro360Serializado | false =>
+      dado instanceof Giro360 && [dado.quadros, dado.largura, dado.altura],
+  )
+  definePayloadReviver('Giro360', ([quadros, largura, altura]: Giro360Serializado) => {
+    const resultado = Giro360.de({ quadros, largura, altura })
+    return resultado.ok ? resultado.valor : undefined
+  })
+
+  definePayloadReducer(
+    'IndiceCarga',
+    (dado): [string, number] | false => dado instanceof IndiceCarga && [dado.codigo, dado.kg],
+  )
+  definePayloadReviver('IndiceCarga', ([codigo, kg]: [string, number]) => {
+    const resultado = IndiceCarga.de({ codigo, kg })
+    return resultado.ok ? resultado.valor : undefined
+  })
+
+  definePayloadReducer(
+    'IndiceVelocidade',
+    (dado): [string, number] | false => dado instanceof IndiceVelocidade && [dado.codigo, dado.kmh],
+  )
+  definePayloadReviver('IndiceVelocidade', ([codigo, kmh]: [string, number]) => {
+    const resultado = IndiceVelocidade.de({ codigo, kmh })
+    return resultado.ok ? resultado.valor : undefined
+  })
 })

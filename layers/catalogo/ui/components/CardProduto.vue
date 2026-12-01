@@ -6,6 +6,7 @@ import {
   textoDaAvaliacao,
   type ProdutoResumo,
 } from '../../domain/produto-resumo'
+import { caminhoDoSeloFrete } from '../selo-frete'
 
 // T-0313 · REQ-03-03, REQ-03-04: mostra o produto como no protótipo (classes `ts-card*`,
 // `ts-preco*`, `ts-selo*`, `ts-estrelas` — nenhuma classe nova). Nunca recalcula preço (RNF-07):
@@ -16,14 +17,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ comprar: [id: string] }>()
 
-const CAMINHO_SELO_FRETE: Record<string, string> = {
-  'Sul e Sudeste': '/img/selos/frete-sul-sudeste.gif',
-  'todo o Brasil': '/img/selos/frete-brasil.gif',
-}
-
 function caminhoSeloFrete(): string {
-  const regiao = props.produto.frete?.regiao
-  return (regiao && CAMINHO_SELO_FRETE[regiao]) || '/img/selos/frete-brasil.gif'
+  return caminhoDoSeloFrete(props.produto.frete?.regiao)
 }
 </script>
 
