@@ -1,10 +1,18 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { criarClienteHttpFalso, erroDeRede, naoEncontrado } from '#layers/shared'
+import {
+  criarClienteHttp,
+  criarClienteHttpFalso,
+  erroDeContrato,
+  erroDeRede,
+  erroDeValidacao,
+  naoEncontrado,
+} from '#layers/shared'
 import { describe, expect, test } from 'vitest'
 import { CriterioDeListagem } from '../../domain/criterio-de-listagem'
 import { criarHttpProdutoRepository } from './http-produto-repository'
 import { ListaDeProdutosSchema } from './lista-de-produtos.schema'
+import { ProdutosParaCompararSchema } from './produtos-para-comparar.schema'
 import { RelacionadosSchema } from './relacionados.schema'
 
 // T-0309 · REQ-03-06, REQ-03-07 (docs/api/openapi.yaml, ListaDeProdutos): o adaptador HTTP do
@@ -234,5 +242,138 @@ describe('criarHttpProdutoRepository: relacionados', () => {
     expect(resultado.ok).toBe(false)
     if (resultado.ok) throw new Error('esperava falha')
     expect(resultado.erro.tipo).toBe('ErroDeContrato')
+  })
+})
+
+// T-0807 · REQ-08-17 (docs/api/endpoints/catalogo.md, "GET /produtos/comparar"): `porIds`.
+describe('criarHttpProdutoRepository: porIds', () => {
+  function comparar(): { itens: Record<string, unknown>[] } {
+    return fixture('produtos-comparar') as { itens: Record<string, unknown>[] }
+  }
+
+  test('produtos-comparar.json valida no ProdutosParaCompararSchema', () => {
+    expect(ProdutosParaCompararSchema.safeParse(comparar()).success).toBe(true)
+  })
+
+  test("porIds(['3084','3026','4223']) faz GET /produtos/comparar?ids=3084,3026,4223, um parâmetro só", async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarSucesso('/produtos/comparar', comparar())
+    const repositorio = criarHttpProdutoRepository(clienteHttp)
+
+    await repositorio.porIds(['3084', '3026', '4223'])
+
+    expect(clienteHttp.chamadas).toEqual([
+      {
+        metodo: 'GET',
+        caminho: '/produtos/comparar',
+        corpo: undefined,
+        consulta: { ids: '3084,3026,4223' },
+      },
+    ])
+  })
+
+  test('na URL de verdade, `ids` aparece uma vez e, decodificado, tem as vírgulas', async () => {
+    const urls: string[] = []
+    const clienteHttp = criarClienteHttp({
+      apiBase: 'https://api.exemplo',
+      fetch: async (url) => {
+        urls.push(String(url))
+        return new Response(JSON.stringify(comparar()), { status: 200 })
+      },
+    })
+
+    await criarHttpProdutoRepository(clienteHttp).porIds(['3084', '3026', '4223'])
+
+    const url = new URL(urls[0]!)
+    expect(url.pathname).toBe('/produtos/comparar')
+    expect(url.searchParams.getAll('ids')).toEqual(['3084,3026,4223'])
+  })
+
+  test('produtos-comparar.json vira 3 Produto, na ordem recebida', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarSucesso('/produtos/comparar', comparar())
+    const repositorio = criarHttpProdutoRepository(clienteHttp)
+
+    const resultado = await repositorio.porIds(['3084', '3026', '4223'])
+
+    if (!resultado.ok) throw new Error('esperava sucesso: ' + JSON.stringify(resultado.erro))
+    expect(resultado.valor.map((produto) => produto.id)).toEqual(['3084', '3026', '4223'])
+    expect(resultado.valor[1]?.desenho).toBeUndefined()
+    expect(resultado.valor[2]?.ficha.find((linha) => linha.rotulo === 'Treadwear')?.valor).toBe(
+      '200',
+    )
+  })
+
+  test('resposta com 2 itens para 3 códigos pedidos é aceita (código inexistente é omitido)', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    const resposta = comparar()
+    clienteHttp.programarSucesso('/produtos/comparar', {
+      itens: [resposta.itens[0], resposta.itens[2]],
+    })
+    const repositorio = criarHttpProdutoRepository(clienteHttp)
+
+    const resultado = await repositorio.porIds(['3084', '9999', '4223'])
+
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.valor.map((produto) => produto.id)).toEqual(['3084', '4223'])
+  })
+
+  test('422 vira ErroDeValidacao', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    const erro = erroDeValidacao([{ campo: 'ids', mensagem: 'Informe de 2 a 4 códigos.' }])
+    clienteHttp.programarFalha('/produtos/comparar', erro)
+    const repositorio = criarHttpProdutoRepository(clienteHttp)
+
+    expect(await repositorio.porIds(['3084'])).toEqual({ ok: false, erro })
+  })
+
+  test('resposta fora do contrato vira ErroDeContrato, com o endpoint e o caminho', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    const resposta = comparar()
+    delete resposta.itens[1]!.galeria
+    clienteHttp.programarSucesso('/produtos/comparar', resposta)
+    const repositorio = criarHttpProdutoRepository(clienteHttp)
+
+    const resultado = await repositorio.porIds(['3084', '3026', '4223'])
+
+    if (resultado.ok) throw new Error('esperava falha')
+    expect(resultado.erro).toMatchObject({
+      tipo: 'ErroDeContrato',
+      endpoint: 'GET /produtos/comparar',
+      caminho: 'itens.1.galeria',
+    })
+  })
+
+  test('produto que o domínio recusa (HTML fora da lista branca) vira ErroDeContrato', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    const resposta = comparar()
+    resposta.itens[0]!.descricaoHtml = '<script>x</script>'
+    clienteHttp.programarSucesso('/produtos/comparar', resposta)
+    const repositorio = criarHttpProdutoRepository(clienteHttp)
+
+    const resultado = await repositorio.porIds(['3084', '3026', '4223'])
+
+    if (resultado.ok) throw new Error('esperava falha')
+    expect(resultado.erro.tipo).toBe('ErroDeContrato')
+  })
+
+  test('falha de rede vira ErroDeRede; 404 inesperado, ErroDeContrato', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarFalha('/produtos/comparar', erroDeRede('tempo esgotado'))
+    const repositorio = criarHttpProdutoRepository(clienteHttp)
+
+    const rede = await repositorio.porIds(['3084', '3026'])
+    clienteHttp.programarFalha('/produtos/comparar', naoEncontrado('x'))
+    const naoAchou = await repositorio.porIds(['3084', '3026'])
+
+    if (rede.ok || naoAchou.ok) throw new Error('esperava falha')
+    expect(rede.erro.tipo).toBe('ErroDeRede')
+    expect(naoAchou.erro).toEqual(
+      erroDeContrato(
+        'GET /produtos/comparar',
+        '',
+        'resposta inesperada do servidor: NaoEncontrado',
+      ),
+    )
   })
 })

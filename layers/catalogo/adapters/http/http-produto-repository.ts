@@ -12,9 +12,15 @@ import { ListaDeProdutosSchema } from './lista-de-produtos.schema'
 import { paraProduto } from './produto.mapper'
 import { ProdutoSchema } from './produto.schema'
 import { paraProdutoResumo } from './produto-resumo.mapper'
+import { ProdutosParaCompararSchema } from './produtos-para-comparar.schema'
 import { RelacionadosSchema } from './relacionados.schema'
 import type { CriterioDeListagem } from '../../domain/criterio-de-listagem'
-import type { ErroDeCatalogo, ListaDeProdutos, ProdutoRepository } from '../../domain/portas'
+import type {
+  ErroDaComparacao,
+  ErroDeCatalogo,
+  ListaDeProdutos,
+  ProdutoRepository,
+} from '../../domain/portas'
 import type { Produto, ProdutoNaoEncontrado } from '../../domain/produto'
 import type { ProdutoResumo } from '../../domain/produto-resumo'
 
@@ -83,6 +89,29 @@ export function criarHttpProdutoRepository(clienteHttp: ClienteHttp): ProdutoRep
         itens.push(item.valor)
       }
       return ok(itens)
+    },
+
+    // T-0807 · REQ-08-17: um parâmetro só, `ids=3084,3026,4223` (com vírgula, sem repetir a chave).
+    // A lista vem na ordem da API (o caso de uso reordena) e pode ter menos itens do que os
+    // códigos pedidos (inexistente é omitido). 422 (fora de 2 a 4 códigos) segue como
+    // `ErroDeValidacao`; o resto, a mesma tradução de `listar`.
+    porIds: async (ids): Promise<Result<readonly Produto[], ErroDaComparacao>> => {
+      const endpoint = 'GET /produtos/comparar'
+      const resultado = await clienteHttp.obter('/produtos/comparar', {
+        consulta: { ids: ids.join(',') },
+        schema: ProdutosParaCompararSchema,
+      })
+      if (!resultado.ok) {
+        if (resultado.erro.tipo === 'ErroDeValidacao') return falha(resultado.erro)
+        return falha(paraErroDeCatalogo(resultado.erro, endpoint))
+      }
+      const produtos: Produto[] = []
+      for (const dto of resultado.valor.itens) {
+        const produto = paraProduto(dto)
+        if (!produto.ok) return produto
+        produtos.push(produto.valor)
+      }
+      return ok(produtos)
     },
   }
 }
