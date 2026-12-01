@@ -38,7 +38,10 @@ function caminhoDoProduto(id: string): string {
   return `/produtos/${encodeURIComponent(id)}`
 }
 
+// T-0904 · REQ-09-04: o critério de vitrine vira só `vitrine` e `porPagina` — sem categoria,
+// facetas, ordem nem página (`GET /produtos?vitrine=ofertas&porPagina=8`, docs/api/endpoints/catalogo.md).
 function paraConsulta(criterio: CriterioDeListagem): Consulta {
+  if (criterio.vitrine) return { vitrine: criterio.vitrine, porPagina: criterio.porPagina }
   const consulta: Consulta = {}
   if (criterio.categoria) consulta.categoria = criterio.categoria
   for (const [chave, valores] of criterio.facetas) consulta[chave] = [...valores]

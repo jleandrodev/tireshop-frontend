@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { conferirInvariantes } from './_invariantes'
+import { carregarImagensPreguicosas, conferirInvariantes } from './_invariantes'
 import {
   botaoDoCarrinho,
   esperarCarrinhoCarregado,
@@ -144,7 +144,14 @@ test.describe('carrinho de ponta a ponta', () => {
 
   test('os invariantes passam com o minicart aberto e com itens', async ({ page }) => {
     test.slow()
-    await abrirComUmItem(page, 2)
+    // T-0915: a Home tem conteúdo abaixo da dobra desde o módulo 09; as imagens `lazy` carregam
+    // antes de abrir o minicart.
+    await prepararCarrinho(page, [{ produtoId: '3084', quantidade: 2 }])
+    await page.goto('/')
+    await esperarCarrinhoCarregado(page)
+    await carregarImagensPreguicosas(page)
+    await botaoDoCarrinho(page).click()
+    await expect(minicart(page)).toBeVisible()
 
     await conferirInvariantes(page)
   })

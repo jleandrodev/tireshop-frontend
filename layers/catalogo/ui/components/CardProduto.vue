@@ -74,6 +74,7 @@ function caminhoSeloFrete(): string {
           :src="caminhoSeloFrete()"
           width="196"
           height="44"
+          loading="lazy"
           :alt="seloFrete(produto)"
         />
       </div>

@@ -18,6 +18,13 @@ export const POR_PAGINA = 12
 // (`listarProdutos`, da listagem, continua limitado a 12). Acima de 48 numa medida, ver Pendências.
 export const POR_PAGINA_DO_SELETOR = 48
 
+// T-0902 · REQ-09-04: as vitrines que o comercial monta na API (hoje, só "ofertas", da Home). A
+// escolha dos produtos é do backend; o frontend só pede a vitrine pelo nome, com o tamanho dela.
+export type Vitrine = 'ofertas'
+
+/** "Ofertas da semana": 8 produtos (2 linhas de 4 no computador). */
+export const POR_PAGINA_DA_VITRINE = 8
+
 /** Os três filtros do seletor do Comparar; valor vazio é "todos". */
 export type FiltroDoSeletor = {
   readonly medida?: string
@@ -38,6 +45,8 @@ export class CriterioDeListagem {
     readonly ordem: Ordenacao,
     readonly pagina: number,
     readonly porPagina: number,
+    /** T-0902: critério de vitrine — sem categoria, sem facetas, sem ordem nem página. */
+    readonly vitrine?: Vitrine,
   ) {}
 
   // `porPagina` não vem da URL (`paraQuery`/`deQuery` não o incluem): quem escolhe é o caso de
@@ -45,6 +54,21 @@ export class CriterioDeListagem {
   // porta, cada caso de uso com o próprio limite), não a tela.
   static inicial(categoria?: string, porPagina: number = POR_PAGINA): CriterioDeListagem {
     return new CriterioDeListagem(categoria, new Map(), ORDEM_PADRAO, PAGINA_PADRAO, porPagina)
+  }
+
+  /** T-0902 · REQ-09-04: o critério de uma vitrine (`GET /produtos?vitrine=ofertas&porPagina=8`). */
+  static daVitrine(
+    vitrine: Vitrine,
+    porPagina: number = POR_PAGINA_DA_VITRINE,
+  ): CriterioDeListagem {
+    return new CriterioDeListagem(
+      undefined,
+      new Map(),
+      ORDEM_PADRAO,
+      PAGINA_PADRAO,
+      porPagina,
+      vitrine,
+    )
   }
 
   /** O critério do seletor do Comparar: sem categoria, 48 por página, e só os filtros escolhidos

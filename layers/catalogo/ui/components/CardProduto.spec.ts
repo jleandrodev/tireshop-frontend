@@ -73,6 +73,14 @@ describe('CardProduto', () => {
     expect(selo.attributes('alt')).toBe(seloFrete(produto))
   })
 
+  // T-0913 · REQ-09-18: o selo fica abaixo da primeira dobra na Home (ofertas) — preguiçoso, como
+  // a foto do card e como no protótipo (`partials/card.html.j2`).
+  test('o selo de frete tem loading="lazy"', async () => {
+    const { wrapper } = await montar()
+
+    expect(wrapper.find('.ts-selo-frete').attributes('loading')).toBe('lazy')
+  })
+
   test('sem frete, não há selo', async () => {
     const { wrapper } = await montar({ frete: undefined })
 

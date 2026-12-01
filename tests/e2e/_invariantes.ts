@@ -14,6 +14,30 @@ export async function conferirInvariantes(page: Page): Promise<void> {
   await conferirContraste(page)
 }
 
+const TRILHOS =
+  '.ts-banner__trilho, ol.ts-lojas, .ts-marcas, .ts-depoimentos .ts-carrossel__trilho, ul.ts-blog'
+
+/** T-0915: rola a página aos poucos e cada trilho de carrossel até o fim e de volta, para as
+ *  imagens `lazy` (abaixo da dobra ou fora da tela na horizontal) carregarem antes de
+ *  `conferirInvariantes` conferir as imagens. Necessário em página com conteúdo de verdade abaixo
+ *  da dobra, como a Home desde o módulo 09. */
+export async function carregarImagensPreguicosas(page: Page): Promise<void> {
+  const altura = await page.evaluate(() => document.body.scrollHeight)
+  const passo = await page.evaluate(() => window.innerHeight)
+  for (let y = 0; y <= altura; y += passo) {
+    await page.evaluate((alvo) => window.scrollTo(0, alvo), y)
+    await page.waitForTimeout(50)
+  }
+  for (const trilho of await page.locator(TRILHOS).all()) {
+    await trilho.scrollIntoViewIfNeeded()
+    await trilho.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }))
+    await page.waitForTimeout(150)
+    await trilho.evaluate((el) => el.scrollTo({ left: 0, behavior: 'instant' }))
+  }
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(() => window.scrollTo(0, 0))
+}
+
 async function conferirTitulos(page: Page): Promise<void> {
   const h1 = await page.locator('h1').count()
   if (h1 !== 1) {
@@ -37,13 +61,20 @@ async function conferirImagens(page: Page): Promise<void> {
       imagem.getAttribute('alt'),
       imagem.getAttribute('width'),
       imagem.getAttribute('height'),
+      // T-0915: imagem sem caixa nenhuma (dentro de algo com `display: none`, como o 7º e o 8º
+      // card das ofertas da Home no celular) não é pedida pelo navegador quando é `lazy` — não
+      // está quebrada, só não aparece. alt e dimensões continuam conferidos.
       imagem.evaluate(
-        (el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0,
+        (el) =>
+          el.getClientRects().length === 0 ||
+          ((el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0),
       ),
     ])
     if (alt === null) throw new Error('imagem sem alt')
     if (largura === null || altura === null) throw new Error('imagem sem width/height (dimensões)')
-    if (!carregou) throw new Error('imagem quebrada (não carregou)')
+    if (!carregou) {
+      throw new Error(`imagem quebrada (não carregou): ${await imagem.getAttribute('src')}`)
+    }
   }
 }
 
@@ -71,8 +102,16 @@ const ALVO_MINIMO_PX = 44
 // o rádio de 20px do "Onde receber" fica dentro de um `<label>` com `min-height: var(--ts-tap)`.
 // `.ts-comparar__dif input` (T-0815): mesmo caso, a caixa de 20px do "Só as diferenças" do
 // Comparar, dentro do `<label class="ts-comparar__dif">` com `min-height: var(--ts-tap)`.
+// `.ts-loja__tel` (T-0915): o telefone do cartão de loja (Home) é link de texto em `inline-block`
+// (o `componentes.css` do protótipo), não um botão — o `verify.py` do protótipo só mede botões,
+// campos, abas e `.ts-btn`, e a WCAG 2.5.8 isenta o alvo com espaço livre em volta (o botão "Ver a
+// loja", de 44 px, é o alvo principal do cartão). Mudar a altura dele mudaria o cartão validado.
+// `.ts-banner__ponto` (T-0915): o mesmo caso de `.ts-carrossel__ponto`, nos pontos do banner da
+// Home (spec 09, seção 6: "pontos com alvo de 24 px, setas com 44 px").
 const EXCECOES_ALVO_PEQUENO = [
   '.ts-carrossel__ponto',
+  '.ts-banner__ponto',
+  '.ts-loja__tel',
   '.ts-mega__aros a',
   '.ts-mega__grupo a',
   '.ts-filtros__opcao input',
@@ -103,7 +142,10 @@ async function conferirAlvosDeToque(page: Page): Promise<void> {
     if (!caixa) continue
     const menorLado = Math.min(caixa.width, caixa.height)
     if (menorLado < ALVO_MINIMO_PX) {
-      throw new Error(`alvo de toque menor que ${ALVO_MINIMO_PX}px (${Math.round(menorLado)}px)`)
+      const qual = await alvo.evaluate((el) => el.outerHTML.slice(0, 120))
+      throw new Error(
+        `alvo de toque menor que ${ALVO_MINIMO_PX}px (${Math.round(menorLado)}px): ${qual}`,
+      )
     }
   }
 }

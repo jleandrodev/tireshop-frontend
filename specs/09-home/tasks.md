@@ -8,7 +8,7 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 
 ---
 
-### [ ] T-0901 · Caso de uso `obterPaginaInicial`
+### [x] T-0901 · Caso de uso `obterPaginaInicial` — 2026-12-01
 
 - **Requisito:** REQ-09-01, REQ-09-05, REQ-09-08, REQ-09-11, REQ-09-12, REQ-09-13, REQ-09-14
 - **Camada:** aplicação
@@ -22,8 +22,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/conteudo/domain/pagina-inicial.ts`, `portas.ts`, `__fabricas__/pagina-inicial.ts`, `application/obter-pagina-inicial.ts`, `obter-pagina-inicial.spec.ts`, `application/__falsos__/conteudo-repository-falso.ts`, `layers/conteudo/index.ts`
 - **Fora do escopo:** produtos, lojas e avaliações (não são deste contexto).
 - **Depende de:** T-0101, T-0104
+- **Decisões:** Tipos rasos em `domain/pagina-inicial.ts` (`PaginaInicial`, `Banner` com `ImagensDoBanner`, `Destaque`, `OpcaoDeEntrega`, `ArtigoDoBlog`, `TextoDeApoioDaHome`, `PerguntaFrequente`, `SeoDaPagina`) e as constantes `MAXIMO_DE_BANNERS`/`MAXIMO_DE_ARTIGOS` (3). `Imagem` e `HtmlSeguro` são as classes do kernel (os redutores de payload já existem). A data do artigo fica como texto "AAAA-MM-DD" já conferido na borda (o schema exige data válida); a tela formata com `formatarDataCurta`. `obterPaginaInicial(repositorio)` corta banners e artigos em 3. O falso conta as chamadas (`chamadas.total`). Fábricas: `umaPaginaInicial`, `osBannersDaHome`, `osBeneficiosDaHome`, `osItensDeSeguranca`, `osArtigosDaHome`, `asPerguntasDaHome` (textos longos encurtados).
 
-### [ ] T-0902 · Caso de uso `listarOfertas`, a vitrine da semana
+### [x] T-0902 · Caso de uso `listarOfertas`, a vitrine da semana — 2026-12-01
 
 - **Requisito:** REQ-09-04
 - **Camada:** aplicação
@@ -37,8 +38,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/catalogo/application/listar-ofertas.ts`, `listar-ofertas.spec.ts`, `layers/catalogo/domain/criterio-de-listagem.ts`, `criterio-de-listagem.spec.ts`
 - **Fora do escopo:** escolher os produtos da vitrine (é do comercial, vem da API).
 - **Depende de:** T-0306, T-0303
+- **Decisões:** `CriterioDeListagem.daVitrine('ofertas')` (8 por página, sem categoria nem facetas) e o campo `vitrine?: Vitrine` no critério; as operações derivadas (`alternar`, `comOrdem`…) não carregam a vitrine (viram critério comum). `criarListarOfertas(produtos)` corta em 8 e devolve só os itens (`readonly ProdutoResumo[]`). Testes do critério acrescentados em `criterio-de-listagem.spec.ts`.
 
-### [ ] T-0903 · `HttpConteudoRepository.paginaInicial` entende `GET /home`
+### [x] T-0903 · `HttpConteudoRepository.paginaInicial` entende `GET /home` — 2026-12-01
 
 - **Requisito:** REQ-09-01, REQ-09-12, REQ-09-13, REQ-09-17
 - **Camada:** adaptador
@@ -54,8 +56,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/conteudo/adapters/http/pagina-inicial.schema.ts`, `pagina-inicial.mapper.ts`, `pagina-inicial.mapper.spec.ts`, `http-conteudo-repository.ts`, `http-conteudo-repository.spec.ts`
 - **Fora do escopo:** políticas e institucional (módulos 10 e 11).
 - **Depende de:** T-0901, T-0103, T-0104
+- **Decisões:** `PaginaInicialSchema` exige `banners.max(3)`, `textoApoio` obrigatório, `blog[].data` como `z.iso.date()` e `blog[].href` como URL http(s) absoluta — regras que o OpenAPI só diz em prosa (o `openapi.yaml` e a fixture não mudaram; a fixture já cumpre). O mapper devolve `ErroDeContrato` com `endpoint: 'GET /home'` e o caminho do campo (ex.: `faq.2.respostaHtml`). 404/422 inesperados viram `ErroDeContrato`, como na navegação.
 
-### [ ] T-0904 · `HttpProdutoRepository.listar` pede a vitrine de ofertas
+### [x] T-0904 · `HttpProdutoRepository.listar` pede a vitrine de ofertas — 2026-12-01
 
 - **Requisito:** REQ-09-04
 - **Camada:** adaptador
@@ -68,8 +71,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/catalogo/adapters/http/http-produto-repository.ts`, `http-produto-repository.spec.ts`
 - **Fora do escopo:** o mock (a T-0311 já responde `vitrine=ofertas`).
 - **Depende de:** T-0902, T-0309
+- **Decisões:** Critério com `vitrine` vira só `{ vitrine, porPagina }` na consulta (sem `ordem` e `pagina`). Provado na URL de verdade (`criarClienteHttp` com `fetch` falso): `?vitrine=ofertas&porPagina=8`, nessa ordem. Sem mudança de contrato.
 
-### [ ] T-0905 · O mock serve `GET /home`
+### [x] T-0905 · O mock serve `GET /home` — 2026-12-01
 
 - **Requisito:** REQ-09-16, REQ-09-17
 - **Camada:** mock
@@ -83,8 +87,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `server/api/mock/home.get.ts`, `home.get.spec.ts`
 - **Fora do escopo:** `/lojas` (contexto Lojas) e `/avaliacoes/resumo` (T-0707).
 - **Depende de:** T-0008, T-0311, T-0903
+- **Decisões:** `responderHome` (pura) + `defineEventHandler`, como `lojas.get.ts`. O caso da vitrine chama `montarListaDeProdutos` com as bases de verdade (o 3084 vem primeiro). A conferência das imagens cobre as 6 artes de banner e as 3 do blog.
 
-### [ ] T-0906 · Os casos de uso da Home são ligados aos adaptadores
+### [x] T-0906 · Os casos de uso da Home são ligados aos adaptadores — 2026-12-01
 
 - **Requisito:** REQ-09-16
 - **Camada:** infra
@@ -98,8 +103,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `app/plugins/` (plugin do Conteúdo e `10.catalogo.ts`), `layers/conteudo/ui/composables/use-conteudo.ts`, `use-pagina-inicial.ts`, `use-pagina-inicial.spec.ts`, `layers/catalogo/ui/composables/use-ofertas.ts`, `use-ofertas.spec.ts`, os `index.ts` das duas layers
 - **Fora do escopo:** telas.
 - **Depende de:** T-0903, T-0904, T-0312
+- **Decisões:** `SIMBOLO_CONTEUDO_REPOSITORY` + `useConteudo()` (`use-conteudo.ts`), fornecido pelo mesmo `12.conteudo.ts` (sem número novo); `10.catalogo.ts` não mudou — `listarOfertas` sai do `ProdutoRepository` em `useCatalogo()`. `usePaginaInicial()` busca no servidor (chave `pagina-inicial`) e expõe `pagina`, `estado` e `pronto` (a promessa da busca, para a página esperar); `useOfertas()` busca só no navegador (`server: false`, `lazy`, chave `ofertas-da-semana`) e expõe `itens`, `estado`, `erro` e `tentarDeNovo`. O caso "erro em `useOfertas()` não muda o `estado` de `usePaginaInicial()`" junta dois contextos, então mora na composição: `tests/nuxt/home-blocos.spec.ts` (nenhuma layer importa a outra).
 
-### [ ] T-0907 · `CarrosselBanners` mostra as campanhas e só troca quando o usuário pede
+### [x] T-0907 · `CarrosselBanners` mostra as campanhas e só troca quando o usuário pede — 2026-12-01
 
 - **Requisito:** REQ-09-01, REQ-09-02, REQ-09-18
 - **Camada:** ui
@@ -116,8 +122,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/conteudo/ui/components/CarrosselBanners.vue`, `CarrosselBanners.spec.ts`
 - **Fora do escopo:** o filtro sobreposto (a página posiciona, T-0913).
 - **Depende de:** T-0901, T-0111
+- **Decisões:** O `Carrossel` de shared/ui ganhou props opcionais (rótulos das setas, tag e classes de raiz/trilho/item/controles, `atributosDoItem`, `controlesAntes`) e o encaixe `controles` (com `anterior`, `proximo`, `irPara`, índice, total, `podeVoltar`, `podeAvancar`); o índice e o estado das setas passam a acompanhar a rolagem do trilho (arraste, teclado), como o `site.js` do protótipo. Testes novos em `Carrossel.spec.ts`; os antigos passam sem mudança. O banner usa trilho `div` com slides `div[role=group]` (lista com `role` nos itens quebraria a semântica de lista). Cada `<source>` do celular leva `width`/`height` (390×290) para reservar a altura certa. O contrato manda uma arte por tela (`@2x`); o `srcset` 1x/2x do protótipo não entra (Pendências). O caso "não existe setInterval nem autoplay" lê o próprio `.vue`, sem os comentários.
 
-### [ ] T-0908 · `VitrineOfertas` mostra as ofertas da semana
+### [x] T-0908 · `VitrineOfertas` mostra as ofertas da semana — 2026-12-01
 
 - **Requisito:** REQ-09-04
 - **Camada:** ui
@@ -133,8 +140,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/catalogo/ui/components/VitrineOfertas.vue`, `VitrineOfertas.spec.ts`
 - **Fora do escopo:** carrossel de ofertas; o minicart (módulo 06).
 - **Depende de:** T-0313, T-0113
+- **Decisões:** Props `estado` (`EstadoDasOfertas`), `produtos`, `erro` e `hrefTodas`; emite `comprar` e `tentar-de-novo`. Esqueletos de 420 px (como o `VejaTambem`). O "Tentar de novo" é o do `EstadoDeErro` (só aparece em `ErroDeRede`, que é o que o 500 do mock vira).
 
-### [ ] T-0909 · Os blocos editoriais: benefícios, entrega e segurança
+### [x] T-0909 · Os blocos editoriais: benefícios, entrega e segurança — 2026-12-01
 
 - **Requisito:** REQ-09-05, REQ-09-08, REQ-09-11
 - **Camada:** ui
@@ -149,8 +157,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/conteudo/ui/components/{BlocoBeneficios,BlocoEntrega,BlocoSeguranca}.vue`, `icones-da-home.ts`, `BlocosDaHome.spec.ts`
 - **Fora do escopo:** link "Ver oficinas conveniadas" (sem destino no contrato; ver Pendências).
 - **Depende de:** T-0901
+- **Decisões:** `icones-da-home.ts` com o mapa do protótipo (`ICONE_BENEFICIO` e `ICONE_SEG` do `build.py`), `ICONE_PADRAO = 'circle'` e os ícones da entrega por posição (casa e oficina: o contrato não tem ícone de entrega). `BlocoSeguranca` recebe `hrefWhatsapp` (a página o monta com o contato da navegação). O link "Ver oficinas conveniadas" não entra (sem destino).
 
-### [ ] T-0910 · Departamentos em grade e marcas em carrossel, a partir da navegação
+### [x] T-0910 · Departamentos em grade e marcas em carrossel, a partir da navegação — 2026-12-01
 
 - **Requisito:** REQ-09-07, REQ-09-09
 - **Camada:** ui
@@ -165,8 +174,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/conteudo/ui/components/GradeDepartamentos.vue`, `CarrosselMarcas.vue`, os dois `.spec.ts`
 - **Fora do escopo:** o mega menu (módulo 02).
 - **Depende de:** T-0111
+- **Decisões:** Os dois componentes ficam em Conteúdo e recebem os dados por prop. Departamento ou marca sem `href` vira `div`/`span` (não link). `CarrosselMarcas` usa o `Carrossel` com `controlesAntes`: o H2 e as setas ficam no cabeçalho, como no protótipo; sem botão de pausa. Fábrica nova `asMarcasDaNavegacao()` (as 17 marcas de `navegacao.json`).
 
-### [ ] T-0911 · `LojasDaHome` mostra as lojas em cartões e, no celular, em carrossel manual
+### [x] T-0911 · `LojasDaHome` mostra as lojas em cartões e, no celular, em carrossel manual — 2026-12-01
 
 - **Requisito:** REQ-09-06
 - **Camada:** ui
@@ -181,8 +191,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/lojas/ui/components/LojasDaHome.vue`, `LojasDaHome.spec.ts`, `layers/lojas/ui/composables/use-lojas-da-home.ts`, `use-lojas-da-home.spec.ts`
 - **Fora do escopo:** `CartaoLoja`, `listarLojas`, `HttpLojaRepository` e o mock de `/lojas` (contexto Lojas; ver Pendências).
 - **Depende de:** T-0111, T-0105, T-1205 (`listarLojas`), T-1211 (mock de `/lojas`), T-1213 (`CartaoLoja`): o primeiro trecho do módulo 12 é executado antes deste módulo (ver roadmap)
+- **Decisões:** `LojasDaHome` recebe `lojas` e `estado` (`EstadoDasLojasDaHome`); carregando, 5 esqueletos na mesma `ol.ts-lojas` (sem salto); vazio ou erro, a seção some. `useLojasDaHome()` busca só no navegador (chave `lojas-da-home`). Os dois saem pela API pública de Lojas (`LojasDaHome` também como export nomeado, como os cartões). O H2 "Cinco lojas físicas…" é texto fixo do protótipo (Pendências).
 
-### [ ] T-0912 · `BlogDaHome` lista os três artigos com link para o blog atual
+### [x] T-0912 · `BlogDaHome` lista os três artigos com link para o blog atual — 2026-12-01
 
 - **Requisito:** REQ-09-12
 - **Camada:** ui
@@ -197,8 +208,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/conteudo/ui/components/BlogDaHome.vue`, `BlogDaHome.spec.ts`
 - **Fora do escopo:** páginas do blog.
 - **Depende de:** T-0901, T-0111
+- **Decisões:** Props `artigos` e `hrefTodos` (`null` esconde o link). A data sai com `formatarDataCurta` ("08/09/2026"). A arte usa a imagem única do contrato (640×385), sem o `srcset` do protótipo.
 
-### [ ] T-0913 · A Home compõe os blocos de quatro contextos, na ordem do protótipo
+### [x] T-0913 · A Home compõe os blocos de quatro contextos, na ordem do protótipo — 2026-12-01
 
 - **Requisito:** REQ-09-03, REQ-09-10, REQ-09-13, REQ-09-14, REQ-09-15, REQ-09-16, REQ-09-18
 - **Camada:** ui
@@ -215,8 +227,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `app/pages/index.vue`, `tests/e2e/home.spec.ts`
 - **Fora do escopo:** metadados (T-0914); celular (T-0915).
 - **Depende de:** T-0905, T-0906, T-0907, T-0908, T-0909, T-0910, T-0911, T-0912, T-0708, T-0710, T-0109, T-0115, T-0205, módulo 05 (FiltroPneus), módulo 06 (useCarrinho)
+- **Decisões:** A página chama `useNavegacao()` antes de qualquer `await` (reaproveita a busca do cabeçalho: o e2e "uma única chamada a /navegacao" continua valendo) e só depois espera `usePaginaInicial().pronto`; sem `/home`, `createError` 500. A faixa de avaliações entra como seção da página (o lugar `faixa` do layout segue vazio); enquanto carrega, a página mostra a seção com o H2 e dois esqueletos (nota e depoimentos), sem redutor de payload novo porque o resumo só é buscado no navegador. "Ver todas as promoções" leva a `rotas.categoria('pneus-para-carros')` (o destino do protótipo); "Ver todos os artigos", ao índice do blog tirado do link do primeiro artigo. A imagem do texto de apoio é o arquivo fixo `seo-q@1x.webp` (560×560). As perguntas usam o `Acordeao` de shared/ui. Fora do módulo: o selo de frete do `CardProduto` ganhou `loading="lazy"` (como no protótipo; o e2e de imagens preguiçosas o pegou), com o caso no `CardProduto.spec.ts`. `tests/e2e/_home.ts` reúne as ajudas. E2E de outros módulos que abrem `/` ajustados à Home de verdade: `busca-cabecalho.spec.ts` (o botão "Buscar" do cabeçalho com `exact: true`, porque agora há "Buscar pneus" no filtro), `minicart-layout.spec.ts` (CA-06-06, "página sem filtro", passa a usar `/p/3084`, que só tem o filtro compacto), e os testes de invariantes de `carrinho`, `minicart-layout`, `navegacao` e `navegacao-celular` chamam `carregarImagensPreguicosas(page)` (nova, em `_invariantes.ts`) antes de conferir, para as imagens `lazy` abaixo da dobra carregarem.
 
-### [ ] T-0914 · Metadados e dados estruturados da Home
+### [x] T-0914 · Metadados e dados estruturados da Home — 2026-12-01
 
 - **Requisito:** REQ-09-17
 - **Camada:** aplicação
@@ -230,8 +243,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `layers/conteudo/application/metadados-da-home.ts`, `metadados-da-home.spec.ts`, `app/pages/index.vue`, `tests/e2e/home.spec.ts`
 - **Fora do escopo:** `Organization` e `WebSite` (ver Pendências); sitemap.
 - **Depende de:** T-0913, T-0106
+- **Decisões:** `metadadosDaHome(pagina, origem)`, pura, no padrão de `metadadosDoHub`: canônica `${origem}/`, `robots` "index, follow" e só o `FAQPage` (via `faqPage` do kernel). Os casos de HTML do servidor (CA-09-06 e CA-09-10) pedem a página com `request.get('/')`, sem JavaScript.
 
-### [ ] T-0915 · A Home passa nos invariantes, no computador e no celular
+### [x] T-0915 · A Home passa nos invariantes, no computador e no celular — 2026-12-01
 
 - **Requisito:** REQ-09-02, REQ-09-03, REQ-09-04, REQ-09-06, REQ-09-12, REQ-09-18
 - **Camada:** e2e
@@ -247,12 +261,13 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Arquivos:** `tests/e2e/home-invariantes.spec.ts`
 - **Fora do escopo:** medir LCP e CLS com Lighthouse (roda no CI, em modo aviso).
 - **Depende de:** T-0914, T-0010
+- **Decisões:** Regressão visual não foi feita, pelo mesmo motivo da T-0431 e da T-0815 (sem `toHaveScreenshot` nem imagem igual no CI e no contêiner). `_invariantes.ts`: exceções `.ts-banner__ponto` (24 px, como `.ts-carrossel__ponto`) e `.ts-loja__tel` (link de texto do cartão; o `verify.py` não mede links de texto); imagem sem caixa (dentro de `display: none`, como o 7º e o 8º card no celular) não conta como quebrada; as mensagens de erro passaram a dizer qual elemento falhou. O "arraste" é provado com o gesto de rolagem horizontal (`mouse.wheel`), porque o projeto `celular` do Playwright não tem toque. O salto de layout é medido com `PerformanceObserver` (`layout-shift`, CLS < 0,1).
 
 ---
 
 ## Pendências
 
-- **Contexto Lojas antes da Home.** A seção de lojas precisa de `listarLojas`, `HttpLojaRepository.listar`, do mock de `GET /lojas` e de `CartaoLoja`. Se o módulo 02 (mega menu "Lojas Físicas") não os criar, a T-0911 fica bloqueada até o módulo 12: ajustar o roadmap ou adiantar essas tasks.
+- **Contexto Lojas antes da Home.** _Resolvida em 01/12/2026: o primeiro trecho do módulo 12 (T-1201..T-1213) entrou antes deste módulo, e a T-0911 usou `listarLojas`, o mock de `/lojas` e o `CartaoLoja`._ A seção de lojas precisa de `listarLojas`, `HttpLojaRepository.listar`, do mock de `GET /lojas` e de `CartaoLoja`. Se o módulo 02 (mega menu "Lojas Físicas") não os criar, a T-0911 fica bloqueada até o módulo 12: ajustar o roadmap ou adiantar essas tasks.
 - **Departamentos e marcas.** `domain/conteudo.md` diz que `PaginaInicial` tem `departamentos` e `marcas`, mas `home.json` e o schema `PaginaInicial` do `openapi.yaml` não têm esses campos. Usamos os de `GET /navegacao` (T-0910). Corrigir o documento do domínio ou o contrato.
 - **Marcas com rotação automática no protótipo.** `home.html.j2` usa `data-autoplay="5000"` com botão de pausa no carrossel de marcas; `docs/testing.md` diz "nenhum carrossel anda sozinho". Seguimos o `testing.md` (carrossel manual). Confirmar com o cliente se a rotação das marcas era desejada.
 - **Ordem dos blocos.** O RF-17 do PRD lista "departamentos, lojas, marcas, entrega"; o protótipo validado tem "lojas, departamentos, entrega, marcas" (lojas logo depois dos benefícios, RT29). Seguimos o protótipo.
@@ -262,3 +277,8 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `home.
 - **Tamanho das artes do blog.** A fixture manda 640×360; o protótipo usava 400×241 com `srcset`. O contrato só tem uma imagem por artigo.
 - **`Organization` e `WebSite` no JSON-LD da Home.** Não estão no RNF-01 nem no ADR 0011. Perguntar à liveSEO.
 - **Falha de `GET /home`.** Sem ela não há H1 nem metadados; a página mostra a tela de erro. Se o cliente preferir a Home parcial, é mudança de requisito.
+- **Âncora `#faq-medida` (achado na T-0915).** O filtro de pneus (módulo 05) tem o link "Onde encontro a medida?" para `/#faq-medida`; no protótipo, a pergunta da medida na Home tinha esse id e abria ao clicar. O `Acordeao` de shared/ui não põe id no item, e `home.json` não marca qual pergunta é a da medida. Hoje o link leva ao topo da Home. Decidir: um campo na pergunta (`ancora`) no contrato, ou a página procurar "medida" no texto.
+- **Arte do banner em 1x e 2x.** O protótipo servia `@1x` e `@2x` (`srcset`); o contrato de `/home` traz uma imagem por tela, e a fixture aponta para a `@2x` (1440×320 em 2x pesa mais no celular e no computador comum). Se o backend puder mandar as duas densidades, vale um campo novo (mudança de contrato, seção 5 do AGENTS.md).
+- **"Ver todos os artigos".** Sem destino no contrato; a página usa o índice do blog tirado do link do primeiro artigo (`https://www.tireshop.com.br/Blog/`). Confirmar a URL com o cliente (ou virar campo da API, junto com os outros títulos e links fixos).
+- **Telefone do cartão de loja com 22 px de altura.** `.ts-loja__tel` (CSS do protótipo) é link de texto em `inline-block`; os invariantes ganharam a exceção (o `verify.py` do protótipo não media links de texto). Se o cliente quiser 44 px em todo alvo de toque, é mudança de CSS do cartão validado.
+- **Regressão visual (T-0915).** Não feita, pelo mesmo motivo da T-0431 (módulo 04) e da T-0815 (módulo 08).

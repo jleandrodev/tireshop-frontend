@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { conferirInvariantes } from './_invariantes'
+import { carregarImagensPreguicosas, conferirInvariantes } from './_invariantes'
 import { botaoDoCarrinho, esperarCarrinhoCarregado, minicart, prepararCarrinho } from './_carrinho'
 
 // T-0611 · REQ-06-11, REQ-06-12, REQ-06-14, REQ-06-15: o layout padrão mostra a contagem e monta
@@ -67,7 +67,9 @@ test.describe('minicart no layout padrão', () => {
   test('CA-06-06: numa página sem filtro, foca "Busca por Medida" do cabeçalho', async ({
     page,
   }) => {
-    await page.goto('/')
+    // T-0913: a Home ganhou o filtro completo (`#m-largura`) no módulo 09; a página de produto só
+    // tem o filtro compacto (`#c-largura`), então o foco vai para a busca do cabeçalho.
+    await page.goto('/p/3084')
     await esperarCarrinhoCarregado(page)
 
     await botaoDoCarrinho(page).click()
@@ -99,6 +101,7 @@ test.describe('minicart no layout padrão', () => {
     await prepararCarrinho(page, [{ produtoId: '3084', quantidade: 1 }])
     await page.goto('/')
     await esperarCarrinhoCarregado(page)
+    await carregarImagensPreguicosas(page)
     await conferirInvariantes(page)
 
     await botaoDoCarrinho(page).click()

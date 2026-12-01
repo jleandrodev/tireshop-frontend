@@ -1,8 +1,18 @@
 // API pública do contexto "conteudo" (ADR 0002): o único caminho de import permitido de fora desta
 // layer (tests/infra/arquitetura.spec.ts reprova import de caminho interno).
 export * from './domain/navegacao'
+export * from './domain/pagina-inicial'
 export * from './domain/portas'
+export * from './domain/__fabricas__/pagina-inicial'
 export * from './application/obter-navegacao'
+export * from './application/obter-pagina-inicial'
+export * from './application/metadados-da-home'
 export * from './application/__falsos__/navegacao-repository-falso'
+export * from './application/__falsos__/conteudo-repository-falso'
 export * from './adapters/http/http-navegacao-repository'
+export * from './adapters/http/pagina-inicial.schema'
+export * from './adapters/http/pagina-inicial.mapper'
+export * from './adapters/http/http-conteudo-repository'
 export * from './ui/composables/use-navegacao'
+export * from './ui/composables/use-conteudo'
+export * from './ui/composables/use-pagina-inicial'

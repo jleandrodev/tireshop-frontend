@@ -1,5 +1,5 @@
 import { Imagem } from '#layers/shared'
-import type { Aro, Departamento, Navegacao } from '../navegacao'
+import type { Aro, Departamento, Marca, Navegacao } from '../navegacao'
 
 // T-0201 (docs/testing.md, "Fábricas"): uma Navegacao válida, com os mesmos departamentos e a
 // mesma contagem de aros de docs/api/examples/navegacao.json (59 aros), para quem usa a fábrica
@@ -149,4 +149,33 @@ export function umaNavegacao(sobrescritas: Partial<Navegacao> = {}): Navegacao {
     },
     ...sobrescritas,
   }
+}
+
+// T-0910: as 17 marcas de `navegacao.json`, na ordem do contrato (só a Hankook tem página).
+const MARCAS: readonly [slug: string, nome: string, largura: number, altura: number][] = [
+  ['alliance', 'Alliance', 152, 25],
+  ['apollo', 'Apollo', 117, 40],
+  ['barum', 'Barum', 152, 22],
+  ['bridgestone', 'Bridgestone', 152, 19],
+  ['continental', 'Continental', 152, 28],
+  ['cooper', 'Cooper', 139, 34],
+  ['firestone', 'Firestone', 152, 22],
+  ['fortune', 'Fortune', 152, 22],
+  ['galaxy', 'Galaxy', 109, 43],
+  ['general-tire', 'General Tire', 152, 20],
+  ['goodyear', 'Goodyear', 152, 26],
+  ['hankook', 'Hankook', 152, 19],
+  ['nexen', 'Nexen', 98, 48],
+  ['pirelli', 'Pirelli', 149, 32],
+  ['prinx', 'Prinx', 135, 35],
+  ['vredestein', 'Vredestein', 122, 39],
+  ['yokohama', 'Yokohama', 152, 22],
+]
+
+export function asMarcasDaNavegacao(): Marca[] {
+  return MARCAS.map(([slug, nome, largura, altura]) => {
+    const logo = Imagem.de({ src: `/img/marcas-web/${slug}.webp`, largura, altura, alt: nome })
+    if (!logo.ok) throw new Error(`asMarcasDaNavegacao: ${logo.erro.motivo}`)
+    return { slug, nome, logo: logo.valor, href: slug === 'hankook' ? '/c/hankook' : null }
+  })
 }
