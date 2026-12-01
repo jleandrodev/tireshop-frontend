@@ -928,3 +928,72 @@ export function dadosDeCuritiba(): DadosDaLoja {
 export function umaLoja(sobrescritas: Partial<DadosDaLoja> = {}): Loja {
   return valor(Loja.criar({ ...dadosDeCuritiba(), ...sobrescritas }))
 }
+
+const FAQ_DE_NOVO_HAMBURGO = [
+  {
+    pergunta: 'Preciso agendar para trocar os pneus?',
+    respostaHtml:
+      '<p>Em Novo Hamburgo você agenda no botão Agendar serviço, no alto da página.</p>',
+  },
+  {
+    pergunta: 'Como peço um orçamento?',
+    respostaHtml:
+      '<p>Use o botão Solicite orçamento no alto da página ou chame a equipe pelo WhatsApp da loja. O orçamento é sem compromisso.</p>',
+  },
+  {
+    pergunta: 'A loja faz mais do que pneus?',
+    respostaHtml:
+      '<p>Sim: alinhamento, balanceamento, freios, suspensão, troca de óleo e filtros, entre outros. A lista completa de cada unidade está na página da loja.</p>',
+  },
+  {
+    pergunta: 'Quais são as condições de pagamento na loja?',
+    respostaHtml:
+      '<p>Parcelamos em até 10x sem juros no cartão e damos 6% de desconto à vista nas compras na loja. Confirme as campanhas do momento com a equipe.</p>',
+  },
+]
+
+/** T-1216+: o que a tela de Novo Hamburgo (`loja-novo-hamburgo.json`) tem de diferente de
+ *  Curitiba — o WhatsApp que é o próprio telefone, o agendamento e o FAQ no lugar do texto de
+ *  apoio. Banners, vitrine, serviços e marcas ficam os de Curitiba (os testes de `ui/` desta
+ *  variante não olham para eles). */
+export function umaLojaDeNovoHamburgo(sobrescritas: Partial<DadosDaLoja> = {}): Loja {
+  return umaLoja({
+    slug: 'novo-hamburgo',
+    cidade: 'Novo Hamburgo',
+    uf: 'RS',
+    nome: 'TireShop Autocenter Novo Hamburgo',
+    endereco: valor(
+      Endereco.criar({
+        logradouro: 'Rua Coronel Frederico Linck, 88',
+        cidade: 'Novo Hamburgo',
+        uf: 'RS',
+      }),
+    ),
+    contato: valor(
+      Contato.criar({
+        telefone: '(51) 3593-8888',
+        whatsapp: ['555135938888'],
+        instagram: 'https://www.instagram.com/tireshopnh/',
+        facebook: 'https://www.facebook.com/TireShopBR/',
+      }),
+    ),
+    foto: imagem({
+      src: '/img/lojas/novo-hamburgo/fachada.webp',
+      largura: 525,
+      altura: 241,
+      alt: 'Fachada da TireShop Novo Hamburgo',
+    }),
+    agendamentoUrl: 'https://www.tireshop.com.br/Lojas/NovoHamburgo/Agendamento',
+    apresentacao:
+      'O autocenter da TireShop em Novo Hamburgo está pronta para atendê-lo com agilidade e eficiência. As melhores marcas e o melhor serviço está aqui!',
+    orcamentoUrl: 'https://www.tireshop.com.br/Lojas/NovoHamburgo/Orcamento',
+    mapa: {
+      link: 'https://goo.gl/ycBei9',
+      embed:
+        'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3465.9718790659103!2d-51.14258886223733!3d-29.69159496071471',
+    },
+    textoApoio: undefined,
+    faq: perguntas(FAQ_DE_NOVO_HAMBURGO),
+    ...sobrescritas,
+  })
+}
