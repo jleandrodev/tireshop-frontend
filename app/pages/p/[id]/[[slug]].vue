@@ -17,7 +17,8 @@ import { useNavegacao } from '~~/layers/conteudo'
 // cartão de compra, miolo, relacionados), Entrega (`SimuladorFrete`, no encaixe `frete` do
 // cartão), Relacionamento (`FormularioAviseMe`, no encaixe `aviso`), Carrinho (`comprar` e os
 // limites de 1 a 8) e Conteúdo (o WhatsApp da navegação). Aceita `/p/{id}` com ou sem slug; a
-// canônica usa o slug oficial (D2). A faixa global de avaliações não aparece aqui: o lugar dela
+// canônica usa o slug oficial (D2). Avaliações (módulo 07, T-0711) entram no encaixe da seção
+// `AvaliacoesProduto`, buscadas só no navegador. A faixa global de avaliações não aparece aqui: o lugar dela
 // no layout (`faixa`) só é preenchido por quem a quer.
 const route = useRoute()
 const id = String(route.params.id ?? '')
@@ -111,10 +112,12 @@ const HREF_COMO_FUNCIONA = 'https://www.tireshop.com.br/EntregaLojaFisica'
       <EtiquetaInmetro :inmetro="produto.inmetro" />
       <VeiculosCompativeis :produto="produto" />
       <AvaliacoesProduto
-        v-if="produto.nota !== undefined"
+        v-if="produto.temAvaliacao() && produto.nota !== undefined"
         :nota="produto.nota"
         :total="produto.totalAvaliacoes ?? 0"
-      />
+      >
+        <SecaoAvaliacoesProduto :produto-id="produto.id" />
+      </AvaliacoesProduto>
       <PerguntasProduto v-if="produto.perguntas.length > 0" :perguntas="produto.perguntas" />
     </div>
     <VejaTambem
