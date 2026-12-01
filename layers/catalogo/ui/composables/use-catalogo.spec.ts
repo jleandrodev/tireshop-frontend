@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest'
 import { erroDeRede, falha, ok, Slug } from '#layers/shared'
 import { criarProdutoRepositoryFalso } from '../../application/__falsos__/produto-repository-falso'
 import { CriterioDeListagem } from '../../domain/criterio-de-listagem'
-import { umProdutoResumo } from '../../domain/__fabricas__/produto'
+import { umProduto, umProdutoResumo } from '../../domain/__fabricas__/produto'
 import type { Categoria } from '../../domain/categoria'
 import type { CategoriaRepository } from '../../domain/portas'
 import {
@@ -121,5 +121,23 @@ describe('useCatalogo (composable)', () => {
 
     expect(produtoRepositoryA.chamadas).toHaveLength(1)
     expect(produtoRepositoryB.chamadas).toHaveLength(2)
+  })
+
+  // T-0416 · REQ-04-17, REQ-04-24: a página de produto usa a mesma porta injetada.
+  test('passa a devolver também obterProduto e listarRelacionados, pela porta injetada', async () => {
+    const produtoRepository = criarProdutoRepositoryFalso()
+    const produto = umProduto()
+    produtoRepository.programarProduto(produto)
+    produtoRepository.programarRelacionados([umProdutoResumo({ id: '2715' })])
+
+    const wrapper = await montar(produtoRepository, umaCategoriaRepositoryFalsa(undefined))
+    const vm = wrapper.vm as unknown as ReturnType<typeof useCatalogo>
+
+    expect(await vm.obterProduto('3084')).toEqual({ ok: true, valor: produto })
+    const relacionados = await vm.listarRelacionados('3084')
+    if (!relacionados.ok) throw new Error('esperava sucesso')
+    expect(relacionados.valor.map((p) => p.id)).toEqual(['2715'])
+    expect(produtoRepository.chamadasDeObter).toEqual(['3084'])
+    expect(produtoRepository.chamadasDeRelacionados).toEqual(['3084'])
   })
 })

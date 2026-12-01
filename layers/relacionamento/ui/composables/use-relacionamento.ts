@@ -1,7 +1,13 @@
 import { inject, type InjectionKey } from 'vue'
 import type { Result } from '#layers/shared'
 import { assinarNewsletter as assinarNewsletterCasoDeUso } from '../../application/assinar-newsletter'
-import type { Confirmacao, ErroDeRelacionamento, LeadsGateway } from '../../domain/portas'
+import { pedirAviso as pedirAvisoCasoDeUso } from '../../application/pedir-aviso'
+import type {
+  Confirmacao,
+  ErroDeRelacionamento,
+  ErroDoAviso,
+  LeadsGateway,
+} from '../../domain/portas'
 
 // T-0218 · REQ-02-12, REQ-02-13 (ADR 0002, ADR 0007): o `LeadsGateway` nasce num lugar só
 // (app/plugins/16.relacionamento.ts) e chega aqui por injeção — nunca por
@@ -13,6 +19,10 @@ export function useRelacionamento(): {
     email: string
     whatsapp?: string
   }) => Promise<Result<Confirmacao, ErroDeRelacionamento>>
+  pedirAviso: (dados: {
+    produtoId: string
+    email: string
+  }) => Promise<Result<Confirmacao, ErroDoAviso>>
 } {
   const gateway = inject(SIMBOLO_LEADS_GATEWAY)
   if (!gateway) {
@@ -23,5 +33,7 @@ export function useRelacionamento(): {
 
   return {
     assinarNewsletter: (dados) => assinarNewsletterCasoDeUso(gateway, dados),
+    // T-0416 · REQ-04-21: o Avise-me usa o mesmo `LeadsGateway` (app/plugins/16.relacionamento.ts).
+    pedirAviso: (dados) => pedirAvisoCasoDeUso(gateway, dados),
   }
 }
