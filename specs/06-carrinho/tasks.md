@@ -322,7 +322,7 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Comprar com 8 unidades já no carrinho.** O protótipo trava em 8 em silêncio e ainda diz "Adicionado". Aqui o minicart abre com o erro de quantidade máxima. Confirmar o texto com o cliente.
 - **Sessão e autenticação (D1).** O frontend assume cookie `HttpOnly` definido pelo backend na primeira chamada. Se for token, mudam o `ClienteHttp` e a T-0605.
 - **Estado inicial do protótipo.** O protótipo abre com 2 pneus no carrinho, só para demonstração; aqui a sessão nova começa vazia, como diz o contrato.
-- **Dados de base do mock.** `_base/produtos.json` tem o produto `4360` em estoque e uma entrada separada `4360-sem-estoque`, enquanto `produto-4360-sem-estoque.json` usa o id `4360` como sem estoque. A T-0606 usa `4360-sem-estoque`; alinhar com o módulo 04.
+- **Dados de base do mock.** `_base/produtos.json` tem o produto `4360` em estoque e uma entrada separada `4360-sem-estoque`, enquanto `produto-4360-sem-estoque.json` usa o id `4360` como sem estoque. A T-0606 usa `4360-sem-estoque`; alinhar com o módulo 04. Módulo 04 (T-0413): o detalhe `/produtos/4360` serve a variante sem estoque com o id `4360`; a base e o carrinho continuam como estão (ver Pendências do módulo 04).
 - ~~Leitor de `ProdutoResumo` publicado pelo Catálogo.~~ Resolvida na T-0604: `lerProdutoResumo`
   já está publicado por `layers/catalogo/index.ts` e documentado em `context-map.md` (linhas 47 e
   51, "Quem depende de quem") — o texto já citava o nome certo antes mesmo da task existir.
