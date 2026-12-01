@@ -41,7 +41,7 @@ function enviar(): void {
 
 <template>
   <form class="ts-filtro-compacto" aria-label="Busca de pneus pela medida" @submit.prevent="enviar">
-    <div class="ts-filtro-compacto__linha">
+    <div class="ts-container ts-filtro-compacto__linha">
       <span class="ts-filtro-compacto__rotulo">Encontre o pneu pela medida</span>
       <fieldset v-if="estado !== 'erro'" class="ts-filtro-compacto__campos">
         <legend class="ts-sr-only">Medida do pneu: largura, altura e aro</legend>
