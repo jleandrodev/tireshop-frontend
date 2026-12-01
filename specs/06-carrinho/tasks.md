@@ -185,7 +185,7 @@ Ordem: de cima para baixo. Uma task por vez.
   `parcelas` fixo em 12 (todas as fixtures usam esse valor); `valorParcela = round(total / 12)` —
   essa conta reproduz exatamente os números de `carrinho.json` (105800/12 = 8816,67 → 8817).
 
-### [ ] T-0607 · A store do carrinho é um espelho otimista que reconcilia e reverte
+### [x] T-0607 · A store do carrinho é um espelho otimista que reconcilia e reverte — 2026-11-30
 
 - **Requisito:** REQ-06-07, REQ-06-13, REQ-06-14
 - **Camada:** ui
@@ -202,8 +202,9 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `layers/carrinho/ui/stores/carrinho.ts`, `carrinho.spec.ts`, `layers/carrinho/nuxt.config.ts`, `package.json`
 - **Fora do escopo:** abrir e fechar o minicart (T-0608); componentes.
 - **Depende de:** T-0603
+- **Decisões:** Os casos de uso chegam à store por `ligar()`; o carrinho mostrado é "último confirmado + intenções no ar", reaplicadas em ordem, então uma recusa desfaz só a intenção recusada. `confirmado` e `pendentes` ficam fora do estado serializado do Pinia (o `Carrinho` é classe e não passa pelo payload do SSR); só `estado`, `erro`, `aberto` e `aviso` vão. Textos de erro em `ui/mensagem-do-erro.ts` (a mensagem do 422 da API vence).
 
-### [ ] T-0608 · `useCarrinho` liga o contexto e dá o `comprar` que todas as telas usam
+### [x] T-0608 · `useCarrinho` liga o contexto e dá o `comprar` que todas as telas usam — 2026-11-30
 
 - **Requisito:** REQ-06-08, REQ-06-12
 - **Camada:** ui
@@ -219,8 +220,9 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `app/plugins/13.carrinho.ts`, `layers/carrinho/ui/composables/use-carrinho.ts`, `use-carrinho.spec.ts`, `layers/carrinho/index.ts`
 - **Fora do escopo:** componentes; devolver o foco (é do `Dialogo`).
 - **Depende de:** T-0605, T-0607, T-0118
+- **Decisões:** `aberto` e `aviso` moram na store (estado de cliente que o cabeçalho, o card e o minicart dividem). Comprar sem estoque ou já com 8 abre o minicart com o erro, sem "Adicionado" (segue a Pendência sobre o protótipo). Leitura inicial no `onMounted` do primeiro componente, guardada por `estado === 'ocioso'`.
 
-### [ ] T-0609 · `Minicart` mostra os itens, a quantidade e os totais
+### [x] T-0609 · `Minicart` mostra os itens, a quantidade e os totais — 2026-11-30
 
 - **Requisito:** REQ-06-04, REQ-06-09, REQ-06-10
 - **Camada:** ui
@@ -237,8 +239,9 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `layers/carrinho/ui/components/Minicart.vue`, `ItemDoMinicart.vue`, `SeletorDeQuantidade.vue`, `Minicart.spec.ts`, `nuxt.config.ts` (runtimeConfig)
 - **Fora do escopo:** estados de vazio, carregando e erro (T-0610); subtotal por linha.
 - **Depende de:** T-0601, T-0112 (`Dialogo`), T-0119
+- **Decisões:** O carrinho de prova dos testes de componente é a fábrica `umCarrinhoComoDaApi()` (mesmos números do `carrinho.json`): `ui/` não pode importar o adaptador, nem em teste. O subtotal da linha aparece quando a API manda `subtotalAVista`. Texto do total sem o "5% de desconto" (Pendência aberta). `runtimeConfig.public.urlDoCarrinho` nasce `'#'`. Depois de "Remover", o foco vai ao botão de fechar (spec, seção 6).
 
-### [ ] T-0610 · `Minicart` vazio, carregando e com erro
+### [x] T-0610 · `Minicart` vazio, carregando e com erro — 2026-11-30
 
 - **Requisito:** REQ-06-11, REQ-06-13
 - **Camada:** ui
@@ -253,8 +256,9 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `layers/carrinho/ui/components/Minicart.vue`, `MinicartEstados.spec.ts`
 - **Fora do escopo:** levar o foco ao filtro (quem faz é o layout, T-0611).
 - **Depende de:** T-0609, T-0113
+- **Decisões:** Carregando cobre também `ocioso` (antes da primeira leitura no navegador). CSS novo: `.ts-minicart__erro` e `.ts-minicart__totais--desatualizados` em `componentes.css`, só com tokens.
 
-### [ ] T-0611 · O layout padrão mostra a contagem e monta o minicart
+### [x] T-0611 · O layout padrão mostra a contagem e monta o minicart — 2026-11-30
 
 - **Requisito:** REQ-06-11, REQ-06-12, REQ-06-14, REQ-06-15
 - **Camada:** ui
@@ -269,8 +273,9 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `app/layouts/default.vue`, `tests/e2e/minicart-layout.spec.ts`
 - **Fora do escopo:** botão Comprar (T-0612).
 - **Depende de:** T-0606, T-0608, T-0610, T-0205 (layout padrão), T-0512 (filtro na página da categoria)
+- **Decisões:** O foco de "Buscar pela medida" vai num `setTimeout`, depois do `close` do diálogo (que devolve o foco a quem abriu). O botão do cabeçalho ganhou `aria-haspopup="dialog"` (spec, seção 6). O teste de `layout.spec.ts` sobre o lugar "minicart" vazio foi renomeado: o lugar agora tem o minicart.
 
-### [ ] T-0612 · O botão Comprar do card põe o pneu no carrinho
+### [x] T-0612 · O botão Comprar do card põe o pneu no carrinho — 2026-11-30
 
 - **Requisito:** REQ-06-08
 - **Camada:** ui
@@ -285,8 +290,9 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `app/pages/c/[slug].vue`, `layers/catalogo/ui/components/VitrineProdutos.vue`, `tests/e2e/comprar-card.spec.ts`
 - **Fora do escopo:** Comprar da página de produto (módulo 04) e do Comparar (módulo 08); vitrine da Home (módulo 09).
 - **Depende de:** T-0611, T-0313 (`CardProduto`), T-0316 (página da categoria)
+- **Decisões:** `VitrineProdutos` já repassava `comprar(id)` desde a T-0316; a página acha o produto na lista e chama `useCarrinho().comprar`.
 
-### [ ] T-0613 · O carrinho funciona de ponta a ponta, no computador e no celular
+### [x] T-0613 · O carrinho funciona de ponta a ponta, no computador e no celular — 2026-11-30
 
 - **Requisito:** REQ-06-03, REQ-06-07, REQ-06-09, REQ-06-10, REQ-06-13, REQ-06-14
 - **Camada:** e2e
@@ -303,6 +309,7 @@ Ordem: de cima para baixo. Uma task por vez.
 - **Arquivos:** `tests/e2e/carrinho.spec.ts`
 - **Fora do escopo:** checkout; página de loja física (o e2e do módulo 12 confere que lá não há minicart).
 - **Depende de:** T-0612, T-0010
+- **Decisões:** Ajudas comuns em `tests/e2e/_carrinho.ts` (o carrinho da sessão é preparado por `page.request`, que divide os cookies com a página).
 
 ---
 
