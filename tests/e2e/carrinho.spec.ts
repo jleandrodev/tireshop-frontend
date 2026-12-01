@@ -113,6 +113,11 @@ test.describe('carrinho de ponta a ponta', () => {
     const focoDentro = await minicart(page).evaluate((el) => el.contains(document.activeElement))
     expect(focoDentro).toBe(true)
 
+    // A gaveta entra deslizando (0,24 s): medida no meio da animação, o ponto "fora" cai dentro
+    // dela quando ela termina de entrar (falhava no CI, mais lento). Mede-se com ela parada.
+    await minicart(page).evaluate((el) =>
+      Promise.all(el.getAnimations().map((animacao) => animacao.finished)),
+    )
     const caixa = await minicart(page).boundingBox()
     if (!caixa) throw new Error('minicart sem caixa')
     await page.mouse.click(Math.max(1, caixa.x - 10), caixa.y + 10)
