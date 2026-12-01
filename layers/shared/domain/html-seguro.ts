@@ -8,7 +8,9 @@ const TAGS_PADRAO = new Set(['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'em', 
 // T-0409: thead, tbody e th entram com a descrição do produto (docs/api/openapi.yaml, Produto.
 // descricaoHtml: "tabela (table, thead, tbody, tr, th, td)").
 const TAGS_TABELA = new Set(['table', 'thead', 'tbody', 'tr', 'th', 'td'])
-const ATRIBUTO_PERMITIDO = 'href'
+// T-1208: `rel` entra com o texto de apoio das lojas (`lojas.json`, `loja-*.json`: links com
+// `rel="noopener"`). O contrato restringe as tags, não os atributos; `rel` não executa nada.
+const ATRIBUTOS_PERMITIDOS = new Set(['href', 'rel'])
 
 const REGEX_TAG = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^<>]*)?)\s*\/?>/g
 const REGEX_ATRIBUTO = /([a-zA-Z-]+)\s*=/g
@@ -35,7 +37,7 @@ export class HtmlSeguro {
       const atributos = match[2] ?? ''
       for (const atributo of atributos.matchAll(REGEX_ATRIBUTO)) {
         const nome = atributo[1]!.toLowerCase()
-        if (nome !== ATRIBUTO_PERMITIDO) {
+        if (!ATRIBUTOS_PERMITIDOS.has(nome)) {
           return falha(
             erroDeContrato('HtmlSeguro', `atributo:${nome}`, `atributo não permitido: ${nome}`),
           )

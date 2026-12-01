@@ -55,6 +55,12 @@ describe('HtmlSeguro.criar: atributos', () => {
   test('aceita href em <a>', () => {
     expect(aceita('<a href="/ajuda/garantia">garantia</a>')).toBe(true)
   })
+
+  test('aceita rel em <a> (T-1208: o texto de apoio das lojas traz rel="noopener")', () => {
+    expect(aceita('<a href="https://www.tireshop.com.br/Contato" rel="noopener">contato</a>')).toBe(
+      true,
+    )
+  })
 })
 
 describe('HtmlSeguro.criar: esquema do href', () => {
@@ -84,6 +90,25 @@ describe('HtmlSeguro.criar: texto puro', () => {
 })
 
 describe('HtmlSeguro.criar: fixture real', () => {
+  test('os textos de apoio e as respostas do hub e das lojas (lojas.json, _base/lojas.json) são aceitos', () => {
+    const ler = (nome: string) =>
+      JSON.parse(readFileSync(join(raiz, 'mocks', 'fixtures', nome), 'utf8')) as unknown
+    const hub = ler('lojas.json') as {
+      textoApoio: { html: string }
+      faq: { respostaHtml: string }[]
+    }
+    const lojas = ler('_base/lojas.json') as {
+      textoApoio: { html: string } | null
+      faq: { respostaHtml: string }[]
+    }[]
+    const textos = [hub, ...lojas].flatMap((item) => [
+      ...(item.textoApoio ? [item.textoApoio.html] : []),
+      ...item.faq.map((pergunta) => pergunta.respostaHtml),
+    ])
+
+    expect(textos.filter((html) => !HtmlSeguro.criar(html).ok)).toEqual([])
+  })
+
   test('o texto de apoio de categoria-pneus-para-carros.json é aceito sem alteração', () => {
     const fixture = JSON.parse(
       readFileSync(join(raiz, 'mocks', 'fixtures', 'categoria-pneus-para-carros.json'), 'utf8'),
