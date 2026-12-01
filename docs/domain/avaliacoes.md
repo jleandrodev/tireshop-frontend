@@ -20,7 +20,7 @@ o próprio estado de erro.
 |---|---|---|---|
 | `obterResumoDaLoja` | — | `ResumoAvaliacoes` (nota geral + destaques) | Faixa "O que dizem os clientes" |
 | `obterResumoDoProduto` | `ProdutoId` | `ResumoAvaliacoes` (nota + **6** destaques) | Carrossel da página de produto |
-| `listarAvaliacoesDoProduto` | `ProdutoId`, `deslocamento`, `limite` | fatia de **5** avaliações + total | Lista "Todas as avaliações", com "Ver mais" |
+| `listarAvaliacoesDoProduto` | `ProdutoId`, `pagina` (1 = da 7ª à 11ª) | `Pagina<Avaliacao>`: **5** avaliações + total | Lista "Todas as avaliações", com "Ver mais" |
 
 Regras: o carrossel do produto mostra 6; a lista abaixo começa na 7ª e carrega de 5 em 5; o botão
 mostra quantas restam e some quando acaba.
@@ -31,9 +31,12 @@ mostra quantas restam e some quando acaba.
 interface AvaliacoesGateway {
   resumoDaLoja(): Promise<Result<ResumoAvaliacoes, ErroDeAvaliacoes>>
   resumoDoProduto(id: ProdutoId): Promise<Result<ResumoAvaliacoes, ErroDeAvaliacoes>>
-  doProduto(id: ProdutoId, deslocamento: number, limite: number): Promise<Result<FatiaDeAvaliacoes, ErroDeAvaliacoes>>
+  doProduto(id: ProdutoId, pagina: number): Promise<Result<Pagina<Avaliacao>, ErroDeAvaliacoes>>
 }
 ```
+
+A porta fala em página; o adaptador HTTP traduz para o contrato (`deslocamento = 6 + (pagina − 1) × 5`,
+`limite = 5`). 404 nos endpoints do produto é "sem avaliações" (a seção some).
 
 ## Telas
 

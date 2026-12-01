@@ -8,7 +8,7 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 
 ---
 
-### [ ] T-0701 · `Nota` vai de 1 a 5 e sabe virar estrelas
+### [x] T-0701 · `Nota` vai de 1 a 5 e sabe virar estrelas — 2026-12-01
 
 - **Requisito:** REQ-07-01
 - **Camada:** domínio
@@ -22,8 +22,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/domain/nota.ts`, `nota.spec.ts`, `layers/avaliacoes/index.ts`
 - **Fora do escopo:** desenhar estrelas (T-0708).
 - **Depende de:** T-0101
+- **Decisões:** `Nota.criar` confere o intervalo de 1 a 5 no valor recebido e só depois guarda uma casa decimal (4,86 → 4,9; 5,04 seria aceito como 5,0). Além do pedido: `eInteira()` (usado pela `Avaliacao`) e `igualA()` para a igualdade por valor. A classe é congelada (`Object.freeze`).
 
-### [ ] T-0702 · `Avaliacao` e `ResumoAvaliacoes` guardam o que a tela mostra
+### [x] T-0702 · `Avaliacao` e `ResumoAvaliacoes` guardam o que a tela mostra — 2026-12-01
 
 - **Requisito:** REQ-07-03, REQ-07-04, REQ-07-06
 - **Camada:** domínio
@@ -40,8 +41,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/domain/avaliacao.ts`, `avaliacao.spec.ts`, `resumo-avaliacoes.ts`, `__fabricas__/avaliacao.ts`
 - **Fora do escopo:** formatação da data (é de `shared/formatacao`).
 - **Depende de:** T-0701
+- **Decisões:** `Avaliacao` é classe imutável com `criar` (`Result`), `local()`, `dataIso` e `assinatura()` ("Fernanda S., Caxias do Sul": o protótipo assina o depoimento com o nome e a cidade sem a UF; se o nome já traz a cidade, como "Cliente de Curitiba", fica só o nome). `data` é `Date` em UTC. Iniciais: 1 ou 2 letras Unicode ("R1" é recusado). `ResumoAvaliacoes` sem avaliações não tem nota (`nota: undefined`; o contrato manda nota mesmo com `total` 0) e tem `semAvaliacoes()`; `limitarDestaques(n)` serve ao caso de uso da T-0703. As fábricas também espelham as três fixtures (`umResumoDaLojaComoDaApi`, `umResumoDoProdutoComoDaApi`, `asAvaliacoesDoProdutoComoDaApi`, `avaliacoesEmSequencia`), para os testes de `ui/` sem importar `adapters/`.
 
-### [ ] T-0703 · Casos de uso `obterResumoDaLoja` e `obterResumoDoProduto`
+### [x] T-0703 · Casos de uso `obterResumoDaLoja` e `obterResumoDoProduto` — 2026-12-01
 
 - **Requisito:** REQ-07-02, REQ-07-03, REQ-07-07
 - **Camada:** aplicação
@@ -56,8 +58,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/domain/portas.ts`, `application/obter-resumo-da-loja.ts`, `obter-resumo-do-produto.ts`, `obter-resumo.spec.ts`, `application/__falsos__/avaliacoes-gateway-falso.ts`
 - **Fora do escopo:** a lista paginada (T-0704).
 - **Depende de:** T-0702
+- **Decisões:** `AvaliacoesGateway` já com os três métodos; `doProduto(id, pagina)` devolve `Pagina<Avaliacao>` do kernel (a spec fala em página; `docs/domain/avaliacoes.md` dizia `deslocamento`/`limite` e foi corrigido). `ErroDeAvaliacoes = ErroDeRede | ErroDeContrato`; código vazio sai como `ErroDeValidacao`. O falso responde como o mock do 3084, guarda as chamadas, programa falha por método (uma vez ou sempre) e tem `segurar()`/`soltar()`.
 
-### [ ] T-0704 · Caso de uso `listarAvaliacoesDoProduto`, de 5 em 5 a partir da 7ª
+### [x] T-0704 · Caso de uso `listarAvaliacoesDoProduto`, de 5 em 5 a partir da 7ª — 2026-12-01
 
 - **Requisito:** REQ-07-04, REQ-07-05
 - **Camada:** aplicação
@@ -72,8 +75,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/domain/fatia-de-avaliacoes.ts`, `fatia-de-avaliacoes.spec.ts`, `application/listar-avaliacoes-do-produto.ts`, `listar-avaliacoes-do-produto.spec.ts`
 - **Fora do escopo:** `deslocamento` e `limite` (são do adaptador, T-0706).
 - **Depende de:** T-0703
+- **Decisões:** `restantes(total, exibidas)` desconta os 6 do carrossel; a página 1 do falso é a 7ª à 11ª. `Pagina.totalPaginas` do kernel não é usado aqui (conta com o total inteiro, não com a lista depois do carrossel): quem decide se há mais é `temMais(restantes(...))`.
 
-### [ ] T-0705 · Os schemas e os mappers de avaliações entendem a API
+### [x] T-0705 · Os schemas e os mappers de avaliações entendem a API — 2026-12-01
 
 - **Requisito:** REQ-07-02, REQ-07-03, REQ-07-04
 - **Camada:** adaptador
@@ -89,8 +93,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/adapters/http/avaliacoes.schema.ts`, `avaliacoes.mapper.ts`, `avaliacoes.mapper.spec.ts`
 - **Fora do escopo:** chamada HTTP (T-0706).
 - **Depende de:** T-0702, T-0103
+- **Decisões:** Datas que não existem ("2026-02-30") e iniciais que passam no schema mas não no domínio ("R1") viram `ErroDeContrato` com o caminho do campo (`itens.2.data`). Sem `.strict()`: campo desconhecido é descartado. Contrato não mudou.
 
-### [ ] T-0706 · `HttpAvaliacoesGateway` chama os três endpoints
+### [x] T-0706 · `HttpAvaliacoesGateway` chama os três endpoints — 2026-12-01
 
 - **Requisito:** REQ-07-07, REQ-07-09
 - **Camada:** adaptador
@@ -106,8 +111,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/adapters/http/http-avaliacoes-gateway.ts`, `http-avaliacoes-gateway.spec.ts`
 - **Fora do escopo:** adaptador para o widget da Trustvox (dúvida D4).
 - **Depende de:** T-0704, T-0705
+- **Decisões:** 404 nos dois endpoints do produto vira "sem avaliações" (resumo vazio e página vazia com `total` 0); 404 no resumo da loja e 422 em qualquer um viram `ErroDeContrato`. `deslocamentoDaPagina(n) = 6 + (n − 1) × 5` é exportada do adaptador. O teste de "nenhum outro domínio" confere que todo caminho é relativo (o `apiBase` é do `ClienteHttp`).
 
-### [ ] T-0707 · O mock serve o resumo da loja, o resumo do produto e a lista em fatias
+### [x] T-0707 · O mock serve o resumo da loja, o resumo do produto e a lista em fatias — 2026-12-01
 
 - **Requisito:** REQ-07-04, REQ-07-05, REQ-07-06
 - **Camada:** mock
@@ -123,8 +129,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `server/api/mock/avaliacoes/resumo.get.ts`, `server/api/mock/produtos/[id]/avaliacoes/resumo.get.ts`, `server/api/mock/produtos/[id]/avaliacoes/index.get.ts`, `server/utils/mock-avaliacoes.ts`, os `.spec.ts`
 - **Fora do escopo:** integração com a Trustvox.
 - **Depende de:** T-0008, T-0706
+- **Decisões:** Os `responderX` ficam nos arquivos das rotas (padrão do módulo 04) e a lógica de banco/fatia em `server/utils/mock-avaliacoes.ts`. O banco são as 11 avaliações das fixtures do 3084 (6 destaques + 5 da lista), repetidas em ordem fixa com ids `{produto}-{posição}`: para o 3084 isso reproduz as fixtures como estão (o resumo é a fixture; `deslocamento=6&limite=5` é igual a `produto-3084-avaliacoes.json`). Produto sem avaliação responde `nota: 5, total: 0` (o contrato exige nota). 422 também para `limite` 0 e `deslocamento` negativo ou fracionário. Nenhuma fixture mudou.
 
-### [ ] T-0708 · `FaixaAvaliacoes` mostra a nota e os depoimentos, inteira ou embutida
+### [x] T-0708 · `FaixaAvaliacoes` mostra a nota e os depoimentos, inteira ou embutida — 2026-12-01
 
 - **Requisito:** REQ-07-02, REQ-07-03
 - **Camada:** ui
@@ -140,8 +147,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/ui/components/FaixaAvaliacoes.vue`, `FaixaAvaliacoes.spec.ts`
 - **Fora do escopo:** colocar a faixa nas páginas (módulos 09, 10 e 12).
 - **Depende de:** T-0702, T-0111
+- **Decisões:** O miolo comum (nota + carrossel) ficou em `ReputacaoAvaliacoes.vue`; as estrelas em `EstrelasAvaliacao.vue` (decorativas sem rótulo, `role="img"` com rótulo). A variante padrão usa `section#avaliacoes.ts-secao` com H2 `ts-secao__titulo`, como a Home do protótipo. As setas são as do `Carrossel` de shared ("Anterior"/"Próximo"), não "Depoimentos anteriores" do protótipo: o componente compartilhado não aceita rótulo próprio e mudar o kernel não era desta task.
 
-### [ ] T-0709 · `ListaAvaliacoes` mostra 5 por vez e conta quantas restam
+### [x] T-0709 · `ListaAvaliacoes` mostra 5 por vez e conta quantas restam — 2026-12-01
 
 - **Requisito:** REQ-07-04, REQ-07-05
 - **Camada:** ui
@@ -157,8 +165,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/ui/components/ListaAvaliacoes.vue`, `ListaAvaliacoes.spec.ts`
 - **Fora do escopo:** filtro por nota e ordenação.
 - **Depende de:** T-0704
+- **Decisões:** O "Ver mais" recebe `restantes`, `carregandoMais` e `erroAoCarregarMais` por props e emite `mais`; o foco vai à primeira nova pelo DOM da `ol` (a ordem de `ref` em `v-for` não é garantida), com `tabindex="-1"` em cada item. `aria-live="polite"` na própria `ol`. A data curta "03/08/2026" entrou em `shared/formatacao` como `formatarDataCurta` (com teste em `formatacao.spec.ts`). CSS novo em `catalogo.css`: `.ts-avaliacoes__acoes` (botão e mensagem lado a lado; no celular o botão continua em largura total) e `.ts-avaliacoes__erro`, só com tokens.
 
-### [ ] T-0710 · O contexto Avaliações é ligado, e `useAvaliacoesDoProduto` acumula as fatias
+### [x] T-0710 · O contexto Avaliações é ligado, e `useAvaliacoesDoProduto` acumula as fatias — 2026-12-01
 
 - **Requisito:** REQ-07-05, REQ-07-07, REQ-07-10
 - **Camada:** ui
@@ -175,8 +184,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `app/plugins/14.avaliacoes.ts`, `layers/avaliacoes/ui/composables/use-avaliacoes.ts`, `use-avaliacoes-do-produto.ts`, `use-resumo-da-loja.ts`, os `.spec.ts`, `layers/avaliacoes/index.ts`
 - **Fora do escopo:** componentes.
 - **Depende de:** T-0706
+- **Decisões:** O plugin é `app/plugins/15.avaliacoes.ts`, não `14.`: o 14 já é de Entrega (T-0416). Resumo e página 1 em dois `useAsyncData` com chaves `avaliacoes:resumo:{id}` e `avaliacoes:lista:{id}`, `server: false` e `lazy` (padrão dos relacionados, T-0427): o servidor manda só os esqueletos, o HTML nunca espera. As páginas seguintes ficam num `shallowRef` do composable (nada em store). `useResumoDaLoja()` segue o mesmo padrão (só no navegador). Como nada de avaliações atravessa o SSR, não entrou redutor de payload. Nos testes, cada um desmonta o que montou e chama `clearNuxtData()`: com o componente anterior montado, o `useAsyncData` reaproveitava o dado da mesma chave.
 
-### [ ] T-0711 · A página de produto ganha a seção de avaliações
+### [x] T-0711 · A página de produto ganha a seção de avaliações — 2026-12-01
 
 - **Requisito:** REQ-07-03, REQ-07-04, REQ-07-05, REQ-07-06, REQ-07-07, REQ-07-08, REQ-07-10
 - **Camada:** ui
@@ -191,8 +201,9 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `layers/avaliacoes/ui/components/SecaoAvaliacoesProduto.vue`, `SecaoAvaliacoesProduto.spec.ts`, `app/pages/p/[id]/[[slug]].vue`, `tests/e2e/avaliacoes-produto.spec.ts`
 - **Fora do escopo:** a faixa nas outras páginas.
 - **Depende de:** T-0707, T-0708, T-0709, T-0710, T-0426, T-0113
+- **Decisões:** O encaixe da T-0426 é o `<slot>` de `AvaliacoesProduto` (Catálogo): ele passou a ter o bloco da nota como conteúdo padrão do encaixe, que a seção do módulo 07 substitui (senão a nota aparecia duas vezes), e ganhou `tabindex="-1"` para receber o foco (REQ-07-08). A página só monta a seção com `produto.temAvaliacao()`, que agora também exige `total > 0` (CA-07-07; antes bastava a nota) — teste novo em `produto.spec.ts`. A falha é simulada com `page.route` acrescentando `?_falha=500`/`?_atraso=1500` só às chamadas de avaliações (elas saem do navegador). CA-07-07: nenhum produto do mock tem `total: 0` e o produto é buscado no servidor; o teste troca a resposta de `/produtos/3084` com `page.route` e abre o 3084 pelo roteador do Vue (navegação do cliente), a partir do 3016. O teste de terceiros confere todo pedido da página (só `localhost`) e que não há `iframe`.
 
-### [ ] T-0712 · As avaliações passam nos invariantes, no computador e no celular
+### [x] T-0712 · As avaliações passam nos invariantes, no computador e no celular — 2026-12-01
 
 - **Requisito:** REQ-07-03, REQ-07-04, REQ-07-05, REQ-07-07
 - **Camada:** e2e
@@ -207,6 +218,7 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **Arquivos:** `tests/e2e/avaliacoes-invariantes.spec.ts`
 - **Fora do escopo:** a faixa na Home (o e2e dela é do módulo 09).
 - **Depende de:** T-0711, T-0010
+- **Decisões:** Em 1440 a seção mede 900 px e mostra exatamente 2 depoimentos inteiros no trilho; em 390 a nota fica acima do carrossel. O "Ver mais" duas vezes só acontece no 3084 (o 3016 tem 12 avaliações: uma página só). `produto-invariantes.spec.ts` do módulo 04 continua igual e verde.
 
 ---
 
@@ -215,7 +227,13 @@ Ordem: de cima para baixo. Uma task por vez. Os valores dos casos vêm de `avali
 - **D4 do PRD.** A API entrega as avaliações ou o frontend embute o widget da Trustvox? Tudo aqui supõe a API; se mudar, troca-se só o adaptador (ADR 0012).
 - **Página × deslocamento.** A porta do domínio usa `pagina`; o contrato usa `deslocamento` e `limite`. A conversão fica no adaptador (T-0706). Se o backend preferir paginar por página, muda só ele.
 - **Falta um banco de depoimentos no mock.** `docs/api/examples/_base/` não tem avaliações; as fixtures do 3084 trazem só 11 das 31. O mock repete esses 11 para completar (T-0707). O protótipo gerava a partir de 24 textos: vale copiar esse banco para `_base/avaliacoes.json`.
-- **`context-map.md` desatualizado.** A tabela de endpoints do contexto Avaliações não lista `GET /produtos/{id}/avaliacoes/resumo`, que existe no `openapi.yaml` e em `endpoints/avaliacoes.md`.
+- ~~**`context-map.md` desatualizado.**~~ Resolvida: a tabela já lista `GET /produtos/{id}/avaliacoes/resumo` (conferido em 01/12).
 - **404 em avaliações.** Tratamos produto inexistente como "sem avaliações" (a seção some). A página de produto já responde 404 antes, por `obterProduto`.
 - **Legenda "pela Trustvox".** O texto é fixo no componente, como no protótipo. Se a origem mudar, vira campo do contrato.
 - **Faixa nas outras páginas.** Home (módulo 09), políticas (10) e hub de lojas (12) usam `FaixaAvaliacoes` com `useResumoDaLoja()`; a faixa some se a chamada falhar.
+- **`docs/domain/avaliacoes.md` × spec (resolvida em 01/12).** O doc do domínio dava `doProduto(id, deslocamento, limite)`; a spec, `doProduto(id, pagina)`. Valeu a spec, e o doc foi corrigido.
+- **Nota com `total` 0 no contrato.** `ResumoDeAvaliacoes.nota` é obrigatória (1 a 5) mesmo sem avaliação; o mock manda 5 e o frontend ignora. Sugestão ao backend: `nota: null` quando `total` é 0.
+- **`total` 0 fora da página de produto (módulos 03/04).** `Produto.temAvaliacao()` agora exige `total > 0`, mas o `CardProduto` da listagem e o `aggregateRating` do JSON-LD (`metadados-do-produto.ts`) ainda olham só a nota: um produto com `{ nota, total: 0 }` mostraria estrelas no card e `ratingCount: 0` no JSON-LD. Nenhum produto do mock está nesse caso.
+- **Esqueleto da faixa da loja (seção 5 da spec).** `FaixaAvaliacoes` recebe o resumo pronto; o esqueleto "da nota e de 3 depoimentos" enquanto `useResumoDaLoja()` carrega é de quem coloca a faixa (módulos 09, 10 e 12).
+- **Faixa no SSR.** `useResumoDaLoja()` busca só no navegador. Se os módulos 09/10/12 quiserem a faixa no HTML do servidor, faltam redutores de payload para `Nota`, `Avaliacao` e `ResumoAvaliacoes` em `app/plugins/00.payload.ts`.
+- **Rótulo das setas.** O protótipo usa "Depoimentos anteriores"/"Próximos depoimentos"; o `Carrossel` de shared tem "Anterior"/"Próximo" fixos. Se o cliente quiser os do protótipo, o `Carrossel` precisa aceitar rótulos (mudança no kernel).
