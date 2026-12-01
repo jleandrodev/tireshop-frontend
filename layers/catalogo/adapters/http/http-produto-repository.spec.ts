@@ -377,3 +377,69 @@ describe('criarHttpProdutoRepository: porIds', () => {
     )
   })
 })
+
+// T-0904 · REQ-09-04: a vitrine de ofertas da Home pela mesma porta `listar`, sem mudar o contrato.
+describe('criarHttpProdutoRepository: vitrine de ofertas', () => {
+  test('o critério de vitrine monta GET /produtos?vitrine=ofertas&porPagina=8, sem categoria e sem facetas', async () => {
+    const urls: string[] = []
+    const clienteHttp = criarClienteHttp({
+      apiBase: 'https://api.exemplo',
+      fetch: async (url) => {
+        urls.push(String(url))
+        return new Response(JSON.stringify(fixture('produtos-vitrine-ofertas')), { status: 200 })
+      },
+    })
+
+    await criarHttpProdutoRepository(clienteHttp).listar(CriterioDeListagem.daVitrine('ofertas'))
+
+    const url = new URL(urls[0]!)
+    expect(url.pathname).toBe('/produtos')
+    expect([...url.searchParams.entries()]).toEqual([
+      ['vitrine', 'ofertas'],
+      ['porPagina', '8'],
+    ])
+  })
+
+  test('produtos-vitrine-ofertas.json (8 itens, facetas: []) vira lista de 8 ProdutoResumo', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarSucesso('/produtos', fixture('produtos-vitrine-ofertas'))
+
+    const resultado = await criarHttpProdutoRepository(clienteHttp).listar(
+      CriterioDeListagem.daVitrine('ofertas'),
+    )
+
+    if (!resultado.ok) throw new Error('esperava sucesso: ' + JSON.stringify(resultado.erro))
+    expect(resultado.valor.itens).toHaveLength(8)
+    expect(resultado.valor.itens[0]?.id).toBe('3084')
+    expect(resultado.valor.facetas).toEqual([])
+  })
+
+  test('o critério comum da listagem continua montando a URL de antes (sem vitrine)', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarSucesso('/produtos', fixture('produtos-lista'))
+
+    await criarHttpProdutoRepository(clienteHttp).listar(
+      CriterioDeListagem.inicial('pneus-para-carros'),
+    )
+
+    expect(clienteHttp.chamadas[0]?.consulta).toEqual({
+      categoria: 'pneus-para-carros',
+      ordem: 'mais_vendidos',
+      pagina: 1,
+      porPagina: 12,
+    })
+  })
+
+  test('resposta fora do contrato vira ErroDeContrato', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    const resposta = fixture('produtos-vitrine-ofertas') as Record<string, unknown>
+    delete resposta.itens
+    clienteHttp.programarSucesso('/produtos', resposta)
+
+    const resultado = await criarHttpProdutoRepository(clienteHttp).listar(
+      CriterioDeListagem.daVitrine('ofertas'),
+    )
+
+    expect(resultado).toMatchObject({ ok: false, erro: { tipo: 'ErroDeContrato' } })
+  })
+})
