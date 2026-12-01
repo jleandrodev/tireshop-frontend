@@ -2,6 +2,8 @@
 import { resolverRota } from '~~/layers/shared'
 import { useBuscaPneu } from '~~/layers/catalogo'
 import { useCarrinho } from '~~/layers/carrinho'
+import { useLojasDoSite, type LojaResumo } from '~~/layers/lojas'
+import type { LojaDoMenu } from '~~/layers/conteudo'
 
 // T-0205..T-0218 · REQ-02-02 (RNF-01, RNF-02): a moldura do site, nesta ordem — link "Pular para
 // o conteúdo", cabeçalho, main#conteudo, lugar da faixa de avaliações, rodapé, botão do
@@ -46,14 +48,31 @@ function buscarPelaMedida(): void {
     alvo?.focus()
   }, 0)
 }
+
+// T-1215 · REQ-12-27: o mega menu "Lojas Físicas" com os dados de `GET /lojas`. Conteúdo não
+// importa Lojas (docs/domain/context-map.md): a conversão de `LojaResumo` para `LojaDoMenu` mora
+// aqui. A busca é a mesma do hub e do Sobre nós (`useLojasDoSite`, chave `lojas`): a página que
+// também mostra lojas reaproveita, não pede de novo. Sem os dados (falha ou lista vazia), o item
+// continua um link simples para o hub (`MegaMenuLojas`).
+function paraOMenu(loja: LojaResumo): LojaDoMenu {
+  return {
+    slug: loja.slug,
+    cidade: loja.cidade,
+    uf: loja.uf,
+    endereco: loja.endereco.logradouro,
+    foto: loja.foto,
+  }
+}
+
+const { lojas } = useLojasDoSite()
+const lojasDoMenu = computed(() => lojas.value.map(paraOMenu))
 </script>
 
 <template>
   <a href="#conteudo" class="ts-skip">Pular para o conteúdo</a>
-  <!-- T-0208: a lista de lojas é do módulo 12 (fora do escopo até lá). -->
   <SiteCabecalho
     :quantidade-no-carrinho="carrinho.quantidade.value"
-    :lojas="[]"
+    :lojas="lojasDoMenu"
     :mensagem-de-erro-da-busca="mensagemDeErroDaBusca"
     @buscar="aoBuscar"
     @abrir-carrinho="carrinho.abrir()"

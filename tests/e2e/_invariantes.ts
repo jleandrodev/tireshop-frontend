@@ -106,12 +106,16 @@ const ALVO_MINIMO_PX = 44
 // (o `componentes.css` do protótipo), não um botão — o `verify.py` do protótipo só mede botões,
 // campos, abas e `.ts-btn`, e a WCAG 2.5.8 isenta o alvo com espaço livre em volta (o botão "Ver a
 // loja", de 44 px, é o alvo principal do cartão). Mudar a altura dele mudaria o cartão validado.
+// `.ts-sobre-loja__fone` (T-1215): o mesmo caso de `.ts-loja__tel`, no cartão de loja do Sobre
+// nós (T-1107), que só passou a ter lojas quando o módulo 12 ligou `GET /lojas`: telefone em texto
+// grande, o botão "Conheça a loja" (44 px) é o alvo principal; mudar a altura mudaria o cartão.
 // `.ts-banner__ponto` (T-0915): o mesmo caso de `.ts-carrossel__ponto`, nos pontos do banner da
 // Home (spec 09, seção 6: "pontos com alvo de 24 px, setas com 44 px").
 const EXCECOES_ALVO_PEQUENO = [
   '.ts-carrossel__ponto',
   '.ts-banner__ponto',
   '.ts-loja__tel',
+  '.ts-sobre-loja__fone',
   '.ts-mega__aros a',
   '.ts-mega__grupo a',
   '.ts-filtros__opcao input',

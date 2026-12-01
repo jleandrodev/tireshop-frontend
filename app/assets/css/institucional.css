@@ -96,7 +96,9 @@
 .ts-loja-hub__servicos { list-style: none; margin: var(--ts-s-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ts-s-1); }
 .ts-loja-hub__servicos li { padding: 3px 10px; border-radius: var(--ts-r-pill); background: var(--ts-surface); font-size: var(--ts-fs-xs); font-weight: var(--w-medium); color: var(--ts-text); }
 .ts-loja-hub__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ts-s-3); margin-top: var(--ts-s-3); }
-.ts-loja-hub__acoes .ts-link { display: inline-flex; align-items: center; gap: var(--ts-s-1); font-size: var(--ts-fs-sm); }
+.ts-loja-hub__acoes .ts-link { display: inline-flex; align-items: center; gap: var(--ts-s-1); min-height: var(--ts-tap); font-size: var(--ts-fs-sm); } /* T-1214: alvo de 44 px */
+/* T-1214: filho de grid é "blockificado" e perde a isenção de link de texto corrido (igual a .ts-mapa__capa a) */
+.ts-hub__enderecos .ts-link { display: inline-flex; align-items: center; justify-self: start; min-height: var(--ts-tap); }
 .ts-loja-hub__acoes .ts-link svg { width: 18px; height: 18px; }
 
 .ts-tres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ts-s-5); }
@@ -123,7 +125,7 @@
 .ts-lojahead { background: var(--ts-brand); color: var(--ts-on-brand); }
 .ts-lojahead__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ts-s-3) var(--ts-s-6); padding-block: var(--ts-s-3); }
 .ts-lojahead__marca { display: flex; align-items: center; gap: var(--ts-s-4); }
-.ts-lojahead__logo { display: block; }
+.ts-lojahead__logo { display: flex; align-items: center; min-height: var(--ts-tap); } /* T-1228: alvo de 44 px (o logo tem 40) */
 .ts-lojahead__marca img { display: block; width: 147px; height: auto; }
 .ts-lojahead__cidade { font-size: var(--ts-fs-xl); font-weight: var(--w-black); line-height: 1.05; letter-spacing: -0.02em; }
 .ts-lojahead__cidade span { display: block; font-size: var(--ts-fs-xs); font-weight: var(--w-bold); letter-spacing: 0.08em; text-transform: uppercase; }
@@ -229,7 +231,7 @@
 .ts-loja-mapa__dados p { color: var(--ts-text); }
 .ts-loja-mapa__dados a:not(.ts-btn) { color: var(--ts-ink); }
 .ts-loja-mapa__cnpj { font-size: var(--ts-fs-xs); color: var(--ts-text-soft); }
-.ts-loja-mapa__insta { display: inline-flex; align-items: center; gap: var(--ts-s-2); }
+.ts-loja-mapa__insta { display: inline-flex; align-items: center; gap: var(--ts-s-2); min-height: var(--ts-tap); } /* T-1228: alvo de 44 px */
 .ts-loja-mapa__insta svg { width: 20px; height: 20px; }
 .ts-lojas--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
@@ -259,7 +261,7 @@
   .ts-lojahead__marca img { width: 100px; }
   .ts-lojahead__cidade { font-size: var(--ts-fs-lg); }
   .ts-lojahead__contato { order: 3; flex: 1 1 100%; margin: 0; gap: var(--ts-s-1) var(--ts-s-4); }
-  .ts-lojahead__contato a { min-height: 36px; font-size: var(--ts-fs-sm); }
+  .ts-lojahead__contato a { min-height: var(--ts-tap); font-size: var(--ts-fs-sm); } /* T-1228: era 36 px no protótipo; alvo de 44 px */
   .ts-lojahead__extra, .ts-lojahead__redes { display: none; }
   .ts-banner--faixa .ts-banner__slide img { aspect-ratio: auto; height: 112px; }
   .ts-banner--faixa .ts-banner__seta { display: none; }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import '~/assets/css/institucional.css'
 import {
   abertura,
@@ -14,18 +14,36 @@ import {
 } from '~~/layers/conteudo'
 import { useBuscaPneu } from '~~/layers/catalogo'
 import { useResumoDaLoja } from '~~/layers/avaliacoes'
+import { useLojasDoSite, type LojaResumo } from '~~/layers/lojas'
 
 // T-1108 · REQ-11-01, REQ-11-02, REQ-11-03, REQ-11-06, REQ-11-07, REQ-11-09, REQ-11-11,
 // REQ-11-12: o Sobre nós, em formato de landing page. Compõe Conteúdo (hero, fatos, linhas,
 // lojas, estoque, metadados), Catálogo (o filtro compacto do topo) e Avaliações (a faixa antes do
 // rodapé). O conteúdo vem de `GET /institucional`, no servidor (SEO); falha vira o estado de erro
-// com "Tentar de novo", e a página responde 200. As lojas chegam por uma lista que nasce vazia: a
-// ligação com `GET /lojas` (contexto Lojas, convertido aqui para `LojaDoSobre`) é a T-1215.
+// com "Tentar de novo", e a página responde 200.
+// T-1215 · REQ-12-26: os cartões das lojas vêm de `GET /lojas` (contexto Lojas), pela mesma busca
+// do mega menu do layout (`useLojasDoSite`, um pedido só), convertidos aqui para `LojaDoSobre` —
+// Conteúdo não importa Lojas. Sem lojas (falha ou lista vazia), a seção fica só com o texto de
+// apoio e "Ver todas as lojas" (CA-11-09).
 const { opcoes, estado: estadoDaBusca, buscar } = useBuscaPneu()
 const avaliacoes = useResumoDaLoja()
 const { obterInstitucional } = useConteudo()
 
-const lojas = ref<LojaDoSobre[]>([])
+const lojasDoSite = useLojasDoSite()
+
+function paraOSobre(loja: LojaResumo): LojaDoSobre {
+  return {
+    slug: loja.slug,
+    nome: loja.nome,
+    telefone: loja.contato.telefone,
+    endereco: loja.endereco.paraDados(),
+    horario: loja.horario.linhas,
+    servicos: loja.servicos,
+    foto: loja.foto,
+  }
+}
+
+const lojas = computed(() => lojasDoSite.lojas.value.map(paraOSobre))
 
 type Dados = { institucional: Institucional | null; erro: ErroDeConteudo | null }
 

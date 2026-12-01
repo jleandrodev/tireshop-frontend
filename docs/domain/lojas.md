@@ -73,6 +73,12 @@ interface LojaRepository {
 `lojas.html` (hub, com o layout do e-commerce) e `loja-*.html` (layout `loja`, independente).
 `loja-curitiba-sem-banners.html` mostra o estado sem banners.
 
+No Nuxt (T-1214 a T-1226): `app/pages/lojas/index.vue` (hub) e `app/pages/lojas/[slug].vue` com
+`app/layouts/loja.vue`. `useLojasDoSite()` (chave `lojas`) atende o hub, o mega menu do layout do
+e-commerce e o Sobre nós com um pedido só; `useLojaDaRota()` (chave `loja:<slug>`) atende o layout
+`loja` e a página. A conversão de `LojaResumo` para os tipos do Conteúdo (`LojaDoMenu`,
+`LojaDoSobre`) fica em `app/`: Conteúdo e Lojas não se importam.
+
 ## Dúvidas em aberto
 
 - D6 do PRD: origem dos produtos e dos preços da vitrine da loja.

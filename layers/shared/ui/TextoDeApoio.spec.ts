@@ -101,4 +101,17 @@ describe('TextoDeApoio', () => {
 
     expect(wrapper.find('.ts-seo__corpo strong').text()).toBe('destaque')
   })
+
+  test('T-1214: sem título, não cria o título; o do HTML do corpo vale', async () => {
+    const wrapper = await mountSuspended(TextoDeApoio, {
+      props: {
+        titulo: null,
+        nivelTitulo: 'h2',
+        corpo: corpo('<h2>Título que veio no texto</h2><p>Corpo.</p>'),
+      },
+    })
+
+    expect(wrapper.find('.ts-seo__titulo').exists()).toBe(false)
+    expect(wrapper.findAll('h2').map((h2) => h2.text())).toEqual(['Título que veio no texto'])
+  })
 })

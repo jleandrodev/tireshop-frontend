@@ -26,6 +26,8 @@ export * from './adapters/http/loja.mapper'
 export * from './adapters/http/http-loja-repository'
 export * from './ui/composables/use-lojas'
 export * from './ui/composables/use-lojas-da-home'
+export * from './ui/composables/use-lojas-do-site'
+export * from './ui/composables/use-loja-da-rota'
 // T-1213: os cartões também são auto-importados pelo Nuxt (nuxt.config.ts desta layer); o export
 // nomeado serve a quem prefere o import explícito (a seção de lojas da Home, módulo 09). Atenção:
 // por causa deles, este arquivo só carrega onde há o plugin do Vue (Nuxt, projeto "nuxt" do
