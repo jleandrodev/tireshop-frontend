@@ -5,7 +5,7 @@ import {
   SIMBOLO_CONTEUDO_REPOSITORY,
   SIMBOLO_NAVEGACAO_REPOSITORY,
 } from '~~/layers/conteudo'
-import type { NavegacaoRepository } from '~~/layers/conteudo'
+import type { ConteudoRepository, NavegacaoRepository } from '~~/layers/conteudo'
 import { erroDeRede, falha, useClienteHttp } from '~~/layers/shared'
 
 // T-0204 · REQ-02-01 (ADR 0002): único lugar que chama `criarHttpNavegacaoRepository`. Roda uma
@@ -18,7 +18,10 @@ export default defineNuxtPlugin((nuxtApp) => {
   const clienteHttp = useClienteHttp()
   const repositorio = criarHttpNavegacaoRepository(clienteHttp)
   nuxtApp.vueApp.provide(SIMBOLO_NAVEGACAO_REPOSITORY, paraTestesEmDev(repositorio))
-  nuxtApp.vueApp.provide(SIMBOLO_CONTEUDO_REPOSITORY, criarHttpConteudoRepository(clienteHttp))
+  nuxtApp.vueApp.provide(
+    SIMBOLO_CONTEUDO_REPOSITORY,
+    conteudoParaTestesEmDev(criarHttpConteudoRepository(clienteHttp)),
+  )
 })
 
 // T-0205: o e2e (tests/e2e/layout.spec.ts) precisa provar duas coisas que o Playwright não vê do
@@ -42,5 +45,27 @@ function paraTestesEmDev(repositorio: NavegacaoRepository): NavegacaoRepository 
         return Promise.resolve(falha(erroDeRede('falha simulada: _falha_navegacao=500')))
       return repositorio.obter()
     },
+  }
+}
+
+// T-1012 · REQ-10-11: o mesmo problema da navegação, para as páginas de política — a lista do
+// menu e a política são buscadas no servidor (vão no HTML, SEO), fora do alcance do `page.route`
+// do Playwright. `?_falha_politicas=500` derruba só a lista; `?_falha_politica=500`, só a página.
+// Só em desenvolvimento, no servidor (no navegador não há evento: o "Tentar de novo" busca de
+// verdade).
+function conteudoParaTestesEmDev(repositorio: ConteudoRepository): ConteudoRepository {
+  if (!import.meta.dev) return repositorio
+  const evento = useRequestEvent()
+  if (!evento) return repositorio
+
+  const consulta = getQuery(evento)
+  const falhar = (metodo: string): boolean => consulta[`_falha_${metodo}`] === '500'
+  const simulada = (metodo: string) =>
+    Promise.resolve(falha(erroDeRede(`falha simulada: _falha_${metodo}=500`)))
+
+  return {
+    paginaInicial: () => repositorio.paginaInicial(),
+    politicas: () => (falhar('politicas') ? simulada('politicas') : repositorio.politicas()),
+    politica: (slug) => (falhar('politica') ? simulada('politica') : repositorio.politica(slug)),
   }
 }

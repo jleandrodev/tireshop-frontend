@@ -22,8 +22,11 @@ contextos na **página**, não aqui.
 | `TextoDeApoio` | `titulo`, `html` | Recolhido, com "Ler mais". |
 | `Faq` | `itens: { pergunta, respostaHtml }[]` | Vira `FAQPage` no JSON-LD. |
 
-Único comportamento com regra: `Politica.itemAtivo(slug)` para o menu lateral, e a sanitização do
-HTML na borda (o adaptador recusa tag fora da lista branca).
+Comportamentos com regra (funções puras sobre os tipos, módulo 10): `menuDePoliticas(resumos,
+slug)` marca o item ativo do menu lateral; `nivelDasPerguntas(politica, indice)` põe as perguntas
+de um `faq` um nível abaixo do último título; `textoDeContato(politica, contatoPadrao)` escolhe o
+contato da política ou o texto padrão. E a sanitização do HTML na borda (o adaptador recusa tag
+fora da lista branca).
 
 Erros: `PaginaNaoEncontrada` · `ErroDeRede` · `ErroDeContrato`.
 
