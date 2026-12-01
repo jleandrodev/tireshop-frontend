@@ -2,6 +2,7 @@ import {
   erroDeContrato,
   falha,
   HtmlSeguro,
+  Imagem,
   ok,
   type ErroDeContrato,
   type Result,
@@ -72,6 +73,13 @@ export function paraBlocos(
           return resposta.ok ? ok({ pergunta: item.pergunta, resposta: resposta.valor }) : resposta
         })
         return itens.ok ? ok({ tipo: 'faq', itens: itens.valor }) : itens
+      }
+      case 'video': {
+        const capa = Imagem.de(dto.video.capa)
+        if (!capa.ok) {
+          return falha(erroDeContrato(endpoint, `${caminho}.video.capa`, capa.erro.motivo))
+        }
+        return ok({ tipo: 'video', video: { ...dto.video, capa: capa.valor } })
       }
     }
   })
