@@ -4,6 +4,7 @@ import type { CriterioDeListagem, Ordenacao } from './criterio-de-listagem'
 import type { Faceta } from './faceta'
 import type { OpcoesDeMedida } from './opcoes-de-medida'
 import type { FiltroDeVeiculo, OpcoesDeVeiculo } from './opcoes-de-veiculo'
+import type { Produto, ProdutoNaoEncontrado } from './produto'
 import type { ProdutoResumo } from './produto-resumo'
 
 // T-0306/T-0307 · REQ-03-02, REQ-03-06 (docs/domain/catalogo.md): as portas de saída do
@@ -34,8 +35,12 @@ export type ListaDeProdutos = {
   readonly ordenacoes: readonly OpcaoDeOrdenacao[]
 }
 
+// T-0403/T-0404 · REQ-04-17, REQ-04-24: `obter` e `relacionados` entram com a página de produto;
+// `porIds` continua esperando o Comparar (módulo 08).
 export type ProdutoRepository = {
   listar: (criterio: CriterioDeListagem) => Promise<Result<ListaDeProdutos, ErroDeCatalogo>>
+  obter: (id: string) => Promise<Result<Produto, ProdutoNaoEncontrado | ErroDeCatalogo>>
+  relacionados: (id: string) => Promise<Result<readonly ProdutoResumo[], ErroDeCatalogo>>
 }
 
 export type CategoriaNaoEncontrada = {
