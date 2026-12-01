@@ -1,4 +1,5 @@
 import type { ErroDeContrato, ErroDeRede, Result, Slug } from '#layers/shared'
+import type { Institucional } from './institucional'
 import type { ResumoDePolitica } from './menu-de-politicas'
 import type { Navegacao } from './navegacao'
 import type { PaginaInicial } from './pagina-inicial'
@@ -21,6 +22,8 @@ export type ConteudoRepository = {
   paginaInicial: () => Promise<Result<PaginaInicial, ErroDeConteudo>>
   politicas: () => Promise<Result<ResumoDePolitica[], ErroDeConteudo>>
   politica: (slug: Slug) => Promise<Result<Politica, PaginaNaoEncontrada | ErroDeConteudo>>
+  // T-1102 · REQ-11-12: o Sobre nós (um recurso só, sem "não encontrado").
+  institucional: () => Promise<Result<Institucional, ErroDeConteudo>>
 }
 
 export type PaginaNaoEncontrada = {
