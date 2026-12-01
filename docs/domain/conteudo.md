@@ -18,7 +18,7 @@ contextos na **página**, não aqui.
 | `PaginaInicial` | `banners`, `beneficios`, `entrega`, `seguranca`, `blog[]`, `textoApoio`, `faq` | Departamentos e marcas da Home vêm da `Navegacao`; produtos, lojas e avaliações vêm de outros contextos. |
 | `BlocoDeTexto` | união: `paragrafo`, `titulo` (nível 2 ou 3), `lista`, `passos`, `aviso`, `faq`, `video` | HTML restrito à lista branca do perfil **texto** de `HtmlSeguro` (ver shared kernel). |
 | `Politica` | `slug`, `titulo`, `rotuloMenu`, `icone`, `blocos: BlocoDeTexto[]`, `contato` | Texto literal do cliente. |
-| `Institucional` | `titulo`, `secoes[]` (texto e vídeos), `fatos[]`, `estoque` | Vídeo = `{ id, titulo, capa }`; carrega só ao tocar. |
+| `Institucional` | `titulo`, `secoes[]` (texto e vídeos), `fatos[]`, `lojasTexto`, `estoque` | Vídeo = `{ id, provedor, titulo, canal, capa }`; carrega só ao tocar. `abertura`, `linhas` (duas colunas por linha) e `estoqueEmColunas` organizam a página por regra (módulo 11). |
 | `TextoDeApoio` | `titulo`, `html` | Recolhido, com "Ler mais". |
 | `Faq` | `itens: { pergunta, respostaHtml }[]` | Vira `FAQPage` no JSON-LD. |
 

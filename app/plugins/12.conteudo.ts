@@ -67,5 +67,7 @@ function conteudoParaTestesEmDev(repositorio: ConteudoRepository): ConteudoRepos
     paginaInicial: () => repositorio.paginaInicial(),
     politicas: () => (falhar('politicas') ? simulada('politicas') : repositorio.politicas()),
     politica: (slug) => (falhar('politica') ? simulada('politica') : repositorio.politica(slug)),
+    institucional: () =>
+      falhar('institucional') ? simulada('institucional') : repositorio.institucional(),
   }
 }
