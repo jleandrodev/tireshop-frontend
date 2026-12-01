@@ -111,4 +111,22 @@ describe('Acordeao', () => {
     expect(a.findAll('button.ts-faq__botao')[0]!.attributes('aria-controls')).toBe('faq-a-medida')
     expect(b.findAll('button.ts-faq__botao')[0]!.attributes('aria-controls')).toBe('faq-b-medida')
   })
+
+  // T-0813 · REQ-08-13: o encaixe `resposta` substitui o HTML, com o mesmo id e o mesmo `hidden`.
+  test('com o encaixe resposta, cada resposta é o que o encaixe monta para o item', async () => {
+    const wrapper = await mountSuspended(Acordeao, {
+      props: { itens: ITENS, prefixoId: 'faq' },
+      slots: { resposta: ({ item }: { item: { id: string } }) => `conteúdo de ${item.id}` },
+    })
+
+    const respostas = wrapper.findAll('.ts-faq__resposta')
+    expect(respostas.map((resposta) => resposta.text())).toEqual([
+      'conteúdo de medida',
+      'conteúdo de garantia',
+      'conteúdo de entrega',
+    ])
+    expect(respostas[0]!.attributes('id')).toBe('faq-medida')
+    expect(respostas[1]!.attributes('hidden')).toBeDefined()
+    expect(wrapper.text()).not.toContain('Na lateral do pneu.')
+  })
 })
