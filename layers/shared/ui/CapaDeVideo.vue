@@ -4,11 +4,17 @@ import type { Imagem } from '../domain/imagem'
 
 // T-0117 · REQ-01-18 (RNF-03): nenhum pedido ao YouTube antes do toque. A capa é um link real
 // (funciona sem JavaScript); o clique com JS cancela a navegação e troca pelo iframe no lugar.
-defineProps<{
-  idDoVideo: string
-  titulo: string
-  capa: Imagem
-}>()
+// T-1106 (módulo 11): `carregamento` — a capa da primeira dobra (o hero do Sobre nós) não leva
+// `loading="lazy"`; o iframe leva `referrerpolicy` (spec 11, seção 6).
+withDefaults(
+  defineProps<{
+    idDoVideo: string
+    titulo: string
+    capa: Imagem
+    carregamento?: 'lazy' | 'eager'
+  }>(),
+  { carregamento: 'lazy' },
+)
 
 const tocado = ref(false)
 const iframeRef = ref<HTMLIFrameElement>()
@@ -36,7 +42,7 @@ async function aoTocar(evento: MouseEvent): Promise<void> {
       :width="capa.largura"
       :height="capa.altura"
       :alt="capa.alt"
-      loading="lazy"
+      :loading="carregamento"
     />
     <span class="ts-video__play" aria-hidden="true"
       ><svg><use href="#i-play" /></svg
@@ -49,5 +55,6 @@ async function aoTocar(evento: MouseEvent): Promise<void> {
     :src="`https://www.youtube-nocookie.com/embed/${idDoVideo}`"
     :title="titulo"
     allowfullscreen
+    referrerpolicy="strict-origin-when-cross-origin"
   />
 </template>
