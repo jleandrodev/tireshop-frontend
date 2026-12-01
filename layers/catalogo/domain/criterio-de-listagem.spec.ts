@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { CriterioDeListagem, POR_PAGINA } from './criterio-de-listagem'
+import { CriterioDeListagem, POR_PAGINA, POR_PAGINA_DO_SELETOR } from './criterio-de-listagem'
 
 // T-0304 · REQ-03-06, REQ-03-09 (docs/domain/catalogo.md): value object imutável — cada operação
 // devolve um novo critério, nunca muda o que já existia (a URL é a fonte da verdade, não um
@@ -140,5 +140,35 @@ describe('paraQuery e deQuery', () => {
     const criterio = CriterioDeListagem.deQuery(query)
 
     expect(criterio.ordem).toBe('mais_vendidos')
+  })
+})
+
+// T-0806 · REQ-08-03: o critério do seletor do Comparar.
+describe('CriterioDeListagem.doSeletor', () => {
+  test('sem categoria, com 48 por página e os três filtros escolhidos', () => {
+    const criterio = CriterioDeListagem.doSeletor({
+      medida: '225/45 R17',
+      marca: 'hankook',
+      preco: '0-450',
+    })
+
+    expect(POR_PAGINA_DO_SELETOR).toBe(48)
+    expect(criterio.categoria).toBeUndefined()
+    expect(criterio.porPagina).toBe(48)
+    expect(criterio.pagina).toBe(1)
+    expect(criterio.facetas).toEqual(
+      new Map([
+        ['medida', new Set(['225/45 R17'])],
+        ['marca', new Set(['hankook'])],
+        ['preco', new Set(['0-450'])],
+      ]),
+    )
+  })
+
+  test('filtro vazio (ou só espaços) não entra', () => {
+    const criterio = CriterioDeListagem.doSeletor({ medida: '225/45 R17', marca: '', preco: ' ' })
+
+    expect([...criterio.facetas.keys()]).toEqual(['medida'])
+    expect(CriterioDeListagem.doSeletor({}).temFiltro()).toBe(false)
   })
 })

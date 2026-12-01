@@ -69,12 +69,15 @@ const ALVO_MINIMO_PX = 44
 // clique em qualquer parte do `<label>` marca o checkbox — comportamento nativo do HTML), não o
 // `<input>` isolado, que é o que este checador mede. `.ts-cep__opcoes input` (T-0422): mesmo caso,
 // o rádio de 20px do "Onde receber" fica dentro de um `<label>` com `min-height: var(--ts-tap)`.
+// `.ts-comparar__dif input` (T-0815): mesmo caso, a caixa de 20px do "Só as diferenças" do
+// Comparar, dentro do `<label class="ts-comparar__dif">` com `min-height: var(--ts-tap)`.
 const EXCECOES_ALVO_PEQUENO = [
   '.ts-carrossel__ponto',
   '.ts-mega__aros a',
   '.ts-mega__grupo a',
   '.ts-filtros__opcao input',
   '.ts-cep__opcoes input',
+  '.ts-comparar__dif input',
 ]
 
 async function conferirAlvosDeToque(page: Page): Promise<void> {

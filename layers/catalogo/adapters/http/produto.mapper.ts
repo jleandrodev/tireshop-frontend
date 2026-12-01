@@ -134,6 +134,8 @@ export function paraProduto(dto: ProdutoDTO): Result<Produto, ErroDeContrato> {
       marca: dto.marca,
       medida: dto.medida,
       departamento: dto.departamento,
+      runFlat: dto.runFlat,
+      desenho: dto.desenho || undefined,
       ean: dto.ean ?? undefined,
       originalDe: dto.originalDe ?? undefined,
       indiceCarga: indices.valor.carga,

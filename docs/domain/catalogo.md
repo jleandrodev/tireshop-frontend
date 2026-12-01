@@ -57,6 +57,7 @@ conteúdo editorial da Home.
 ### Erros do contexto
 
 `ProdutoNaoEncontrado` · `CategoriaNaoEncontrada` · `MedidaInvalida` · `ComparacaoCheia` ·
+`ComparacaoInsuficiente` ·
 `ErroDeRede` · `ErroDeContrato` (os dois últimos vêm do kernel).
 
 ## Casos de uso
@@ -67,7 +68,8 @@ conteúdo editorial da Home.
 | `listarProdutos` | `categoria?`, facetas marcadas, `ordem`, `pagina` | `{ itens: ProdutoResumo[], paginacao, facetas, ordenacoes }` | rede, contrato | Listagem |
 | `obterProduto` | `ProdutoId` | `Produto` | `ProdutoNaoEncontrado` | Produto |
 | `listarRelacionados` | `ProdutoId` | `ProdutoResumo[]` (4) | rede | Produto ("Veja também") |
-| `compararProdutos` | `ProdutoId[]` (2 a 4) | `Produto[]` na ordem pedida | não encontrado | Comparar |
+| `compararProdutos` | `ProdutoId[]` (2 a 4) | `{ produtos: Produto[] na ordem pedida, naoEncontrados }` | `ComparacaoInsuficiente`, rede, contrato | Comparar |
+| `listarCandidatos` | medida, marca e preço (opcionais) | `{ itens: ProdutoResumo[], opcoes }` (até 48; opções das facetas) | rede, contrato | Comparar (seletor) |
 | `listarOpcoesDeMedida` | — | larguras, alturas por largura, aros por medida | rede | Busca |
 | `listarVeiculos` | `fabricante?`, `modelo?` | fabricantes, modelos e versões (cada uma com o ano e as medidas) | rede | Busca |
 | `resolverBusca` | `Medida` ou `aro` ou veículo | Rota de destino (categoria de medida, de aro…) | `MedidaInvalida` | Busca |
@@ -89,7 +91,7 @@ interface ProdutoRepository {
   listar(c: CriterioDeListagem): Promise<Result<ListaDeProdutos, ErroDeCatalogo>>
   obter(id: ProdutoId): Promise<Result<Produto, ProdutoNaoEncontrado | ErroDeCatalogo>>
   relacionados(id: ProdutoId): Promise<Result<ProdutoResumo[], ErroDeCatalogo>>
-  porIds(ids: ProdutoId[]): Promise<Result<Produto[], ErroDeCatalogo>>
+  porIds(ids: ProdutoId[]): Promise<Result<Produto[], ErroDeCatalogo | ErroDeValidacao>>  // 422: fora de 2 a 4
 }
 interface CategoriaRepository {
   obter(slug: Slug): Promise<Result<Categoria, CategoriaNaoEncontrada | ErroDeCatalogo>>

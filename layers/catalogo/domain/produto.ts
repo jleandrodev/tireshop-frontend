@@ -44,6 +44,8 @@ export type PerguntaDoProduto = { readonly pergunta: string; readonly resposta: 
 
 export type SeoDoProduto = { readonly titulo: string; readonly descricao: string }
 
+// T-0802: `runFlat` e `desenho` (já no contrato, `ProdutoResumo`) entram com o Comparar, que os
+// mostra em linha própria. `desenho` ausente (`null` na API) fica `undefined`.
 export type DadosDoProduto = {
   readonly id: string
   readonly slug: string
@@ -55,6 +57,8 @@ export type DadosDoProduto = {
   readonly disponibilidade: Disponibilidade
   readonly promocao: boolean
   readonly tem360: boolean
+  readonly runFlat: boolean
+  readonly desenho?: string
   readonly preco?: Preco
   readonly nota?: number
   readonly totalAvaliacoes?: number
@@ -91,6 +95,8 @@ export class Produto {
   readonly disponibilidade: Disponibilidade
   readonly promocao: boolean
   readonly tem360: boolean
+  readonly runFlat: boolean
+  readonly desenho?: string
   readonly preco?: Preco
   readonly nota?: number
   readonly totalAvaliacoes?: number
@@ -123,6 +129,8 @@ export class Produto {
     this.disponibilidade = dados.disponibilidade
     this.promocao = dados.promocao
     this.tem360 = dados.tem360
+    this.runFlat = dados.runFlat
+    this.desenho = dados.desenho
     this.preco = dados.preco
     this.nota = dados.nota
     this.totalAvaliacoes = dados.totalAvaliacoes
@@ -162,6 +170,8 @@ export class Produto {
       disponibilidade: this.disponibilidade,
       promocao: this.promocao,
       tem360: this.tem360,
+      runFlat: this.runFlat,
+      desenho: this.desenho,
       preco: this.preco,
       nota: this.nota,
       totalAvaliacoes: this.totalAvaliacoes,

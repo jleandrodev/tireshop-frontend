@@ -140,4 +140,22 @@ describe('useCatalogo (composable)', () => {
     expect(produtoRepository.chamadasDeObter).toEqual(['3084'])
     expect(produtoRepository.chamadasDeRelacionados).toEqual(['3084'])
   })
+
+  // T-0810 · REQ-08-01, REQ-08-03: os casos de uso do Comparar, pela mesma porta injetada.
+  test('passa a devolver também compararProdutos e listarCandidatos, pela porta injetada', async () => {
+    const produtoRepository = criarProdutoRepositoryFalso()
+    produtoRepository.programarProduto(umProduto())
+    produtoRepository.programarProduto(umProduto({ id: '4223' }))
+    produtoRepository.programarSucesso(umaLista())
+
+    const wrapper = await montar(produtoRepository, umaCategoriaRepositoryFalsa(undefined))
+    const vm = wrapper.vm as unknown as ReturnType<typeof useCatalogo>
+
+    const comparados = await vm.compararProdutos(['4223', '3084'])
+    if (!comparados.ok) throw new Error('esperava sucesso')
+    expect(comparados.valor.produtos.map((p) => p.id)).toEqual(['4223', '3084'])
+    const candidatos = await vm.listarCandidatos({ medida: '225/45 R17' })
+    if (!candidatos.ok) throw new Error('esperava sucesso')
+    expect(produtoRepository.chamadas[0]?.porPagina).toBe(48)
+  })
 })

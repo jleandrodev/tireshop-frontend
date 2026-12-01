@@ -3,6 +3,7 @@ import { ListaDeProdutosSchema } from '../../layers/catalogo/adapters/http/lista
 import { lerFixtureJson } from './mock'
 import {
   encontrarCategoria,
+  FAIXAS_DE_PRECO,
   montarListaDeProdutos,
   type CategoriaBase,
   type ProdutoBase,
@@ -176,5 +177,100 @@ describe('encontrarCategoria', () => {
     const { categorias } = await dados()
 
     expect(encontrarCategoria(categorias, 'nao-existe')).toBeUndefined()
+  })
+})
+
+// T-0806/T-0814 · REQ-08-03: o seletor do Comparar pede `/produtos` sem categoria, com
+// `medida`, `marca`, `preco` e `porPagina=48`.
+describe('montarListaDeProdutos: o seletor do Comparar', () => {
+  test('as faixas de preço são as de _base/facetas-fixas.json', async () => {
+    const fixas = (await lerFixtureJson('_base/facetas-fixas')) as {
+      preco: { rotulo: string; min?: number; max?: number }[]
+    }
+
+    expect(FAIXAS_DE_PRECO.map((faixa) => faixa.rotulo)).toEqual(fixas.preco.map((f) => f.rotulo))
+    expect(FAIXAS_DE_PRECO.map((faixa) => [faixa.min, faixa.max])).toEqual(
+      fixas.preco.map((f) => [f.min ?? 0, f.max ?? 99999]),
+    )
+  })
+
+  test('?medida=225/45 R17&porPagina=48, sem categoria, devolve os 6 pneus dessa medida', async () => {
+    const { produtos, categorias } = await dados()
+
+    const resultado = montarListaDeProdutos(produtos, categorias, {
+      medida: ['225/45 R17'],
+      porPagina: 48,
+    })
+
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.corpo.total).toBe(6)
+    expect(resultado.corpo.porPagina).toBe(48)
+    expect(resultado.corpo.itens.map((item) => item.id).sort()).toEqual(
+      ['2216', '3026', '3084', '3343', '4223', '4817'].sort(),
+    )
+  })
+
+  test('a faceta "Preço à vista" vem depois de Marca, com as faixas "min-max" e a contagem', async () => {
+    const { produtos, categorias } = await dados()
+
+    const resultado = montarListaDeProdutos(produtos, categorias, { medida: ['225/45 R17'] })
+
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.corpo.facetas.map((faceta) => faceta.chave)).toEqual([
+      'aro',
+      'medida',
+      'marca',
+      'preco',
+      'runflat',
+      'terreno',
+      'desenho',
+    ])
+    const preco = resultado.corpo.facetas.find((faceta) => faceta.chave === 'preco')!
+    expect(preco.rotulo).toBe('Preço à vista')
+    expect(preco.opcoes).toEqual([
+      { valor: '0-450', rotulo: 'Até R$ 450', total: 2 },
+      { valor: '450-550', rotulo: 'R$ 450 a R$ 550', total: 4 },
+    ])
+  })
+
+  test('?preco=0-450 na medida 225/45 R17 devolve só o Fortune (R$ 401,85) e o Firestone (R$ 445,55)', async () => {
+    const { produtos, categorias } = await dados()
+
+    const resultado = montarListaDeProdutos(produtos, categorias, {
+      medida: ['225/45 R17'],
+      preco: ['0-450'],
+      porPagina: 48,
+    })
+
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.corpo.itens.map((item) => item.id).sort()).toEqual(['3343', '4223'])
+    // A contagem da própria faceta ignora o filtro de preço; as outras o consideram.
+    const preco = resultado.corpo.facetas.find((faceta) => faceta.chave === 'preco')!
+    expect(preco.opcoes.map((opcao) => opcao.total)).toEqual([2, 4])
+    const marca = resultado.corpo.facetas.find((faceta) => faceta.chave === 'marca')!
+    expect(marca.opcoes.map((opcao) => opcao.valor)).toEqual(['firestone', 'fortune'])
+  })
+
+  test('faixa malformada não casa com nenhum pneu', async () => {
+    const { produtos, categorias } = await dados()
+
+    const resultado = montarListaDeProdutos(produtos, categorias, { preco: ['barato'] })
+
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.corpo.total).toBe(0)
+  })
+
+  test('?marca=hankook na medida 225/45 R17 devolve só o 3084', async () => {
+    const { produtos, categorias } = await dados()
+
+    const resultado = montarListaDeProdutos(produtos, categorias, {
+      medida: ['225/45 R17'],
+      marca: ['hankook'],
+      porPagina: 48,
+    })
+
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.corpo.itens.map((item) => item.id)).toEqual(['3084'])
+    expect(ListaDeProdutosSchema.safeParse(resultado.corpo).success).toBe(true)
   })
 })

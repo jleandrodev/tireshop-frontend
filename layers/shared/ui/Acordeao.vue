@@ -33,6 +33,11 @@ function abrir(id: string): void {
 }
 
 defineExpose({ abrir })
+
+// T-0813 · REQ-08-13: quem precisa montar a resposta com componentes e classes próprias (o
+// "Qual escolher?" do Comparar, com nomes que vêm da API) usa o encaixe `resposta`, que recebe o
+// `item`; sem o encaixe, vale o `HtmlSeguro` de sempre.
+defineSlots<{ resposta?: (props: { item: ItemDoAcordeao }) => unknown }>()
 </script>
 
 <template>
@@ -52,6 +57,15 @@ defineExpose({ abrir })
         </button>
       </component>
       <div
+        v-if="$slots.resposta"
+        :id="`${prefixoId}-${item.id}`"
+        class="ts-faq__resposta"
+        :hidden="!abertos[item.id]"
+      >
+        <slot name="resposta" :item="item" />
+      </div>
+      <div
+        v-else
         :id="`${prefixoId}-${item.id}`"
         class="ts-faq__resposta"
         :hidden="!abertos[item.id]"

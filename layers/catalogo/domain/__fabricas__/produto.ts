@@ -101,6 +101,8 @@ export function umProduto(sobrescritas: Partial<DadosDoProduto> = {}): Produto {
     disponibilidade: 'em_estoque',
     promocao: true,
     tem360: false,
+    runFlat: false,
+    desenho: 'Assimétrico',
     preco,
     nota: 4.9,
     totalAvaliacoes: 31,

@@ -14,6 +14,19 @@ const PAGINA_PADRAO = 1
 
 export const POR_PAGINA = 12
 
+// T-0806 · REQ-08-03: o seletor do Comparar lista até 48 pneus de uma vez, pela mesma porta
+// (`listarProdutos`, da listagem, continua limitado a 12). Acima de 48 numa medida, ver Pendências.
+export const POR_PAGINA_DO_SELETOR = 48
+
+/** Os três filtros do seletor do Comparar; valor vazio é "todos". */
+export type FiltroDoSeletor = {
+  readonly medida?: string
+  readonly marca?: string
+  readonly preco?: string
+}
+
+const FACETAS_DO_SELETOR = ['medida', 'marca', 'preco'] as const
+
 function ehOrdemValida(valor: string): valor is Ordenacao {
   return (ORDENS_VALIDAS as readonly string[]).includes(valor)
 }
@@ -32,6 +45,17 @@ export class CriterioDeListagem {
   // porta, cada caso de uso com o próprio limite), não a tela.
   static inicial(categoria?: string, porPagina: number = POR_PAGINA): CriterioDeListagem {
     return new CriterioDeListagem(categoria, new Map(), ORDEM_PADRAO, PAGINA_PADRAO, porPagina)
+  }
+
+  /** O critério do seletor do Comparar: sem categoria, 48 por página, e só os filtros escolhidos
+   *  (filtro vazio não vai à API). */
+  static doSeletor(filtro: FiltroDoSeletor): CriterioDeListagem {
+    let criterio = CriterioDeListagem.inicial(undefined, POR_PAGINA_DO_SELETOR)
+    for (const chave of FACETAS_DO_SELETOR) {
+      const valor = filtro[chave]?.trim()
+      if (valor) criterio = criterio.alternar(chave, valor)
+    }
+    return criterio
   }
 
   alternar(chave: string, valor: string): CriterioDeListagem {

@@ -84,3 +84,15 @@
   .ts-comp__rot { width: 112px; min-width: 112px; padding-inline: var(--ts-s-3); }
   .ts-comp__col, .ts-comp td { min-width: 168px; }
 }
+
+/* T-0814 (só nesta aplicação, fora do protótipo): ao marcar ou remover um pneu, a tabela anterior
+   fica visível e esmaecida até a nova chegar (spec 08, seção 5). Erro da tabela com o respiro dos
+   outros blocos. O bloco que rola é o bloco de contenção dos textos só para leitor de tela
+   (`.ts-sr-only`, absolutos) das células: sem isso, os das colunas fora da tela no celular escapam
+   da rolagem e criam rolagem horizontal na página (achado no e2e da T-0815). */
+.ts-comparar__rolagem { position: relative; }
+.ts-comparar__rolagem[aria-busy="true"] { opacity: 0.6; transition: opacity 150ms ease; }
+.ts-comparar__erro { margin-top: var(--ts-s-6); }
+/* T-0815: o nome de cada coluna é link em bloco; no computador, numa linha só, ficava com 18 px de
+   alvo. Ganha o alvo mínimo de toque (44 px), como os outros controles da tabela. */
+.ts-comp__nome { min-height: var(--ts-tap); }
