@@ -8,7 +8,7 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 
 ---
 
-### [ ] T-0801 · `Comparacao` guarda de 2 a 4 pneus, sem repetir
+### [x] T-0801 · `Comparacao` guarda de 2 a 4 pneus, sem repetir — 2026-12-01
 
 - **Requisito:** REQ-08-01, REQ-08-02
 - **Camada:** domínio
@@ -25,8 +25,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/domain/comparacao.ts`, `comparacao.spec.ts`, `index.ts`
 - **Fora do escopo:** ler a URL ou a sessão (T-0808, T-0810).
 - **Depende de:** T-0101
+- **Decisões:** `Comparacao` é classe congelada com `vazia()`, `de(ids)` (normaliza: sem espaços, vazios e repetidos, só os 4 primeiros) e `deTexto`; `adicionar` de um repetido devolve sucesso sem mudar nada (cheia ou não). Constantes `MAXIMO_DA_COMPARACAO` e `MINIMO_DA_COMPARACAO`. `ComparacaoInsuficiente` (usado pela T-0805) mora no mesmo arquivo.
 
-### [ ] T-0802 · As linhas da tabela são montadas a partir dos produtos
+### [x] T-0802 · As linhas da tabela são montadas a partir dos produtos — 2026-12-01
 
 - **Requisito:** REQ-08-07, REQ-08-12
 - **Camada:** domínio
@@ -42,8 +43,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/domain/linhas-da-comparacao.ts`, `linhas-da-comparacao.spec.ts`
 - **Fora do escopo:** etiqueta do INMETRO e ações (são linhas fixas da tela, T-0812).
 - **Depende de:** T-0401
+- **Decisões:** `Produto` ganhou `runFlat` e `desenho` (já estavam no contrato, em `ProdutoResumo`; o mapper os traz, e `desenho` nulo ou vazio vira ausência): o contrato não mudou. A linha do treadwear tem o rótulo do protótipo, "Treadwear (durabilidade)"; a chave de cada linha (`precoAVista`, `indiceCarga`…) é o que a tela e os testes usam. Detalhes: "5% de desconto no Pix, boleto ou 1x no cartão" (do `descontoPercentual`) no à vista e "31 avaliações" na nota. Nota só com `temAvaliacao()` (total > 0, regra do módulo 07). Fábricas `domain/__fabricas__/comparacao.ts` espelham `produtos-comparar.json`, para os testes de `ui/`.
 
-### [ ] T-0803 · A comparação aponta o melhor valor, as linhas iguais e as medidas diferentes
+### [x] T-0803 · A comparação aponta o melhor valor, as linhas iguais e as medidas diferentes — 2026-12-01
 
 - **Requisito:** REQ-08-08, REQ-08-09, REQ-08-10
 - **Camada:** domínio
@@ -59,8 +61,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/domain/analise-da-comparacao.ts`, `analise-da-comparacao.spec.ts`
 - **Fora do escopo:** esconder linha na tela (T-0812).
 - **Depende de:** T-0802
+- **Decisões:** `medidasDiferentes` também trabalha sobre as linhas (a linha `medida`), como as outras duas. Linha com um só valor (ex.: um pneu sem estoque) não realça ninguém. `linhasIguais` compara texto e detalhe; com menos de 2 produtos, nenhuma linha é "igual". Constante `AVISO_DE_MEDIDAS_DIFERENTES`.
 
-### [ ] T-0804 · O resumo "Qual escolher?" indica três destaques
+### [x] T-0804 · O resumo "Qual escolher?" indica três destaques — 2026-12-01
 
 - **Requisito:** REQ-08-13
 - **Camada:** domínio
@@ -75,8 +78,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/domain/resumo-da-comparacao.ts`, `resumo-da-comparacao.spec.ts`
 - **Fora do escopo:** regra editorial do cliente.
 - **Depende de:** T-0401
+- **Decisões:** Cada destaque traz `tipo`, `rotulo` ("Menor preço:"), `produtoId`, `nome` (o completo, como no protótipo) e `valor`. Sem nenhum candidato a um destaque, ele não aparece. `ilustrativo: true` sempre. Regra do protótipo, registrada como premissa (D5).
 
-### [ ] T-0805 · Caso de uso `compararProdutos`
+### [x] T-0805 · Caso de uso `compararProdutos` — 2026-12-01
 
 - **Requisito:** REQ-08-01, REQ-08-17
 - **Camada:** aplicação
@@ -91,8 +95,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/application/comparar-produtos.ts`, `comparar-produtos.spec.ts`, `application/__falsos__/produto-repository-falso.ts`
 - **Fora do escopo:** linhas e realces (já são do domínio).
 - **Depende de:** T-0801, T-0401, T-0306
+- **Decisões:** A porta ganhou `porIds(ids)` com o erro `ErroDaComparacao = ErroDeCatalogo | ErroDeValidacao` (o 422 da API). O falso devolve os produtos programados na ordem em que foram programados (não na pedida), para provar a reordenação; tem `programarFalhaDePorIds` e `chamadasDePorIds`.
 
-### [ ] T-0806 · Caso de uso `listarCandidatos`, a lista do seletor
+### [x] T-0806 · Caso de uso `listarCandidatos`, a lista do seletor — 2026-12-01
 
 - **Requisito:** REQ-08-03
 - **Camada:** aplicação
@@ -107,8 +112,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/application/listar-candidatos.ts`, `listar-candidatos.spec.ts`, `layers/catalogo/domain/criterio-de-listagem.ts` (critério de seletor), `criterio-de-listagem.spec.ts`
 - **Fora do escopo:** paginar a lista do seletor (acima de 48, fica a pendência).
 - **Depende de:** T-0306, T-0303
+- **Decisões:** `CriterioDeListagem.doSeletor(filtro)` e `POR_PAGINA_DO_SELETOR` (48) no domínio. A opção com total 0 não vira opção, **a não ser a escolhida** (o `select` não perde o valor quando a combinação fica sem pneu). Fora da task, mas preciso para o seletor e o e2e: o mock de `/produtos` ganhou a faceta e o filtro `preco` (faixas de `_base/facetas-fixas.json`, valor "min-max"; sem máximo, "550-99999", como o protótipo), com teste em `server/utils/mock-catalogo.spec.ts`.
 
-### [ ] T-0807 · `HttpProdutoRepository.porIds` busca os produtos da comparação
+### [x] T-0807 · `HttpProdutoRepository.porIds` busca os produtos da comparação — 2026-12-01
 
 - **Requisito:** REQ-08-17
 - **Camada:** adaptador
@@ -122,8 +128,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/adapters/http/produtos-para-comparar.schema.ts`, `http-produto-repository.ts`, `http-produto-repository.spec.ts`
 - **Fora do escopo:** o seletor (usa `listar`, que já existe).
 - **Depende de:** T-0805, T-0409
+- **Decisões:** `ids` vai num parâmetro só, `ids=3084,3026,4223` (a URL de verdade codifica a vírgula como `%2C`, o que decodifica igual; o teste confere com o `ClienteHttp` real e um `fetch` falso). 422 sai como `ErroDeValidacao`; 404 inesperado, `ErroDeContrato`; produto que o domínio recusa (HTML fora da lista branca), `ErroDeContrato`.
 
-### [ ] T-0808 · A escolha é guardada na sessão do navegador
+### [x] T-0808 · A escolha é guardada na sessão do navegador — 2026-12-01
 
 - **Requisito:** REQ-08-02
 - **Camada:** adaptador
@@ -138,8 +145,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/domain/portas.ts`, `layers/catalogo/adapters/sessao/comparacao-session-store.ts`, `comparacao-session-store.spec.ts`
 - **Fora do escopo:** sincronia com a URL (T-0810).
 - **Depende de:** T-0801
+- **Decisões:** O adaptador fica em `adapters/sessao/` e recebe o armazenamento por parâmetro só para teste (a aplicação usa o `sessionStorage` do navegador, lido na hora). Grava a lista JSON de códigos sob `ts-comparar` (a chave do protótipo). Cheio ou bloqueado ao gravar, não lança.
 
-### [ ] T-0809 · O mock de `/produtos/comparar` devolve os produtos na ordem pedida
+### [x] T-0809 · O mock de `/produtos/comparar` devolve os produtos na ordem pedida — 2026-12-01
 
 - **Requisito:** REQ-08-17
 - **Camada:** mock
@@ -154,8 +162,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `server/api/mock/produtos/comparar.get.ts`, `comparar.get.spec.ts`, `server/utils/mock-catalogo.ts`
 - **Fora do escopo:** `/produtos` com `medida`, `marca`, `preco` e `porPagina=48` (já é da T-0311; ver Pendências).
 - **Depende de:** T-0008, T-0413, T-0807
+- **Decisões:** O mock procura cada código com `encontrarProduto` (o mesmo de `/produtos/{id}`): o 4360 vem sem estoque, como na página de produto, o que permite ver o Comparar com pneu sem estoque. Códigos repetidos contam uma vez (`3084,3084` é 422). "Não confundir com `/produtos/{id}`": o teste confere que a rota é um arquivo fixo ao lado de `[id].get.ts` e que o roteador do h3 prefere o segmento fixo; o e2e confere de ponta a ponta.
 
-### [ ] T-0810 · `useComparacao` mantém escolha, URL, sessão e tabela em sincronia
+### [x] T-0810 · `useComparacao` mantém escolha, URL, sessão e tabela em sincronia — 2026-12-01
 
 - **Requisito:** REQ-08-02, REQ-08-04, REQ-08-05, REQ-08-14, REQ-08-17
 - **Camada:** ui
@@ -172,8 +181,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/ui/stores/selecao-comparacao.ts`, `layers/catalogo/ui/composables/use-comparacao.ts`, `use-comparacao.spec.ts`, `use-catalogo.ts`, `app/plugins/10.catalogo.ts`, `layers/catalogo/index.ts`
 - **Fora do escopo:** componentes.
 - **Depende de:** T-0803, T-0804, T-0806, T-0807, T-0808, T-0312, T-0416
+- **Decisões:** `compararProdutos` e `listarCandidatos` saem de `useCatalogo()` (pela mesma porta injetada); o plugin `10.catalogo.ts` só ganhou `SIMBOLO_COMPARACAO_STORE`. A busca usa chave fixa (`comparar`) com `watch` na escolha: a tabela anterior fica no `data` enquanto a nova chega. Na hidratação, a escolha vem do payload do Pinia (já sem os códigos inexistentes, tirados no servidor); fora dela, da URL. A sessão é lida só depois da hidratação (`app:suspense:resolve`): durante ela, o `useAsyncData` devolve o que veio do servidor e não buscaria a tabela (achado no e2e de CA-08-09). Nenhum `await` no meio do composable (os ganchos perderiam o componente): as duas buscas são esperadas juntas no fim. A medida sugerida ao seletor fica em `useState` (igual no servidor e no navegador) e vale até o cliente mexer em algum filtro. `ProdutoResumo` ganhou `marca` e `medida` opcionais (o mapper sempre os traz) para o item do seletor. Nos testes, cada componente é desmontado ao fim (senão o `useAsyncData('comparar')` do teste anterior responde pela chave).
 
-### [ ] T-0811 · `SeletorDeComparacao` filtra, marca e mostra os escolhidos
+### [x] T-0811 · `SeletorDeComparacao` filtra, marca e mostra os escolhidos — 2026-12-01
 
 - **Requisito:** REQ-08-03, REQ-08-04, REQ-08-05
 - **Camada:** ui
@@ -190,8 +200,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/ui/components/SeletorDeComparacao.vue`, `SeletorDeComparacao.spec.ts`
 - **Fora do escopo:** busca por texto no seletor.
 - **Depende de:** T-0801, T-0303
+- **Decisões:** O `role="status"` fica num `span` com "N de 4 escolhidos" (sem o botão "Limpar a escolha" dentro). Item sem preço diz "Sem estoque". Carregando: 6 esqueletos de item.
 
-### [ ] T-0812 · `TabelaComparativa` mostra os pneus lado a lado, com realce e "Só as diferenças"
+### [x] T-0812 · `TabelaComparativa` mostra os pneus lado a lado, com realce e "Só as diferenças" — 2026-12-01
 
 - **Requisito:** REQ-08-06, REQ-08-07, REQ-08-08, REQ-08-09, REQ-08-11, REQ-08-12
 - **Camada:** ui
@@ -208,8 +219,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/ui/components/TabelaComparativa.vue`, `TabelaComparativa.spec.ts`
 - **Fora do escopo:** adicionar ao carrinho (a página liga, T-0814).
 - **Depende de:** T-0803, T-0105
+- **Decisões:** O componente traz também as ferramentas (H2 "2. Compare", "Só as diferenças" e a legenda): a chave é estado dele. O bloco que rola é `role="region"` com `aria-labelledby` no H2 e `tabindex="0"`; com `atualizando`, `aria-busy` (esmaecido pelo CSS). "Avise-me" é link de contorno para a página do produto, onde está o formulário.
 
-### [ ] T-0813 · `ResumoComparacao` é o acordeão "Para decidir"
+### [x] T-0813 · `ResumoComparacao` é o acordeão "Para decidir" — 2026-12-01
 
 - **Requisito:** REQ-08-13
 - **Camada:** ui
@@ -224,8 +236,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `layers/catalogo/ui/components/ResumoComparacao.vue`, `ResumoComparacao.spec.ts`
 - **Fora do escopo:** regra editorial (dúvida D5).
 - **Depende de:** T-0804, T-0109
+- **Decisões:** O `Acordeao` de shared/ui ganhou um encaixe opcional `resposta` (recebe o `item`), porque a resposta do "Qual escolher?" tem nomes vindos da API e classes do protótipo, que o `HtmlSeguro` não aceita; sem o encaixe, o componente renderiza igual a antes (teste novo em `Acordeao.spec.ts`). A nota ficou só "Resumo ilustrativo, calculado só sobre os pneus escolhidos.": a frase seguinte do protótipo ("Os critérios são uma proposta para o cliente validar") é recado interno. O primeiro item abre sozinho, como em todo `Acordeao`.
 
-### [ ] T-0814 · A página Comparar monta seletor, tabela e "Para decidir"
+### [x] T-0814 · A página Comparar monta seletor, tabela e "Para decidir" — 2026-12-01
 
 - **Requisito:** REQ-08-02, REQ-08-10, REQ-08-12, REQ-08-14, REQ-08-16, REQ-08-17
 - **Camada:** ui
@@ -242,8 +255,9 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `app/pages/comparar.vue`, `layers/catalogo/application/metadados-do-comparar.ts`, `metadados-do-comparar.spec.ts`, `tests/e2e/comparar.spec.ts`
 - **Fora do escopo:** celular e entradas (T-0815).
 - **Depende de:** T-0809, T-0810, T-0811, T-0812, T-0813, T-0113, T-0116, T-0106, T-0205, módulo 05 (FiltroPneus, variante compacta), módulo 06 (useCarrinho)
+- **Decisões:** `comparar.css` ganhou, fora do protótipo: o esmaecido da tabela ao atualizar, o respiro do erro, `position: relative` no bloco que rola (os textos só para leitor de tela das colunas fora da tela escapavam da rolagem e criavam rolagem horizontal no celular) e `min-height` de 44 px no nome de cada coluna (era alvo de 18 px no computador). CA-08-05, terceiro passo: as contagens das facetas não deixam montar pelos `select` uma combinação sem pneu, então o e2e devolve a resposta do mock sem itens (`page.route`). A falha da tabela é provocada reescrevendo a chamada do navegador para `?_falha=500` (a do servidor não passa pelo `page.route`). "Voltar à listagem de pneus" fica verde, como no protótipo (seguir).
 
-### [ ] T-0815 · O Comparar passa nos invariantes, no celular e nas entradas
+### [x] T-0815 · O Comparar passa nos invariantes, no celular e nas entradas — 2026-12-01
 
 - **Requisito:** REQ-08-06, REQ-08-13, REQ-08-15
 - **Camada:** e2e
@@ -259,6 +273,7 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **Arquivos:** `tests/e2e/comparar-invariantes.spec.ts`
 - **Fora do escopo:** —
 - **Depende de:** T-0814, T-0425, T-0316, T-0010
+- **Decisões:** Regressão visual não foi feita, como na T-0431: o projeto não tem captura de referência (`toHaveScreenshot`) nem imagem igual no CI e no contêiner local (Pendências do módulo 04). `_invariantes.ts` ganhou a exceção `.ts-comparar__dif input` (mesmo caso de `.ts-filtros__opcao input`: o alvo é o `label` de 44 px). Antes dos invariantes, o teste rola o bloco da tabela até o fim e a página aos poucos, para as imagens `lazy` carregarem.
 
 ---
 
@@ -267,7 +282,7 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **D5 do PRD.** Linhas finais da tabela, INMETRO em notas de A a G e a regra do "Qual escolher". Hoje as linhas seguem a ficha do site e o resumo é ilustrativo.
 - **Máximo de 4 e medidas diferentes.** O protótipo aceita medidas diferentes, com aviso. Pergunta 4 da seção 8 do `09-paginas-internas.md`, ainda sem resposta do cliente.
 - **12 × 48 por página.** `catalogo.md` diz que `listarProdutos` nunca pede mais de 12, e `endpoints/catalogo.md` manda o seletor pedir `porPagina=48`. Resolvemos com um caso de uso próprio (`listarCandidatos`, T-0806). Com mais de 48 pneus numa medida, o seletor precisa de "ver mais" ou de busca.
-- **Mock de `/produtos` com `porPagina=48`.** A T-0311 não lista esse caso. Se o mock limitar a 12, a T-0814 falha: acrescentar o caso lá (`?medida=225/45 R17&porPagina=48` devolve 6).
+- ~~**Mock de `/produtos` com `porPagina=48`.**~~ Resolvida na T-0806: o mock já respeitava `porPagina`; o caso (`?medida=225/45 R17&porPagina=48` devolve 6) e a faceta `preco` entraram em `server/utils/mock-catalogo.spec.ts`.
 - **Linha "Frete e prazo".** O protótipo mostrava "Chega em 3 a 5 dias úteis (simulação por CEP)" em todas as colunas. Aqui a linha é só "Frete" (regra de frete grátis do produto): o prazo depende de CEP e é do contexto Entrega.
 - **Comparação padrão.** O protótipo abria com 3084, 3026 e 4223 quando não havia escolha. Na aplicação, sem `?p` e sem sessão, a página abre vazia, com o seletor em "Todas as medidas".
 - **Texto do estado vazio.** O protótipo dizia 'ou use "Comparar" nos pneus da listagem', o que contradiz o pedido de 23/11 (não há caixa nos cards). O texto ficou só "Marque os pneus na lista acima."; confirmar com o cliente.
@@ -275,3 +290,11 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 - **`noindex` com `?p`.** Premissa nossa; validar com a liveSEO.
 - **Sem estoque no Comparar.** O protótipo não previa. Premissa: preço "—", fora do melhor preço e "Avise-me" no lugar do Comprar.
 - **Campos próprios para treadwear, tração, temperatura e construção.** Hoje lidos de `ficha` pelo rótulo, o que quebra se o rótulo mudar. `endpoints/catalogo.md` já oferece campos próprios: vale aceitar.
+- **Valor da faceta `marca`: slug ou nome?** O mock devolve o slug (`hankook`); o exemplo `docs/api/examples/produtos-lista-medida-225-45-r17.json` traz o nome (`Hankook`). O frontend só repassa o `valor` que recebe, então funciona com os dois; vale o backend dizer qual é o certo.
+- **Faixa de preço sem máximo.** O contrato diz "min-max" em reais; não diz como é a faixa aberta ("Acima de R$ 550"). O mock usa "550-99999", como o protótipo. Confirmar com o backend.
+- **Combinação de filtros sem pneu no seletor.** Com as contagens das facetas, os `select` só oferecem opções que têm pneu, e a mensagem "Nenhum pneu com esses filtros…" só aparece se a API responder vazio. O e2e simula essa resposta (T-0814).
+- **Medida sugerida ao seletor.** Fica a do primeiro pneu escolhido até o cliente mexer num filtro, e vale para a sessão do app (`useState`): ao voltar ao Comparar sem recarregar, a sugestão anterior continua.
+- **HTML do servidor.** Com `?p`, a página espera a comparação e, depois, a lista do seletor (que depende da medida do primeiro pneu): duas chamadas em sequência antes de responder. Se pesar, a lista pode passar a vir só no navegador (com os 6 esqueletos).
+- **CSS fora do protótipo (T-0814).** `comparar.css` ganhou quatro regras (esmaecido ao atualizar, respiro do erro, `position: relative` no bloco que rola e 44 px no nome de cada coluna). Vale o design conferir.
+- **Aviso do Pinia nos testes.** Os testes de `useComparacao` instalam um Pinia por montagem (como os do carrinho), e o Vue avisa "App already provides property with key Symbol(pinia)". Não afeta o resultado.
+- **Regressão visual (T-0815).** Não feita, pelo mesmo motivo da T-0431 (módulo 04).
