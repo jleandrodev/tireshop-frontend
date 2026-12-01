@@ -11,6 +11,7 @@ import {
   useListagem,
   type Categoria,
 } from '~~/layers/catalogo'
+import { useCarrinho } from '~~/layers/carrinho'
 
 // T-0316 · REQ-03-01, REQ-03-02, REQ-03-10, REQ-03-12, REQ-03-13, REQ-03-14, REQ-03-16: a página
 // da categoria — topo, facetas, vitrine e paginação. Slug inválido ou categoria inexistente
@@ -56,6 +57,15 @@ const {
 } = useBuscaPneu()
 const inicialDaBusca = filtroInicial(categoriaResolvida)
 const abaInicial = abaInicialDaBusca(categoriaResolvida)
+
+// T-0612 · REQ-06-08: o `CardProduto` não importa o Carrinho — emite o id, e é a página que acha
+// o produto na lista e chama o `comprar` de `useCarrinho` (o mesmo de PDP e Comparar).
+const { comprar } = useCarrinho()
+
+function comprarPorId(id: string): void {
+  const produto = lista.value?.itens.find((item) => item.id === id)
+  if (produto) void comprar(produto)
+}
 
 function hrefDaPagina(pagina: number): string {
   return `?${criterio.value.irParaPagina(pagina).paraQuery().toString()}`
@@ -137,6 +147,7 @@ useHead({
           :estado="estado"
           :lista="lista"
           :erro="erro"
+          @comprar="comprarPorId"
           @tentar="tentarDeNovo"
           @limpar="limpar"
         />
