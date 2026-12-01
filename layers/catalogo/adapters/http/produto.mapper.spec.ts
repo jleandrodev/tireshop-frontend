@@ -97,6 +97,14 @@ describe('paraProduto', () => {
     expect(resultado.previsaoChegada).toBe('2026-12-12')
   })
 
+  // T-0802 · REQ-08-07: run flat e desenho, para as linhas do Comparar.
+  test('runFlat e desenho chegam ao Produto; desenho nulo ou vazio vira ausência', () => {
+    expect(produto('produto-3084')).toMatchObject({ runFlat: false, desenho: 'Assimétrico' })
+    expect(produto('produto-3084', { runFlat: true }).runFlat).toBe(true)
+    expect(produto('produto-3084', { desenho: null }).desenho).toBeUndefined()
+    expect(produto('produto-3084', { desenho: '' }).desenho).toBeUndefined()
+  })
+
   test('originalDe, giro360, inmetro, indiceCarga e previsaoChegada nulos viram ausência, sem erro', () => {
     const resultado = produto('produto-3084', {
       originalDe: null,
