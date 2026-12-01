@@ -1,8 +1,10 @@
 import { inject, type InjectionKey } from 'vue'
 import type { Result } from '#layers/shared'
 import { listarPoliticas } from '../../application/listar-politicas'
+import { obterInstitucional } from '../../application/obter-institucional'
 import { obterPaginaInicial } from '../../application/obter-pagina-inicial'
 import { obterPolitica } from '../../application/obter-politica'
+import type { Institucional } from '../../domain/institucional'
 import type { ResumoDePolitica } from '../../domain/menu-de-politicas'
 import type { PaginaInicial } from '../../domain/pagina-inicial'
 import type { Politica } from '../../domain/politica'
@@ -20,6 +22,7 @@ export type CasosDeUsoDeConteudo = {
   obterPaginaInicial: () => Promise<Result<PaginaInicial, ErroDeConteudo>>
   listarPoliticas: () => Promise<Result<ResumoDePolitica[], ErroDeConteudo>>
   obterPolitica: (slug: string) => Promise<Result<Politica, PaginaNaoEncontrada | ErroDeConteudo>>
+  obterInstitucional: () => Promise<Result<Institucional, ErroDeConteudo>>
 }
 
 export function useConteudo(): CasosDeUsoDeConteudo {
@@ -33,5 +36,6 @@ export function useConteudo(): CasosDeUsoDeConteudo {
     obterPaginaInicial: () => obterPaginaInicial(repositorio),
     listarPoliticas: () => listarPoliticas(repositorio),
     obterPolitica: (slug) => obterPolitica(repositorio, slug),
+    obterInstitucional: () => obterInstitucional(repositorio),
   }
 }

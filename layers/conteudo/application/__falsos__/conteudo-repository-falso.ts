@@ -1,4 +1,5 @@
 import { falha, ok, type Result } from '#layers/shared'
+import { umInstitucional } from '../../domain/__fabricas__/institucional'
 import { umaPaginaInicial } from '../../domain/__fabricas__/pagina-inicial'
 import {
   osResumosDePoliticas,
@@ -6,6 +7,7 @@ import {
   umaPoliticaDeGarantia,
   umaPoliticaDePerguntasFrequentes,
 } from '../../domain/__fabricas__/politica'
+import type { Institucional } from '../../domain/institucional'
 import type { ResumoDePolitica } from '../../domain/menu-de-politicas'
 import type { PaginaInicial } from '../../domain/pagina-inicial'
 import type { Politica } from '../../domain/politica'
@@ -28,8 +30,16 @@ export type ConteudoRepositoryFalso = ConteudoRepository & {
   programarFalhaDasPoliticas: (erro: ErroDeConteudo) => void
   programarPolitica: (politica: Politica) => void
   programarFalhaDaPolitica: (erro: ErroDeConteudo) => void
-  /** `total`: chamadas a `paginaInicial` (T-0901); as das políticas são contadas à parte. */
-  readonly chamadas: { total: number; politicas: number; politica: string[] }
+  programarInstitucional: (institucional: Institucional) => void
+  programarFalhaDoInstitucional: (erro: ErroDeConteudo) => void
+  /** `total`: chamadas a `paginaInicial` (T-0901); as das políticas e do institucional são
+   *  contadas à parte. */
+  readonly chamadas: {
+    total: number
+    politicas: number
+    politica: string[]
+    institucional: number
+  }
 }
 
 export function criarConteudoRepositoryFalso(): ConteudoRepositoryFalso {
@@ -42,7 +52,8 @@ export function criarConteudoRepositoryFalso(): ConteudoRepositoryFalso {
     ]),
   )
   let falhaDaPolitica: ErroDeConteudo | undefined
-  const chamadas = { total: 0, politicas: 0, politica: [] as string[] }
+  let respostaDoInstitucional: Result<Institucional, ErroDeConteudo> = ok(umInstitucional())
+  const chamadas = { total: 0, politicas: 0, politica: [] as string[], institucional: 0 }
 
   return {
     chamadas,
@@ -64,6 +75,16 @@ export function criarConteudoRepositoryFalso(): ConteudoRepositoryFalso {
     },
     programarFalhaDaPolitica: (erro) => {
       falhaDaPolitica = erro
+    },
+    programarInstitucional: (institucional) => {
+      respostaDoInstitucional = ok(institucional)
+    },
+    programarFalhaDoInstitucional: (erro) => {
+      respostaDoInstitucional = falha(erro)
+    },
+    institucional: async () => {
+      chamadas.institucional += 1
+      return respostaDoInstitucional
     },
     paginaInicial: async () => {
       chamadas.total += 1

@@ -7,7 +7,7 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 
 ---
 
-### [ ] T-1101 · `Institucional` organiza a página em abertura, linhas de duas colunas e estoque
+### [x] T-1101 · `Institucional` organiza a página em abertura, linhas de duas colunas e estoque — 2026-12-01
 
 - **Requisito:** REQ-11-01, REQ-11-03, REQ-11-07
 - **Camada:** domínio
@@ -24,8 +24,9 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `layers/conteudo/domain/institucional.ts`, `institucional.spec.ts`, `bloco-de-texto.ts`, `__fabricas__/institucional.ts`, `layers/conteudo/index.ts`
 - **Fora do escopo:** dados das lojas (contexto Lojas).
 - **Depende de:** T-1001, T-0107
+- **Decisões:** Modelo raso, como `Politica` (T-1001): `Institucional`, `SecaoInstitucional`, `Fato`, `EstoqueInstitucional` são tipos `readonly`, e as regras são funções puras — `abertura(i)`, `linhas(i)`, `estoqueEmColunas(i)`, `videos(i)` — em vez de métodos (nenhum redutor de payload novo: `Imagem` e `HtmlSeguro` já têm os deles). `abertura` usa a primeira seção com `titulo: null` (o contrato diz que é a de abertura). `linhas` devolve `Coluna` (`texto` com título e blocos sem o vídeo, ou `video`). `estoqueEmColunas` corta no primeiro `titulo`; com o `titulo` na posição 0 (nada antes) ou sem `titulo`, uma coluna. `BlocoDeTexto` ganhou `BlocoVideo` e o tipo `Video` (`provedor: 'youtube'`, `canal: string | null`, `capa: Imagem`); o teste de união fechada da T-1001 (`politica.spec.ts`) foi atualizado para incluir `video` — é a mudança que esta task pede, não afrouxamento. Fábricas: `umInstitucional()`, `umVideo()`, `oSegundoVideo()`, `umBlocoDeVideo()`.
 
-### [ ] T-1102 · Caso de uso `obterInstitucional`
+### [x] T-1102 · Caso de uso `obterInstitucional` — 2026-12-01
 
 - **Requisito:** REQ-11-12
 - **Camada:** aplicação
@@ -37,8 +38,9 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `layers/conteudo/domain/portas.ts`, `application/obter-institucional.ts`, `obter-institucional.spec.ts`, `application/__falsos__/conteudo-repository-falso.ts`
 - **Fora do escopo:** buscar as lojas (a página chama o contexto Lojas).
 - **Depende de:** T-1101, T-1003
+- **Decisões:** O falso ganhou `programarInstitucional`, `programarFalhaDoInstitucional` e `chamadas.institucional`.
 
-### [ ] T-1103 · Metadados do Sobre nós
+### [x] T-1103 · Metadados do Sobre nós — 2026-12-01
 
 - **Requisito:** REQ-11-11
 - **Camada:** aplicação
@@ -51,8 +53,9 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `layers/conteudo/application/metadados-do-institucional.ts`, `metadados-do-institucional.spec.ts`
 - **Fora do escopo:** `VideoObject` (ver Pendências).
 - **Depende de:** T-1101, T-0105, T-0106
+- **Decisões:** Mesmo formato de `metadadosDaPolitica`: `{ metadados, migalhas }`, com `MIGALHAS_DO_SOBRE_NOS` exportado (a página usa como migalha enquanto o conteúdo não chega ou falha).
 
-### [ ] T-1104 · O adaptador entende `GET /institucional`, com o bloco de vídeo
+### [x] T-1104 · O adaptador entende `GET /institucional`, com o bloco de vídeo — 2026-12-01
 
 - **Requisito:** REQ-11-13
 - **Camada:** adaptador
@@ -68,8 +71,9 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `layers/conteudo/adapters/http/institucional.schema.ts`, `institucional.mapper.ts`, `institucional.mapper.spec.ts`, `bloco-de-texto.schema.ts`, `http-conteudo-repository.ts`
 - **Fora do escopo:** `GET /lojas`.
 - **Depende de:** T-1102, T-1005, T-1006, T-0103, T-0104
+- **Decisões:** `ImagemSchema` passou a ser exportado por `bloco-de-texto.schema.ts` (a capa do vídeo e as fotos do estoque). O `paraBlocos` das políticas ganhou o caso `video` (capa → `Imagem`, erro no caminho `….video.capa`); `paraInstitucional` usa o mesmo `paraBlocos`, com os caminhos `secoes.N.blocos…` e `estoque.blocos…`. Os testes do repositório (`institucional()`) ficaram no mesmo arquivo do mapper, como a task lista.
 
-### [ ] T-1105 · O mock serve `GET /institucional`
+### [x] T-1105 · O mock serve `GET /institucional` — 2026-12-01
 
 - **Requisito:** REQ-11-13
 - **Camada:** mock
@@ -81,8 +85,9 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `server/api/mock/institucional.get.ts`, `institucional.get.spec.ts`
 - **Fora do escopo:** —
 - **Depende de:** T-0008, T-1104
+- **Decisões:** `responderInstitucional` com `responderFixture`, igual a `home.get.ts`. Nenhuma fixture mudou.
 
-### [ ] T-1106 · O bloco de vídeo vira capa com legenda e só carrega o player ao tocar
+### [x] T-1106 · O bloco de vídeo vira capa com legenda e só carrega o player ao tocar — 2026-12-01
 
 - **Requisito:** REQ-11-04
 - **Camada:** ui
@@ -97,8 +102,9 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `layers/conteudo/ui/components/VideoInstitucional.vue`, `VideoInstitucional.spec.ts`, `BlocosDeTexto.vue`, `BlocosDeTexto.spec.ts`
 - **Fora do escopo:** outros provedores de vídeo.
 - **Depende de:** T-1101, T-1009, T-0117
+- **Decisões:** `CapaDeVideo` (shared) ganhou a prop opcional `carregamento` (`'lazy'` por padrão; o hero passa `'eager'`, primeira dobra do celular) e o `referrerpolicy="strict-origin-when-cross-origin"` no `iframe` (spec 11, seção 6) — os testes de `Capas.spec.ts` continuam passando. O nome acessível da capa continua o do kernel ("Assistir: {título}"). O `iframe` não leva `?autoplay=1` (o protótipo levava): o CA-11-03 pede o `src` começando por `/embed/{id}` e o kernel já era assim.
 
-### [ ] T-1107 · `SobreCartaoLoja` mostra a loja e leva à página dela
+### [x] T-1107 · `SobreCartaoLoja` mostra a loja e leva à página dela — 2026-12-01
 
 - **Requisito:** REQ-11-05
 - **Camada:** ui
@@ -115,8 +121,9 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `layers/conteudo/ui/components/SobreCartaoLoja.vue`, `SobreCartaoLoja.spec.ts`
 - **Fora do escopo:** buscar as lojas; converter `LojaResumo` (T-1215).
 - **Depende de:** T-0105, T-0107
+- **Decisões:** O tipo `LojaDoSobre` é declarado num `<script lang="ts">` do próprio componente (o `<script setup>` não exporta) e reexportado só como tipo no `index.ts` do contexto, para a página (T-1215) converter `LojaResumo`. `endereco` é `{ logradouro, cidade, uf }` (o formato de `lojas.json`), mostrado como "logradouro" e "cidade/UF" em `address`. O telefone vira link com `linkDeTelefone` (shared).
 
-### [ ] T-1108 · A página Sobre nós monta hero, fatos, linhas, lojas e estoque
+### [x] T-1108 · A página Sobre nós monta hero, fatos, linhas, lojas e estoque — 2026-12-01
 
 - **Requisito:** REQ-11-01, REQ-11-02, REQ-11-03, REQ-11-06, REQ-11-07, REQ-11-09, REQ-11-11, REQ-11-12
 - **Camada:** ui
@@ -133,8 +140,9 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `app/pages/sobre-nos.vue`, `layers/conteudo/ui/components/{SobreHero,SobreFatos,SobreLinha,SobreLojas,SobreEstoque}.vue`, `layers/conteudo/ui/composables/use-conteudo.ts`, `app/plugins/12.conteudo.ts`, `nuxt.config.ts` (routeRules), `tests/e2e/sobre-nos.spec.ts`
 - **Fora do escopo:** ligar `GET /lojas` (T-1215); celular e sem JavaScript (T-1109).
 - **Depende de:** T-1103, T-1105, T-1106, T-1107, T-1008, T-0113, T-0116, T-0205, módulo 05 (FiltroPneusCompacto), módulo 07 (FaixaAvaliacoes)
+- **Decisões:** Componentes: `SobreHero`, `SobreFatos`, `SobreLinha` (fundo cinza alternado por linha), `SobreLojas` (o `ol.ts-sobre-lojas` com os cartões e, por último, o `li` do texto de apoio; prop `carregando` com 3 esqueletos, para a T-1215), `SobreEstoque` e um `SobreTexto` a mais (a coluna de texto com as classes `ts-sobre-texto`/`ts-sobre-cidades`; o `aviso` vira a caixa `ts-sobre-contato`, ver Pendências). `SobreTexto` e `SobreHero` entraram na lista de exceções do `vue/no-v-html` (só recebem `HtmlSeguro`). A página faz um `useAsyncData('institucional')` no servidor; falha → `EstadoDeErro` (status 200, sem H1). A falha é simulada no e2e por `?_falha_institucional=500` (invólucro só de desenvolvimento em `app/plugins/12.conteudo.ts`, o mesmo das políticas). **routeRules:** `/sobre-nos` com o mesmo cabeçalho `cache-control` das políticas (não o `swr` do Nitro; ver T-1012). A faixa de avaliações vai no fim da página, como nas políticas.
 
-### [ ] T-1109 · O Sobre nós passa no computador e no celular, com e sem JavaScript
+### [x] T-1109 · O Sobre nós passa no computador e no celular, com e sem JavaScript — 2026-12-01
 
 - **Requisito:** REQ-11-04, REQ-11-08, REQ-11-10, REQ-11-11
 - **Camada:** e2e
@@ -150,6 +158,7 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **Arquivos:** `tests/e2e/sobre-nos-celular.spec.ts`
 - **Fora do escopo:** as cinco lojas com dados reais (T-1215); regressão visual (módulo 13).
 - **Depende de:** T-1108, T-0010
+- **Decisões:** O CA-11-08 abre a gaveta "Menu" e a coluna do rodapé (um `details`) no celular, e usa a barra do cabeçalho e a coluna aberta no computador. O teste "sem JavaScript" usa `javaScriptEnabled: false` do Playwright. Os títulos são conferidos dentro de `main` (o `conferirInvariantes` confere a página inteira).
 
 ---
 
@@ -162,3 +171,6 @@ T-1215, no módulo 12 (ver a seção 4 da spec).
 - **`VideoObject` no JSON-LD.** A liveSEO não pediu. Avaliar com ela; exigiria data de publicação e duração no contrato.
 - **Fatos.** No protótipo os quatro cartões estavam escritos no template; aqui vêm de `fatos` da API. O cliente passa a poder editá-los.
 - **Nome da loja de Ribeirão Preto.** O site escreve "RIBERÃO"; o protótipo corrigiu. O frontend não corrige texto: o dado da API precisa vir certo.
+- **Falha simulada no SSR (T-1108).** O "`?_falha=500` em `/institucional`" vira `?_falha_institucional=500` na URL da página, só em desenvolvimento (`app/plugins/12.conteudo.ts`): o `page.route` do Playwright não alcança a busca feita no servidor.
+- **Cache do Sobre nós (T-1108).** `/sobre-nos` manda `cache-control: public, s-maxage=86400, stale-while-revalidate` para a CDN; o `swr` do Nitro não foi usado pelo mesmo motivo das políticas (Pendências do módulo 10).
+- **Autoplay.** O protótipo abria o player com `?autoplay=1`; o kernel (`CapaDeVideo`, T-0117) não. Hoje o toque troca a capa pelo player e a pessoa toca de novo no play do YouTube. Se o cliente quiser o vídeo começando direto, é uma linha no kernel (o CA-11-03 continua valendo).

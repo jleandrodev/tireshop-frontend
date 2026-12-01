@@ -24,9 +24,14 @@ export default defineNuxtConfig({
   // cabeçalho, não o `swr: 86400` do Nitro: o cache interno do Nitro renderiza a página com um
   // evento sintético, sem a origem da requisição, e o `ClienteHttp` do servidor (que prefixa a
   // `apiBase` relativa com essa origem, T-0205) falhava como `ErroDeRede` (achado no e2e).
+  // T-1108 (spec 11): o Sobre nós segue a mesma regra.
   routeRules: {
     '/ajuda/**': { headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate' } },
+    '/sobre-nos': {
+      headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate' },
+    },
   },
+
   // T-0005 (REQ-00-04, ADR 0006): tokens, fontes e componentes do protótipo, em toda página. As
   // folhas de página (catalogo, comparar, home, institucional) ficam em app/assets/css/ para
   // import explícito de cada página, não entram aqui.

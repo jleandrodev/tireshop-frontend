@@ -7,6 +7,7 @@ import {
   type Result,
   type Slug,
 } from '#layers/shared'
+import type { Institucional } from '../../domain/institucional'
 import type { ResumoDePolitica } from '../../domain/menu-de-politicas'
 import type { PaginaInicial } from '../../domain/pagina-inicial'
 import type { Politica } from '../../domain/politica'
@@ -16,6 +17,8 @@ import {
   type ErroDeConteudo,
   type PaginaNaoEncontrada,
 } from '../../domain/portas'
+import { paraInstitucional } from './institucional.mapper'
+import { InstitucionalSchema } from './institucional.schema'
 import { paraPaginaInicial } from './pagina-inicial.mapper'
 import { PaginaInicialSchema } from './pagina-inicial.schema'
 import { paraPolitica, paraResumosDePoliticas } from './politica.mapper'
@@ -30,7 +33,7 @@ function paraErroDeConteudo(endpoint: string, erro: ErroDoKernel): ErroDeConteud
 
 // T-0903 · REQ-09-01, REQ-09-17 (ADR 0003): `ConteudoRepository` por HTTP.
 // T-1006 · REQ-10-10, REQ-10-11, REQ-10-13: a lista das políticas e uma política por slug; o 404
-// da política (e só dela) vira `PaginaNaoEncontrada`. O institucional entra na T-1104.
+// da política (e só dela) vira `PaginaNaoEncontrada`. T-1104 · REQ-11-13: o institucional.
 export function criarHttpConteudoRepository(clienteHttp: ClienteHttp): ConteudoRepository {
   return {
     paginaInicial: async (): Promise<Result<PaginaInicial, ErroDeConteudo>> => {
@@ -55,6 +58,12 @@ export function criarHttpConteudoRepository(clienteHttp: ClienteHttp): ConteudoR
         return falha(paraErroDeConteudo(`GET ${caminho}`, resultado.erro))
       }
       return paraPolitica(resultado.valor)
+    },
+
+    institucional: async (): Promise<Result<Institucional, ErroDeConteudo>> => {
+      const resultado = await clienteHttp.obter('/institucional', { schema: InstitucionalSchema })
+      if (!resultado.ok) return falha(paraErroDeConteudo('GET /institucional', resultado.erro))
+      return paraInstitucional(resultado.valor)
     },
   }
 }

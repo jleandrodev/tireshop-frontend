@@ -51,6 +51,7 @@ function perguntasDoBloco(bloco: Extract<BlocoDeTexto, { tipo: 'faq' }>) {
         :prefixo-id="`${prefixoId ?? 'bloco'}-${indice}`"
         :nivel-titulo="nivel(indice)"
       />
+      <VideoInstitucional v-else-if="bloco.tipo === 'video'" :video="bloco.video" />
     </template>
   </div>
 </template>
