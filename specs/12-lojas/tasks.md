@@ -236,7 +236,7 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Depende de:** T-1204, T-0105
 - **Decisões:** `CartaoLoja` mostra no `address` só o logradouro (a cidade já está no `h3`), como `partials/loja-cartao.html.j2`; o telefone sai de `formatarTelefone` e o `alt` da foto vem da API. O "Ver a loja" do compacto usa `ts-btn--brand` (amarelo, como no protótipo; não é verde de ação). Os dois cartões são exportados por `layers/lojas/index.ts` (`export { default as … }`): por isso o índice só carrega com o plugin do Vue — teste do projeto "unidade" que precisar de Lojas importa só tipos (ver Pendências).
 
-### [ ] T-1214 · O hub mostra as 5 lojas, os três jeitos de comprar, o mapa e o texto de apoio
+### [x] T-1214 · O hub mostra as 5 lojas, os três jeitos de comprar, o mapa e o texto de apoio — 2026-12-01
 
 - **Requisito:** REQ-12-01, REQ-12-02, REQ-12-03, REQ-12-04, REQ-12-05, REQ-12-06, REQ-12-07
 - **Camada:** ui
@@ -253,8 +253,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `app/pages/lojas/index.vue`, `layers/lojas/ui/components/{HubTresJeitos,HubOndeEstamos}.vue`, `nuxt.config.ts` (routeRules), `tests/e2e/lojas-hub.spec.ts`
 - **Fora do escopo:** busca de loja por CEP.
 - **Depende de:** T-1207, T-1211, T-1212, T-1213, T-0109, T-0113, T-0115, T-0116, T-0117, T-0205, T-0010, módulo 07 (FaixaAvaliacoes)
+- **Decisões:** O hub e o mega menu dividem a busca: `useLojasDoSite()` (chave `lojas`) com `getCachedData` próprio (`reaproveitarDaPagina`) — no SSR o Vue só monta a página depois do `onServerPrefetch` do layout, e o padrão do Nuxt buscaria de novo (o `dedupe` só junta promessas pendentes). A falha é simulada por `?_falha_lojas=500` (plugin 11.lojas.ts, só em dev, mesmo padrão de `_falha_navegacao`). `TextoDeApoio` do kernel ganhou `titulo` opcional (o texto do hub já começa com o próprio `h2`). Sem texto de apoio, o FAQ do hub vem sem o botão de WhatsApp do protótipo (o número do e-commerce é da navegação, e os cartões já têm o WhatsApp de cada loja). `routeRules` de `/lojas`: só o cabeçalho `s-maxage=3600, stale-while-revalidate` (mesma regra do Sobre nós). Hub vazio: "Nenhuma loja para mostrar agora" (`EstadoVazio`).
 
-### [ ] T-1215 · O mega menu e o Sobre nós mostram as cinco lojas com os dados de `GET /lojas`
+### [x] T-1215 · O mega menu e o Sobre nós mostram as cinco lojas com os dados de `GET /lojas` — 2026-12-01
 
 - **Requisito:** REQ-12-26, REQ-12-27
 - **Camada:** ui
@@ -271,8 +272,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `app/layouts/default.vue`, `app/pages/sobre-nos.vue`, `layers/lojas/ui/composables/use-lojas-do-site.ts`, `tests/e2e/lojas-no-site.spec.ts`
 - **Fora do escopo:** mudar o `MegaMenuLojas` (módulo 02) e o `SobreCartaoLoja` (T-1107); a seção de lojas da Home (módulo 09, que usa o mesmo `listarLojas`).
 - **Depende de:** T-1107, T-1108, T-1211, T-1212, T-0205, T-0010
+- **Decisões:** `useLojasDoSite()` busca no servidor (os links das lojas vão no HTML); o layout converte para `LojaDoMenu` e o Sobre nós para `LojaDoSobre`, os dois em `app/`. O cabeçalho `x-dev-chamadas-lojas` (só em dev) prova o pedido único. Na Home, a seção de lojas do módulo 09 (`useLojasDaHome`, só no navegador, chave própria) continua fazendo o próprio pedido: são 2 por página na Home (ver Pendências). `sobre-nos.spec.ts` (CA-11-09) passou a simular a falta de lojas com `?_falha_lojas=500`.
 
-### [ ] T-1216 · `LojaCabecalho` mostra só o que é da loja, e um link para o site
+### [x] T-1216 · `LojaCabecalho` mostra só o que é da loja, e um link para o site — 2026-12-01
 
 - **Requisito:** REQ-12-09
 - **Camada:** ui
@@ -288,8 +290,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaCabecalho.vue`, `LojaCabecalho.spec.ts`
 - **Fora do escopo:** busca, menu e carrinho (não existem na loja).
 - **Depende de:** T-1203, T-0105
+- **Decisões:** O logo é `<a href>` (troca de layout com carga inteira) com a imagem `alt="TireShop Autocenter"` e o link `aria-label` "TireShop, ir para a loja online". O Facebook é o da loja (`contato.facebook`), com o nome "TireShop no Facebook" do protótipo. Ações com `ts-btn--ink`. Nova fábrica `umaLojaDeNovoHamburgo()` (WhatsApp igual ao telefone, agendamento, FAQ sem texto de apoio) para os testes de `ui/`.
 
-### [ ] T-1217 · `LojaRodape` e o botão flutuante usam os contatos da loja
+### [x] T-1217 · `LojaRodape` e o botão flutuante usam os contatos da loja — 2026-12-01
 
 - **Requisito:** REQ-12-20
 - **Camada:** ui
@@ -304,8 +307,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaRodape.vue`, `LojaBotaoWhatsapp.vue`, `LojaRodape.spec.ts`
 - **Fora do escopo:** newsletter e texto fiscal do site (não entram na loja).
 - **Depende de:** T-1203, T-0105
+- **Decisões:** Telefone e WhatsApps no rodapé separados por " · " (protótipo), com `whatsappsAlemDoTelefone()`. O botão flutuante é um componente do contexto (`LojaBotaoWhatsapp`) e não o `BotaoWhatsapp` do kernel, cujo nome acessível não diz "da loja".
 
-### [ ] T-1218 · `LojaBanners` mostra as promoções da loja em carrossel
+### [x] T-1218 · `LojaBanners` mostra as promoções da loja em carrossel — 2026-12-01
 
 - **Requisito:** REQ-12-11
 - **Camada:** ui
@@ -322,8 +326,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaBanners.vue`, `LojaBanners.spec.ts`
 - **Fora do escopo:** banners da Home (módulo 09).
 - **Depende de:** T-1203, T-0111
+- **Decisões:** Mesma marcação de `CarrosselBanners` (Home) sobre o `Carrossel` do kernel, com `data-anterior`/`data-proximo` nas setas (o CSS da faixa posiciona por esses atributos). Sem `imagemCelular`, o `picture` não leva `source`.
 
-### [ ] T-1219 · A abertura escolhe entre introdução clara e hero preto, com o mesmo conteúdo
+### [x] T-1219 · A abertura escolhe entre introdução clara e hero preto, com o mesmo conteúdo — 2026-12-01
 
 - **Requisito:** REQ-12-10, REQ-12-12
 - **Camada:** ui
@@ -340,8 +345,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaAbertura.vue`, `LojaIntroducao.vue`, `LojaHero.vue`, `LojaAbertura.spec.ts`
 - **Fora do escopo:** alturas máximas e cor de fundo (conferidas no e2e da T-1226).
 - **Depende de:** T-1218
+- **Decisões:** `LojaIntroducao` e `LojaHero` repetem a mesma estrutura com classes diferentes (são os dois componentes do protótipo); a legenda da fachada é o logradouro.
 
-### [ ] T-1220 · `LojaCardsDeContato` mostra endereço, horário, telefone e orçamento
+### [x] T-1220 · `LojaCardsDeContato` mostra endereço, horário, telefone e orçamento — 2026-12-01
 
 - **Requisito:** REQ-12-13, REQ-12-21
 - **Camada:** ui
@@ -358,8 +364,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaCardsDeContato.vue`, `LojaCardsDeContato.spec.ts`
 - **Fora do escopo:** colunas por tamanho de tela (e2e da T-1226 e da T-1228).
 - **Depende de:** T-1201, T-1203
+- **Decisões:** Sem decisões além do que a task pede.
 
-### [ ] T-1221 · A vitrine da loja usa a variante de loja do `CardProduto`
+### [x] T-1221 · A vitrine da loja usa a variante de loja do `CardProduto` — 2026-12-01
 
 - **Requisito:** REQ-12-14
 - **Camada:** ui
@@ -376,8 +383,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/catalogo/ui/components/CardProduto.vue`, `CardProduto.loja.spec.ts`, `layers/lojas/ui/components/LojaVitrine.vue`, `LojaVitrine.spec.ts`
 - **Fora do escopo:** link do card para a página do produto no e-commerce (na loja o nome não é link; ver Pendências); carrinho.
 - **Depende de:** T-0313, T-1203
+- **Decisões:** `CardProduto` ganhou `variante` (`site` por padrão) e `linkWhatsapp`; na variante de loja o nome não é link (Pendências). `LojaVitrine` recebe a `Loja` e entrega `produto` e `linkWhatsapp` a um slot com escopo: o Lojas não importa o componente do Catálogo, e a página põe o `CardProduto`. Rótulo do à vista: "N% de desconto em compras na loja" com o `descontoPercentual` da API.
 
-### [ ] T-1222 · Serviços com foto e condições da loja
+### [x] T-1222 · Serviços com foto e condições da loja — 2026-12-01
 
 - **Requisito:** REQ-12-15, REQ-12-18
 - **Camada:** ui
@@ -393,8 +401,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaServicos.vue`, `LojaCondicoes.vue`, `LojaServicos.spec.ts`
 - **Fora do escopo:** agendar um serviço específico.
 - **Depende de:** T-1203
+- **Decisões:** Ícones das condições: `cartao` → `credit-card`, `desconto` → `badge-percent`, `instalacao` → `wrench`; chave desconhecida → `shield-check`.
 
-### [ ] T-1223 · `LojaMarcas` mostra os logos em guias, com Pneus aberto
+### [x] T-1223 · `LojaMarcas` mostra os logos em guias, com Pneus aberto — 2026-12-01
 
 - **Requisito:** REQ-12-16
 - **Camada:** ui
@@ -410,8 +419,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaMarcas.vue`, `LojaMarcas.spec.ts`
 - **Fora do escopo:** página de marca.
 - **Depende de:** T-1202, T-1203, T-0110
+- **Decisões:** `Guias` do kernel ganhou `variante="guias"` (classes `ts-guias*` do protótipo da loja) e `contagem` na guia ("Pneus 5"); sem a variante, o filtro de pneus não muda.
 
-### [ ] T-1224 · `LojaMapa` mostra como chegar, com o mapa só depois do toque
+### [x] T-1224 · `LojaMapa` mostra como chegar, com o mapa só depois do toque — 2026-12-01
 
 - **Requisito:** REQ-12-17
 - **Camada:** ui
@@ -425,8 +435,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaMapa.vue`, `LojaMapa.spec.ts`
 - **Fora do escopo:** rota a partir da localização do cliente.
 - **Depende de:** T-1203, T-0117
+- **Decisões:** Sem decisões além do que a task pede (a capa e o "Abrir no Google Maps" dela vêm da `CapaDeMapa`).
 
-### [ ] T-1225 · O fechamento mostra o texto da liveSEO ou o FAQ da loja
+### [x] T-1225 · O fechamento mostra o texto da liveSEO ou o FAQ da loja — 2026-12-01
 
 - **Requisito:** REQ-12-19
 - **Camada:** ui
@@ -440,8 +451,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaFechamento.vue`, `LojaFechamento.spec.ts`
 - **Fora do escopo:** o `FAQPage` (T-1206, aplicado pela página).
 - **Depende de:** T-1203, T-0109, T-0115
+- **Decisões:** O texto de apoio da loja fica numa seção com `aria-label` "Sobre a loja de <cidade>".
 
-### [ ] T-1226 · A página de loja monta os blocos no layout `loja`
+### [x] T-1226 · A página de loja monta os blocos no layout `loja` — 2026-12-01
 
 - **Requisito:** REQ-12-08, REQ-12-10, REQ-12-12, REQ-12-13, REQ-12-14, REQ-12-22, REQ-12-23
 - **Camada:** ui
@@ -458,8 +470,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `app/layouts/loja.vue`, `app/pages/lojas/[slug].vue`, `layers/lojas/ui/composables/use-loja-da-rota.ts`, `nuxt.config.ts` (routeRules), `tests/e2e/loja.spec.ts`
 - **Fora do escopo:** celular e as outras lojas (T-1228); prova de independência (T-1227).
 - **Depende de:** T-1206, T-1211, T-1212, T-1216, T-1217, T-1219, T-1220, T-1221, T-1222, T-1223, T-1224, T-1225, T-0113
+- **Decisões:** `useLojaDaRota()` usa o mesmo `reaproveitarDaPagina` (layout e página, um pedido só). Falha simulada por `?_falha_loja=500`. O layout `loja` não leva o aviso de cookies do site (fala do carrinho e usa o verde de ação, que não existe na loja). No estado de erro a página mostra o H1 "Loja física TireShop" (um H1 por página) e o layout fica sem cabeçalho e rodapé.
 
-### [ ] T-1227 · A página de loja é independente do e-commerce
+### [x] T-1227 · A página de loja é independente do e-commerce — 2026-12-01
 
 - **Requisito:** REQ-12-08, REQ-12-09, REQ-12-21, REQ-12-24
 - **Camada:** e2e
@@ -476,8 +489,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `tests/e2e/loja-independencia.spec.ts`
 - **Fora do escopo:** o conteúdo do texto da liveSEO (ver Pendências).
 - **Depende de:** T-1226, T-1212
+- **Decisões:** A busca por medida do cabeçalho é `#busca-por-medida`; a regra do link único conta `a[href="/"]`; o filtro de rotas do e-commerce ignora os links dentro de `.ts-seo__corpo` (texto da liveSEO). Também confere que não há `.ts-btn--acao` (verde de ação).
 
-### [ ] T-1228 · As 5 lojas passam no computador e no celular
+### [x] T-1228 · As 5 lojas passam no computador e no celular — 2026-12-01
 
 - **Requisito:** REQ-12-10, REQ-12-11, REQ-12-13, REQ-12-14, REQ-12-15, REQ-12-16, REQ-12-23
 - **Camada:** e2e
@@ -494,6 +508,7 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `tests/e2e/lojas-todas.spec.ts`
 - **Fora do escopo:** regressão visual (módulo 13).
 - **Depende de:** T-1226, T-1227, T-0010
+- **Decisões:** O "arraste" no celular é a rolagem horizontal do trilho (scroll-snap), conferida pelo ponto marcado; o gesto de toque real não é simulado.
 
 ---
 
@@ -516,4 +531,7 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **`BannerLoja.alt`.** O documento de domínio lista `alt` como campo do banner; no contrato ele está dentro de `imagem.alt`. Vale o contrato.
 - **Página de não encontrado da loja.** Sem loja, não há contatos de loja para montar o layout `loja`; o 404 usa a página de não encontrado do site. Confirmar com o cliente.
 - **`layers/lojas/index.ts` exporta os dois cartões (`.vue`).** A T-1213 pede os cartões na API pública. Com isso o índice só carrega onde há o plugin do Vue (Nuxt e projeto "nuxt" do Vitest); um teste do projeto "unidade" que importar valor de `#layers/lojas` falha ao ler o `.vue`. Hoje ninguém faz isso; quem precisar (Home, mega menu, Sobre nós) importa só tipos ou testa no projeto "nuxt". Se incomodar, o líder técnico decide tirar os cartões do índice (o Nuxt já os auto-importa).
-- **Redutores de payload de Lojas sem uso ainda.** `app/plugins/00.payload.ts` já serializa `Loja`, `LojaResumo`, `HubDeLojas`, `Endereco`, `Horario` e `Contato`, mas nenhuma página os usa antes da T-1214 (hub) e da T-1226 (loja): o primeiro e2e dessas páginas é quem confere o caminho de verdade.
+- ~~**Redutores de payload de Lojas sem uso ainda.**~~ Resolvido na T-1214/T-1226: o hub, o mega menu, o Sobre nós e a página de loja atravessam o payload, e os e2e passam.
+- **Dois pedidos de `GET /lojas` na Home.** O mega menu (layout, no servidor) e a seção de lojas da Home (módulo 09, só no navegador, chave `lojas-da-home`) pedem cada um o seu. Unificar exigiria a seção da Home usar `useLojasDoSite()` e sair do servidor já pronta, mudando o comportamento validado no módulo 09 (esqueletos, CA-09-09). Decisão do líder técnico.
+- **Latência do layout.** O mega menu busca `GET /lojas` no servidor em toda página do e-commerce, antes de a página montar (o SSR do Vue espera o pai). Com o mock é desprezível; com a API real, avaliar cache no backend ou buscar o menu só no navegador.
+- **FAQ do hub sem botão de WhatsApp.** Quando o hub não tiver texto de apoio, o FAQ mostra a frase do protótipo sem o botão com o WhatsApp do e-commerce (o hub não tem esse número no contrato).
