@@ -40,6 +40,7 @@ export type FiltrosDeProdutos = {
   runflat?: readonly string[]
   terreno?: readonly string[]
   desenho?: readonly string[]
+  preco?: readonly string[]
   ordem?: string
   pagina?: number
   porPagina?: number
@@ -60,6 +61,52 @@ const ORDENACOES = [
 ] as const
 
 const PADRAO_POR_PAGINA = 12
+
+// T-0806/T-0814 · REQ-08-03 (docs/api/endpoints/catalogo.md: "A faceta de preço devolve faixas
+// prontas"): as faixas de `_base/facetas-fixas.json` (o teste confere que batem), com o valor
+// "min-max" em reais, como o seletor do Comparar pede (`?preco=0-450`). Sem `max`, 99999, como no
+// protótipo. Faixa fechada embaixo e aberta em cima: R$ 450,00 está em "450-550".
+export const FAIXAS_DE_PRECO = [
+  { rotulo: 'Até R$ 450', min: 0, max: 450 },
+  { rotulo: 'R$ 450 a R$ 550', min: 450, max: 550 },
+  { rotulo: 'Acima de R$ 550', min: 550, max: 99999 },
+] as const
+
+function valorDaFaixa(faixa: { readonly min: number; readonly max: number }): string {
+  return `${faixa.min}-${faixa.max}`
+}
+
+function precoEmReais(produto: ProdutoBase): number | undefined {
+  const centavos = produto.preco?.aVista.valor.centavos
+  return centavos === undefined ? undefined : centavos / 100
+}
+
+function naFaixa(produto: ProdutoBase, valor: string): boolean {
+  const [min, max] = valor.split('-').map(Number)
+  const reais = precoEmReais(produto)
+  if (reais === undefined || !Number.isFinite(min) || !Number.isFinite(max)) return false
+  return reais >= min! && reais < max!
+}
+
+function aplicaPreco(
+  produtos: readonly ProdutoBase[],
+  faixas: readonly string[] | undefined,
+): readonly ProdutoBase[] {
+  if (!faixas || faixas.length === 0) return produtos
+  return produtos.filter((produto) => faixas.some((faixa) => naFaixa(produto, faixa)))
+}
+
+function montarFacetaDePreco(produtosParaContar: readonly ProdutoBase[]): Faceta {
+  return {
+    chave: 'preco',
+    rotulo: 'Preço à vista',
+    opcoes: FAIXAS_DE_PRECO.map((faixa) => {
+      const valor = valorDaFaixa(faixa)
+      const total = produtosParaContar.filter((produto) => naFaixa(produto, valor)).length
+      return { valor, rotulo: faixa.rotulo, total }
+    }).filter((opcao) => opcao.total > 0),
+  }
+}
 
 /** Ids com letra/hífen (ex.: "4360-sem-estoque") são fixtures de prova de outro módulo, nunca
  *  entram em listagem — o produto "de verdade" com esse mesmo conteúdo tem um id só numérico. */
@@ -125,9 +172,9 @@ const ROTULO_DA_OPCAO: Record<string, (valor: string, produto: ProdutoBase) => s
 function aplicaFacetas(
   produtos: readonly ProdutoBase[],
   filtros: FiltrosDeProdutos,
-  ignorar?: keyof typeof CHAVE_DA_FACETA,
+  ignorar?: keyof typeof CHAVE_DA_FACETA | 'preco',
 ): readonly ProdutoBase[] {
-  let resultado = produtos
+  let resultado = ignorar === 'preco' ? produtos : aplicaPreco(produtos, filtros.preco)
   for (const chave of Object.keys(CHAVE_DA_FACETA) as (keyof typeof CHAVE_DA_FACETA)[]) {
     if (chave === ignorar) continue
     const valores = filtros[chave]
@@ -169,17 +216,21 @@ function montarFacetas(
   produtosDaCategoria: readonly ProdutoBase[],
   filtros: FiltrosDeProdutos,
 ): Faceta[] {
-  const defs: Array<[keyof typeof CHAVE_DA_FACETA, string]> = [
+  const defs: Array<[keyof typeof CHAVE_DA_FACETA | 'preco', string]> = [
     ['aro', 'Aro'],
     ['medida', 'Medida'],
     ['marca', 'Marca'],
+    ['preco', 'Preço à vista'],
     ['runflat', 'Run flat'],
     ['terreno', 'Tipo de terreno'],
     ['desenho', 'Desenho'],
   ]
-  return defs.map(([chave, rotulo]) =>
-    montarFaceta(aplicaFacetas(produtosDaCategoria, filtros, chave), chave, rotulo),
-  )
+  return defs.map(([chave, rotulo]) => {
+    const paraContar = aplicaFacetas(produtosDaCategoria, filtros, chave)
+    return chave === 'preco'
+      ? montarFacetaDePreco(paraContar)
+      : montarFaceta(paraContar, chave, rotulo)
+  })
 }
 
 function ordenar(
@@ -303,4 +354,39 @@ export function montarRelacionados<T extends ProdutoBase>(
   const outros = candidatos.filter((outro) => outro.departamento.slug !== produto.departamento.slug)
 
   return [...mesmoAro, ...resto, ...outros].slice(0, MAXIMO_DE_RELACIONADOS)
+}
+
+// T-0809 · REQ-08-17 (docs/api/endpoints/catalogo.md, "GET /produtos/comparar"): de 2 a 4 códigos,
+// na ordem pedida; código inexistente é omitido. Fora de 2 a 4, `undefined` (a rota responde 422).
+// Mesma busca de `/produtos/{id}` (`encontrarProduto`): o 4360 sai como na página de produto, sem
+// estoque.
+export const MINIMO_DE_CODIGOS_PARA_COMPARAR = 2
+export const MAXIMO_DE_CODIGOS_PARA_COMPARAR = 4
+
+export function lerCodigosParaComparar(valor: unknown): string[] {
+  const texto = Array.isArray(valor) ? valor.join(',') : typeof valor === 'string' ? valor : ''
+  return [
+    ...new Set(
+      texto
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean),
+    ),
+  ]
+}
+
+export function montarComparacao<T extends { readonly id: string }>(
+  produtos: readonly T[],
+  ids: readonly string[],
+): T[] | undefined {
+  if (
+    ids.length < MINIMO_DE_CODIGOS_PARA_COMPARAR ||
+    ids.length > MAXIMO_DE_CODIGOS_PARA_COMPARAR
+  ) {
+    return undefined
+  }
+  return ids.flatMap((id) => {
+    const produto = encontrarProduto(produtos, id)
+    return produto ? [produto] : []
+  })
 }
