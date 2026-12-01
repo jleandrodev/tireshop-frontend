@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest'
-import { formatarData } from './datas'
+import { formatarData, formatarDataCurta } from './datas'
 import { formatarNumero, plural } from './numeros'
 import {
   formatarNumeroDeWhatsapp,
@@ -31,6 +31,22 @@ describe('formatarData', () => {
 
   test('data que não existe devolve o texto original, sem lançar', () => {
     expect(formatarData('2026-02-30')).toBe('2026-02-30')
+  })
+})
+
+describe('formatarDataCurta', () => {
+  test.each(['UTC', 'America/Sao_Paulo', 'Pacific/Kiritimati'])(
+    '"2026-08-03" vira "03/08/2026", no fuso %s',
+    (fuso) => {
+      const fusoOriginal = process.env.TZ
+      process.env.TZ = fuso
+      expect(formatarDataCurta('2026-08-03')).toBe('03/08/2026')
+      process.env.TZ = fusoOriginal
+    },
+  )
+
+  test('data que não existe devolve o texto original, sem lançar', () => {
+    expect(formatarDataCurta('2026-02-30')).toBe('2026-02-30')
   })
 })
 

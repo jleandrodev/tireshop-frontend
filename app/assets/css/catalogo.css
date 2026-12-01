@@ -204,6 +204,11 @@
 .ts-avaliacao__estrelas { grid-area: estrelas; }
 .ts-avaliacao__texto { grid-area: texto; color: var(--ts-text); }
 .ts-avaliacoes__mais { margin-top: var(--ts-s-4); }
+/* T-0709/T-0711 (módulo 07): o "Ver mais" com a mensagem de erro ao lado, e os esqueletos da seção */
+.ts-avaliacoes__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ts-s-3); margin-top: var(--ts-s-4); }
+.ts-avaliacoes__acoes .ts-avaliacoes__mais { margin-top: 0; }
+.ts-avaliacoes__erro { padding: var(--ts-s-2) var(--ts-s-3); border-left: 3px solid var(--ts-ink); background: var(--ts-surface-2); font-size: var(--ts-fs-sm); color: var(--ts-ink); }
+.ts-avaliacoes__esqueletos-depoimentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ts-s-4); }
 .ts-grade-produtos--4 > :nth-child(n+5) { display: none; }
 /* T-0427: "Ver todos os…" do Veja também é item flex da cabeça da seção; alvo de 44px (T-0431) */
 .ts-secao__cabeca > .ts-link { display: inline-flex; align-items: center; min-height: var(--ts-tap); }
