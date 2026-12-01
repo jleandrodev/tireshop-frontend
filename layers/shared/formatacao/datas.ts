@@ -34,3 +34,16 @@ export function formatarData(iso: string, opcoes?: { ano?: boolean }): string {
     timeZone: 'UTC',
   }).format(data)
 }
+
+/** T-0709 (módulo 07): "03/08/2026" — a data curta das avaliações. Entrada inválida: o texto original. */
+export function formatarDataCurta(iso: string): string {
+  const data = dataUtcValida(iso)
+  if (!data) return iso
+
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(data)
+}

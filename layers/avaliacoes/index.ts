@@ -1,4 +1,17 @@
 // API pública do contexto "avaliacoes" (ADR 0002): o único caminho de import permitido de fora desta
-// layer (tests/infra/arquitetura.spec.ts reprova import de caminho interno). Fica vazia até a
-// primeira task do módulo dono reexportar algo daqui.
-export {}
+// layer (tests/infra/arquitetura.spec.ts reprova import de caminho interno).
+export * from './domain/nota'
+export * from './domain/avaliacao'
+export * from './domain/resumo-avaliacoes'
+export * from './domain/fatia-de-avaliacoes'
+export * from './domain/portas'
+export * from './application/obter-resumo-da-loja'
+export * from './application/obter-resumo-do-produto'
+export * from './application/listar-avaliacoes-do-produto'
+export * from './application/__falsos__/avaliacoes-gateway-falso'
+export * from './adapters/http/avaliacoes.schema'
+export * from './adapters/http/avaliacoes.mapper'
+export * from './adapters/http/http-avaliacoes-gateway'
+export * from './ui/composables/use-avaliacoes'
+export * from './ui/composables/use-avaliacoes-do-produto'
+export * from './ui/composables/use-resumo-da-loja'

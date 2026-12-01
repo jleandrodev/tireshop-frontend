@@ -38,6 +38,10 @@ describe('Produto: galeria e selos', () => {
     expect(umProduto().temAvaliacao()).toBe(true)
     expect(umProduto({ nota: undefined, totalAvaliacoes: undefined }).temAvaliacao()).toBe(false)
   })
+
+  test('temAvaliacao() é falso com total 0, mesmo com nota (CA-07-07)', () => {
+    expect(umProduto({ nota: 5, totalAvaliacoes: 0 }).temAvaliacao()).toBe(false)
+  })
 })
 
 describe('Produto: frase dos índices', () => {

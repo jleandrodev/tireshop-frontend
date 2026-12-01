@@ -204,8 +204,10 @@ export class Produto {
     return this.originalDe !== undefined
   }
 
+  // T-0711 · CA-07-07 (módulo 07): `{ nota, total: 0 }` também é "sem avaliação" — sem estrelas
+  // no título, sem âncora e sem seção.
   temAvaliacao(): boolean {
-    return this.nota !== undefined
+    return this.nota !== undefined && (this.totalAvaliacoes ?? 0) > 0
   }
 
   /** "Índice 91V: até 615 kg por pneu e 240 km/h"; sem um dos dois índices, nada. */
