@@ -1,9 +1,9 @@
-import { falha, ok, type HtmlSeguro, type Result } from '#layers/shared'
+import { falha, ok, type HtmlSeguro, type Imagem, type Result } from '#layers/shared'
 import type { PerguntaFrequente } from './pagina-inicial'
 
 // T-1001 · REQ-10-04, REQ-10-05 (docs/domain/conteudo.md): o corpo editorial das políticas (e,
 // no módulo 11, do Sobre nós) é uma lista de blocos, na ordem de exibição. União fechada por
-// `tipo`: a tela trata cada caso, e um tipo novo só entra com task (o `video` é da T-1101). Todo
+// `tipo`: a tela trata cada caso, e um tipo novo só entra com task (o `video` veio na T-1101). Todo
 // HTML chega como `HtmlSeguro` (a lista branca roda no adaptador); o texto nunca é alterado aqui.
 
 export type NivelDeTitulo = 2 | 3
@@ -24,8 +24,21 @@ export type BlocoAviso = { readonly tipo: 'aviso'; readonly html: HtmlSeguro }
 
 export type BlocoFaq = { readonly tipo: 'faq'; readonly itens: readonly PerguntaFrequente[] }
 
+// T-1101 · REQ-11-04: o vídeo do Sobre nós — só YouTube; a capa é a imagem mostrada antes do
+// toque (o player só carrega depois, ADR 0012).
+export type Video = {
+  readonly id: string
+  readonly provedor: 'youtube'
+  readonly titulo: string
+  /** `null`: sem canal na legenda. */
+  readonly canal: string | null
+  readonly capa: Imagem
+}
+
+export type BlocoVideo = { readonly tipo: 'video'; readonly video: Video }
+
 export type BlocoDeTexto =
-  BlocoParagrafo | BlocoTitulo | BlocoLista | BlocoPassos | BlocoAviso | BlocoFaq
+  BlocoParagrafo | BlocoTitulo | BlocoLista | BlocoPassos | BlocoAviso | BlocoFaq | BlocoVideo
 
 export type TipoDeBloco = BlocoDeTexto['tipo']
 

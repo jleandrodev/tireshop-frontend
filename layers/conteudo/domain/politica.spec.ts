@@ -46,9 +46,10 @@ describe('Politica', () => {
     expect(Object.isFrozen(politica.blocos)).toBe(true)
   })
 
-  test('BlocoDeTexto é uma união fechada de paragrafo, titulo, lista, passos, aviso e faq', () => {
+  // T-1101: a união ganhou o `video` (Sobre nós); continua fechada.
+  test('BlocoDeTexto é uma união fechada de paragrafo, titulo, lista, passos, aviso, faq e video', () => {
     expectTypeOf<TipoDeBloco>().toEqualTypeOf<
-      'paragrafo' | 'titulo' | 'lista' | 'passos' | 'aviso' | 'faq'
+      'paragrafo' | 'titulo' | 'lista' | 'passos' | 'aviso' | 'faq' | 'video'
     >()
     // @ts-expect-error tipo fora da união
     const desconhecido: BlocoDeTexto = { tipo: 'tabela', linhas: [] }
