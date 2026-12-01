@@ -110,10 +110,12 @@ test('CA-11-06: Estoque em duas colunas e 3 fotos carregadas', async ({ page }) 
   }
 })
 
+// T-1215: desde que as lojas vêm de `GET /lojas`, "sem lojas" é a falha simulada no servidor
+// (`?_falha_lojas=500`, plugin 11.lojas.ts).
 test('CA-11-09: sem lojas, a seção mostra o texto de apoio e "Ver todas as lojas" para /lojas', async ({
   page,
 }) => {
-  const resposta = await abrir(page)
+  const resposta = await abrir(page, '/sobre-nos?_falha_lojas=500')
 
   expect(resposta?.status()).toBe(200)
   const secao = page.getByRole('region', { name: 'Lojas físicas' })
