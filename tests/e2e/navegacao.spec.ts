@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { conferirInvariantes } from './_invariantes'
+import { carregarImagensPreguicosas, conferirInvariantes } from './_invariantes'
 
 // T-0219 · REQ-02-02, 05, 06, 09..12, 14, 15, 18: a moldura do site, no computador (1440px),
 // contra o mock. A celular fica em `navegacao-celular.spec.ts` — telas bastante diferentes
@@ -172,6 +172,8 @@ test.describe('moldura do site: computador', () => {
     test.slow()
     await page.goto('/')
     await page.waitForLoadState('networkidle')
+    // T-0915: a Home tem conteúdo abaixo da dobra desde o módulo 09.
+    await carregarImagensPreguicosas(page)
     await expect(conferirInvariantes(page)).resolves.toBeUndefined()
 
     await page.locator('.ts-mega summary', { hasText: 'Departamentos' }).click()

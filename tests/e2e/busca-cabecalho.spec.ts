@@ -20,7 +20,7 @@ test.describe('busca por medida do cabeçalho', () => {
     await page.waitForLoadState('networkidle')
 
     await page.locator('#busca-por-medida').fill('225 45 17')
-    await page.getByRole('button', { name: 'Buscar' }).click()
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click()
 
     await expect(page).toHaveURL('/c/225-45-r17')
   })

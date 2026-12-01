@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { conferirInvariantes } from './_invariantes'
+import { carregarImagensPreguicosas, conferirInvariantes } from './_invariantes'
 
 // T-0219 · REQ-02-02, 05, 06, 09..12, 14, 15, 18: a moldura do site, no celular (390px), contra
 // o mock. O computador fica em `navegacao.spec.ts` — mega menu vs. gaveta são telas diferentes
@@ -151,8 +151,12 @@ test.describe('moldura do site: celular', () => {
   test('conferirInvariantes(page) passa com a gaveta fechada e com ela aberta', async ({
     page,
   }) => {
+    // T-0915: a Home tem conteúdo abaixo da dobra desde o módulo 09 — carregar as imagens e
+    // conferir a página inteira duas vezes passa dos 30 s padrão.
+    test.slow()
     await page.goto('/')
     await page.waitForLoadState('networkidle')
+    await carregarImagensPreguicosas(page)
     await expect(conferirInvariantes(page)).resolves.toBeUndefined()
 
     await page.getByRole('button', { name: 'Abrir menu' }).click()
