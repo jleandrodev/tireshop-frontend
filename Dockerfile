@@ -51,7 +51,7 @@ EXPOSE 3000 24678 9323
 CMD ["pnpm", "dev"]
 
 # ------------------------------------------------------------------------ handoff
-FROM python:3.13-slim AS handoff
+FROM python:3.15-slim AS handoff
 COPY scripts/handoff/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 WORKDIR /app
