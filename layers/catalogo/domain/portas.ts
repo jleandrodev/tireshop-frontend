@@ -1,4 +1,4 @@
-import type { ErroDeContrato, ErroDeRede, Result, Slug } from '#layers/shared'
+import type { ErroDeContrato, ErroDeRede, ErroDeValidacao, Result, Slug } from '#layers/shared'
 import type { Categoria } from './categoria'
 import type { CriterioDeListagem, Ordenacao } from './criterio-de-listagem'
 import type { Faceta } from './faceta'
@@ -35,12 +35,18 @@ export type ListaDeProdutos = {
   readonly ordenacoes: readonly OpcaoDeOrdenacao[]
 }
 
+// T-0805/T-0807 · REQ-08-17: `GET /produtos/comparar` responde 422 fora de 2 a 4 códigos — o caso
+// de uso nunca deixa chegar lá, mas a porta diz o que a API pode devolver.
+export type ErroDaComparacao = ErroDeCatalogo | ErroDeValidacao
+
 // T-0403/T-0404 · REQ-04-17, REQ-04-24: `obter` e `relacionados` entram com a página de produto;
-// `porIds` continua esperando o Comparar (módulo 08).
+// `porIds` (T-0805), com o Comparar: devolve os que existem, na ordem que a API mandar (código
+// inexistente é omitido, não é erro).
 export type ProdutoRepository = {
   listar: (criterio: CriterioDeListagem) => Promise<Result<ListaDeProdutos, ErroDeCatalogo>>
   obter: (id: string) => Promise<Result<Produto, ProdutoNaoEncontrado | ErroDeCatalogo>>
   relacionados: (id: string) => Promise<Result<readonly ProdutoResumo[], ErroDeCatalogo>>
+  porIds: (ids: readonly string[]) => Promise<Result<readonly Produto[], ErroDaComparacao>>
 }
 
 export type CategoriaNaoEncontrada = {
@@ -56,4 +62,12 @@ export type CategoriaRepository = {
 export type BuscaPneuGateway = {
   obterOpcoesDeMedida: () => Promise<Result<OpcoesDeMedida, ErroDeCatalogo>>
   obterVeiculos: (filtro?: FiltroDeVeiculo) => Promise<Result<OpcoesDeVeiculo, ErroDeCatalogo>>
+}
+
+// T-0808 · REQ-08-02 (ADR 0007): a escolha do Comparar sobrevive à navegação na sessão do
+// navegador. Só códigos de produto; nada pessoal. Síncrona e sem erro: armazenamento ausente ou
+// bloqueado vale como vazio.
+export type ComparacaoStore = {
+  ler: () => readonly string[]
+  gravar: (ids: readonly string[]) => void
 }
