@@ -19,6 +19,17 @@ function lintPassa(): boolean {
   }
 }
 
+// T-1212: só o arquivo de prova, não o projeto inteiro — o caso é o import dele, e um `pnpm lint`
+// completo por caso deixaria a suíte lenta sem provar nada a mais.
+function lintDoArquivoPassa(caminhoRelativo: string): boolean {
+  try {
+    execFileSync('pnpm', ['exec', 'eslint', caminhoRelativo], { cwd: raiz, stdio: 'pipe' })
+    return true
+  } catch {
+    return false
+  }
+}
+
 function escrever(caminhoRelativo: string, conteudo: string): string {
   const caminho = join(raiz, caminhoRelativo)
   mkdirSync(dirname(caminho), { recursive: true })
@@ -106,6 +117,35 @@ describe('arquitetura: a regra de dependência entre camadas e contextos é veri
     )
 
     expect(lintPassa()).toBe(true)
+  }, 30_000)
+
+  // T-1212 · REQ-12-24 (ADR 0009): Lojas não enxerga o e-commerce, nem pela API pública.
+  test.each([
+    ['~~/layers/carrinho', 'carrinho'],
+    ['#layers/entrega', 'entrega'],
+    ['../../conteudo', 'conteudo'],
+    ['~~/layers/carrinho/index', 'carrinho-index'],
+  ])(
+    'layers/lojas/ reprova importar %s, mesmo pela API pública',
+    (origem, nome) => {
+      const arquivo = `layers/lojas/application/_prova-${nome}.ts`
+      prova(arquivo, `import { x } from '${origem}'\nexport const resultado = x\n`)
+
+      expect(lintDoArquivoPassa(arquivo)).toBe(false)
+    },
+    30_000,
+  )
+
+  test('layers/lojas/ aprova importar a API pública do Catálogo', () => {
+    const arquivo = 'layers/lojas/adapters/http/_prova-catalogo.ts'
+    prova(
+      arquivo,
+      "import { lerProdutoResumo } from '#layers/catalogo'\n" +
+        "import type { ProdutoResumo } from '~~/layers/catalogo/index'\n" +
+        'export const resultado: [typeof lerProdutoResumo, ProdutoResumo?] = [lerProdutoResumo]\n',
+    )
+
+    expect(lintDoArquivoPassa(arquivo)).toBe(true)
   }, 30_000)
 
   test('aprova a estrutura vazia criada nesta task', () => {

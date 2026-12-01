@@ -21,6 +21,14 @@ const CONTEXTOS = [
   'relacionamento',
 ]
 
+// T-1212 · REQ-12-24 (ADR 0009, docs/domain/context-map.md): contexto que não pode depender de
+// outro **nem pela API pública**. Lojas é independente do e-commerce: não conhece Carrinho, Entrega
+// nem Conteúdo (a navegação do site). Do Catálogo, só o que a API pública expõe para a vitrine.
+/** @type {Record<string, string[]>} */
+const CONTEXTOS_PROIBIDOS = {
+  lojas: ['carrinho', 'entrega', 'conteudo'],
+}
+
 const GRUPO_ADAPTERS = ['**/adapters/**', '**/adapters']
 const GRUPO_UI = ['**/ui/**', '**/ui']
 
@@ -41,6 +49,11 @@ const regrasDeLayers = CONTEXTOS.flatMap((ctx) =>
       `**/${outro}/**`,
       `!**/${outro}/index`,
     ])
+    // Num padrão à parte: a negação `!**/carrinho/index` do padrão acima não reabre o que é proibido.
+    const grupoProibido = (CONTEXTOS_PROIBIDOS[ctx] ?? []).flatMap((outro) => [
+      `**/${outro}`,
+      `**/${outro}/**`,
+    ])
     return {
       files: [`layers/${ctx}/${pasta}/**/*.{ts,vue}`],
       rules: {
@@ -54,6 +67,14 @@ const regrasDeLayers = CONTEXTOS.flatMap((ctx) =>
                 message:
                   'De outro contexto, só o layers/<ctx>/index.ts público; de dentro desta camada, nada de adapters/ nem ui/ onde não cabe (docs/architecture.md).',
               },
+              ...(grupoProibido.length > 0
+                ? [
+                    {
+                      group: grupoProibido,
+                      message: `O contexto "${ctx}" não depende de ${CONTEXTOS_PROIBIDOS[ctx].join(', ')}, nem pela API pública (ADR 0009, docs/domain/context-map.md).`,
+                    },
+                  ]
+                : []),
             ],
           },
         ],
