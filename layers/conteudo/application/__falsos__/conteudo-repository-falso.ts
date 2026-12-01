@@ -1,19 +1,48 @@
 import { falha, ok, type Result } from '#layers/shared'
 import { umaPaginaInicial } from '../../domain/__fabricas__/pagina-inicial'
+import {
+  osResumosDePoliticas,
+  umaPolitica,
+  umaPoliticaDeGarantia,
+  umaPoliticaDePerguntasFrequentes,
+} from '../../domain/__fabricas__/politica'
+import type { ResumoDePolitica } from '../../domain/menu-de-politicas'
 import type { PaginaInicial } from '../../domain/pagina-inicial'
-import type { ConteudoRepository, ErroDeConteudo } from '../../domain/portas'
+import type { Politica } from '../../domain/politica'
+import {
+  paginaNaoEncontrada,
+  type ConteudoRepository,
+  type ErroDeConteudo,
+  type PaginaNaoEncontrada,
+} from '../../domain/portas'
 
 // T-0901 (docs/testing.md, "Portas falsas"): em memória. Por padrão responde a Home de
 // `home.json` (a fábrica); conta as chamadas, para quem precisa provar que buscou uma vez só.
+// T-1003: as políticas — por padrão os 8 resumos de `politicas.json` e três páginas (trocas,
+// garantia, perguntas frequentes); slug que não está lá vira `PaginaNaoEncontrada`. Cada método
+// prepara o próprio sucesso e a própria falha, independentes.
 export type ConteudoRepositoryFalso = ConteudoRepository & {
   programarSucesso: (pagina: PaginaInicial) => void
   programarFalha: (erro: ErroDeConteudo) => void
-  readonly chamadas: { total: number }
+  programarPoliticas: (resumos: ResumoDePolitica[]) => void
+  programarFalhaDasPoliticas: (erro: ErroDeConteudo) => void
+  programarPolitica: (politica: Politica) => void
+  programarFalhaDaPolitica: (erro: ErroDeConteudo) => void
+  /** `total`: chamadas a `paginaInicial` (T-0901); as das políticas são contadas à parte. */
+  readonly chamadas: { total: number; politicas: number; politica: string[] }
 }
 
 export function criarConteudoRepositoryFalso(): ConteudoRepositoryFalso {
   let resposta: Result<PaginaInicial, ErroDeConteudo> = ok(umaPaginaInicial())
-  const chamadas = { total: 0 }
+  let respostaDasPoliticas: Result<ResumoDePolitica[], ErroDeConteudo> = ok(osResumosDePoliticas())
+  const paginas = new Map<string, Politica>(
+    [umaPolitica(), umaPoliticaDeGarantia(), umaPoliticaDePerguntasFrequentes()].map((politica) => [
+      politica.slug,
+      politica,
+    ]),
+  )
+  let falhaDaPolitica: ErroDeConteudo | undefined
+  const chamadas = { total: 0, politicas: 0, politica: [] as string[] }
 
   return {
     chamadas,
@@ -23,9 +52,32 @@ export function criarConteudoRepositoryFalso(): ConteudoRepositoryFalso {
     programarFalha: (erro) => {
       resposta = falha(erro)
     },
+    programarPoliticas: (resumos) => {
+      respostaDasPoliticas = ok(resumos)
+    },
+    programarFalhaDasPoliticas: (erro) => {
+      respostaDasPoliticas = falha(erro)
+    },
+    programarPolitica: (politica) => {
+      paginas.set(politica.slug, politica)
+      falhaDaPolitica = undefined
+    },
+    programarFalhaDaPolitica: (erro) => {
+      falhaDaPolitica = erro
+    },
     paginaInicial: async () => {
       chamadas.total += 1
       return resposta
+    },
+    politicas: async () => {
+      chamadas.politicas += 1
+      return respostaDasPoliticas
+    },
+    politica: async (slug): Promise<Result<Politica, PaginaNaoEncontrada | ErroDeConteudo>> => {
+      chamadas.politica.push(slug.valor)
+      if (falhaDaPolitica) return falha(falhaDaPolitica)
+      const politica = paginas.get(slug.valor)
+      return politica ? ok(politica) : falha(paginaNaoEncontrada(slug.valor))
     },
   }
 }
