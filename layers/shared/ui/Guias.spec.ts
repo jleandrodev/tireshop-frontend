@@ -120,4 +120,27 @@ describe('Guias', () => {
     expect(wrapper.html()).toContain('Painel aro')
     expect(wrapper.html()).toContain('Painel veículo')
   })
+
+  test('T-1223: variante "guias" usa as classes ts-guias* e mostra a contagem junto do rótulo', async () => {
+    const wrapper = await mountSuspended(Guias, {
+      props: {
+        guias: [
+          { id: 'pneus', rotulo: 'Pneus', contagem: 5 },
+          { id: 'freios', rotulo: 'Freios', contagem: 14 },
+        ],
+        ariaLabel: 'Tipos de marca',
+        guiaInicial: 'pneus',
+        variante: 'guias',
+      },
+      slots: { pneus: '<p>Pneus</p>', freios: '<p>Freios</p>' },
+    })
+
+    expect(wrapper.find('.ts-guias [role="tablist"]').classes()).toContain('ts-guias__lista')
+    const tabs = wrapper.findAll('[role="tab"]')
+    expect(tabs[0]!.classes()).toContain('ts-guias__guia')
+    expect(tabs.map((tab) => tab.text().replace(/\s+/g, ' '))).toEqual(['Pneus 5', 'Freios 14'])
+    expect(tabs[0]!.get('.ts-guias__n').text()).toBe('5')
+    expect(wrapper.findAll('[role="tabpanel"]')[0]!.classes()).toContain('ts-guias__painel')
+    expect(wrapper.find('.ts-abas').exists()).toBe(false)
+  })
 })
