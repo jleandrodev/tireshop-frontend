@@ -114,3 +114,97 @@ describe('Carrossel', () => {
     expect(wrapper.text()).toBe('')
   })
 })
+
+// T-0907/T-0910/T-0911/T-0912 (módulo 09): o mesmo carrossel com a marcação de cada bloco da Home.
+describe('Carrossel: variações da Home', () => {
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn()
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  test('rótulos das setas, tag e classes do trilho e do item vêm por prop', async () => {
+    const wrapper = await montar({
+      rotuloAnterior: 'Loja anterior',
+      rotuloProximo: 'Próxima loja',
+      tagTrilho: 'ol',
+      classeTrilho: 'ts-lojas',
+      classeControles: 'ts-carrossel__controles ts-lojas__controles',
+    })
+
+    expect(wrapper.find('ol.ts-lojas').exists()).toBe(true)
+    expect(wrapper.findAll('ol.ts-lojas > li')).toHaveLength(3)
+    expect(wrapper.find('.ts-lojas__controles button[aria-label="Loja anterior"]').exists()).toBe(
+      true,
+    )
+    expect(wrapper.find('button[aria-label="Próxima loja"]').exists()).toBe(true)
+  })
+
+  test('com o trilho em div, os itens são div e recebem os atributos por índice', async () => {
+    const wrapper = await montar({
+      tagTrilho: 'div',
+      classeTrilho: 'ts-banner__trilho',
+      classeItem: 'ts-banner__slide',
+      atributosDoItem: (indice: number) => ({ role: 'group', 'aria-label': `${indice + 1} de 3` }),
+    })
+
+    const slides = wrapper.findAll('div.ts-banner__trilho > div.ts-banner__slide')
+    expect(slides).toHaveLength(3)
+    expect(slides[1]!.attributes('role')).toBe('group')
+    expect(slides[1]!.attributes('aria-label')).toBe('2 de 3')
+  })
+
+  test('o encaixe "controles" substitui as setas e recebe irPara e o índice atual', async () => {
+    const wrapper = await mountSuspended(Carrossel, {
+      props: { slides: SLIDES },
+      slots: {
+        slide: '<template #slide="{ slide }">{{ slide }}</template>',
+        controles:
+          '<template #controles="{ irPara, indiceAtual, total }"><button class="ir" @click="irPara(2)">{{ indiceAtual }}/{{ total }}</button></template>',
+      },
+    })
+
+    expect(wrapper.find('button[aria-label="Anterior"]').exists()).toBe(false)
+    expect(wrapper.get('button.ir').text()).toBe('0/3')
+    await wrapper.get('button.ir').trigger('click')
+    expect(wrapper.get('button.ir').text()).toBe('2/3')
+  })
+
+  test('com controlesAntes, os controles vêm antes do trilho', async () => {
+    const wrapper = await mountSuspended(Carrossel, {
+      props: { slides: SLIDES, controlesAntes: true },
+      slots: {
+        slide: '<template #slide="{ slide }">{{ slide }}</template>',
+        controles: '<template #controles><div class="cabeca" /></template>',
+      },
+    })
+
+    const filhos = [...wrapper.get('.ts-carrossel').element.children]
+    expect(filhos[0]!.classList.contains('cabeca')).toBe(true)
+    expect(filhos[1]!.tagName).toBe('UL')
+  })
+
+  test('o índice acompanha a rolagem do trilho (arraste ou teclado)', async () => {
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
+      fn(0)
+      return 0
+    })
+    const wrapper = await montar({ comPontos: true })
+    const trilho = wrapper.get('ul').element
+    const itens = wrapper.findAll('.ts-carrossel__item')
+    for (const item of itens) {
+      vi.spyOn(item.element, 'getBoundingClientRect').mockReturnValue({ width: 300 } as DOMRect)
+    }
+    Object.defineProperty(trilho, 'scrollWidth', { value: 900, configurable: true })
+    Object.defineProperty(trilho, 'clientWidth', { value: 300, configurable: true })
+    trilho.scrollLeft = 300
+
+    trilho.dispatchEvent(new Event('scroll'))
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.findAll('.ts-carrossel__ponto')[1]!.attributes('aria-current')).toBe('true')
+    expect(wrapper.get('button[aria-label="Anterior"]').attributes('disabled')).toBeUndefined()
+  })
+})
