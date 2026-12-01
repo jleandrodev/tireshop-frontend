@@ -88,6 +88,7 @@ describe('FormularioNewsletter', () => {
           chamadas += 1
           resolver = () => resolve({ ok: true, valor: { mensagem: 'ok' } })
         }),
+      pedirAviso: async () => ({ ok: true, valor: { mensagem: 'ok' } }),
     }
     const wrapper = await montar(gateway)
 

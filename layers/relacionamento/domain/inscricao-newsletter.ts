@@ -1,11 +1,10 @@
 import { falha, ok, type CampoInvalido, type Result } from '#layers/shared'
-import { Email } from './email'
+import { Email, MENSAGEM_EMAIL_INVALIDO } from './email'
 import { Telefone } from './telefone'
 
 // T-0214 · REQ-02-12 (docs/domain/relacionamento.md, R2-22): e-mail obrigatório, WhatsApp
 // opcional — mas se vier preenchido, precisa ser um `Telefone` válido. A falha usa `CampoInvalido`
 // (do kernel): a tela sabe em qual campo mostrar a mensagem.
-const MENSAGEM_EMAIL_INVALIDO = 'Digite um e-mail válido, como nome@exemplo.com.br.'
 const MENSAGEM_WHATSAPP_INVALIDO = 'Digite o WhatsApp com DDD: 10 ou 11 números.'
 
 export class InscricaoNewsletter {
