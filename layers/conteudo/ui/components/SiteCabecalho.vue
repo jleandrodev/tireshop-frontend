@@ -65,6 +65,7 @@ function rotuloDoCarrinho(quantidade: number): string {
           type="button"
           class="ts-header__acao ts-header__carrinho"
           :aria-label="rotuloDoCarrinho(quantidadeNoCarrinho)"
+          aria-haspopup="dialog"
           @click="emit('abrir-carrinho')"
         >
           <Icone nome="shopping-cart" />

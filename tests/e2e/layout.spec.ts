@@ -42,7 +42,9 @@ test.describe('layout padrão: a moldura de /', () => {
     await expect(page.locator('#conteudo')).toBeFocused()
   })
 
-  test('o layout expõe os lugares "faixa" e "minicart", vazios por enquanto', async ({ page }) => {
+  test('o layout expõe o lugar "faixa", vazio por enquanto (o minicart entrou na T-0611)', async ({
+    page,
+  }) => {
     await page.goto('/')
 
     // `app/layouts/default.vue` tem os dois `<slot>` nomeados, sem conteúdo (T-0210 preenche

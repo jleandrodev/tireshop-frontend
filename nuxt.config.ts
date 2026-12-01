@@ -14,6 +14,9 @@ export default defineNuxtConfig({
     public: {
       apiBase: '/api/mock',
       apiTempoLimiteMs: 8000,
+      // T-0609: a página do carrinho e o checkout são do cliente (fora da entrega); falta ele
+      // dizer a URL (Pendências do módulo 06). NUXT_PUBLIC_URL_DO_CARRINHO troca sem build.
+      urlDoCarrinho: '/carrinho',
     },
   },
   // T-0005 (REQ-00-04, ADR 0006): tokens, fontes e componentes do protótipo, em toda página. As

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { resolverRota } from '~~/layers/shared'
 import { useBuscaPneu } from '~~/layers/catalogo'
+import { useCarrinho } from '~~/layers/carrinho'
 
 // T-0205..T-0218 · REQ-02-02 (RNF-01, RNF-02): a moldura do site, nesta ordem — link "Pular para
 // o conteúdo", cabeçalho, main#conteudo, lugar da faixa de avaliações, rodapé, botão do
@@ -29,17 +30,33 @@ const mensagemDeErroDaBusca = ref<string>()
 function aoBuscar(texto: string): void {
   mensagemDeErroDaBusca.value = buscarPorTexto(texto)
 }
+
+// T-0611 · REQ-06-11, REQ-06-12, REQ-06-14, REQ-06-15: o carrinho entra só neste layout (o layout
+// `loja` não importa o contexto Carrinho). A contagem e o minicart vêm de `useCarrinho`, que lê
+// o carrinho no navegador, ao montar: o HTML do servidor sai sem número e sem chamar /carrinho.
+// "Buscar pela medida" fecha o minicart e leva o foco ao campo Largura do filtro da página ou,
+// sem filtro, à busca do cabeçalho. O foco vai depois do `close` do diálogo, que devolve o foco a
+// quem abriu (evento assíncrono): por isso o `setTimeout`.
+const carrinho = useCarrinho()
+
+function buscarPelaMedida(): void {
+  carrinho.fechar()
+  setTimeout(() => {
+    const alvo = document.getElementById('m-largura') ?? document.getElementById('busca-por-medida')
+    alvo?.focus()
+  }, 0)
+}
 </script>
 
 <template>
   <a href="#conteudo" class="ts-skip">Pular para o conteúdo</a>
-  <!-- T-0206/T-0208: a contagem real do carrinho e a lista de lojas são dos módulos 06 e 12
-       (fora do escopo até lá). -->
+  <!-- T-0208: a lista de lojas é do módulo 12 (fora do escopo até lá). -->
   <SiteCabecalho
-    :quantidade-no-carrinho="0"
+    :quantidade-no-carrinho="carrinho.quantidade.value"
     :lojas="[]"
     :mensagem-de-erro-da-busca="mensagemDeErroDaBusca"
     @buscar="aoBuscar"
+    @abrir-carrinho="carrinho.abrir()"
   />
   <main id="conteudo" tabindex="-1">
     <slot />
@@ -51,5 +68,17 @@ function aoBuscar(texto: string): void {
     </template>
   </SiteRodape>
   <AvisoCookies />
-  <slot name="minicart" />
+  <Minicart
+    :aberto="carrinho.aberto.value"
+    :carrinho="carrinho.carrinho.value"
+    :estado="carrinho.estado.value"
+    :aviso="carrinho.aviso.value"
+    :erro="carrinho.erro.value"
+    :atualizando="carrinho.atualizando.value"
+    @fechar="carrinho.fechar()"
+    @alterar="carrinho.alterar"
+    @remover="carrinho.remover"
+    @buscar-pela-medida="buscarPelaMedida"
+    @tentar="carrinho.carregar()"
+  />
 </template>

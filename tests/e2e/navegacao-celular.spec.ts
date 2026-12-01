@@ -86,7 +86,7 @@ test.describe('moldura do site: celular', () => {
       email: 'cliente@exemplo.com.br',
       whatsapp: '41999990000',
     })
-    await expect(page.locator('[role="status"]')).not.toBeEmpty()
+    await expect(page.locator('footer [role="status"]')).not.toBeEmpty()
   })
 
   test('CA-02-07: newsletter com e-mail inválido não chama a API e marca o campo', async ({

@@ -112,7 +112,7 @@ test.describe('moldura do site: computador', () => {
       email: 'cliente@exemplo.com.br',
       whatsapp: '41999990000',
     })
-    await expect(page.locator('[role="status"]')).not.toBeEmpty()
+    await expect(page.locator('footer [role="status"]')).not.toBeEmpty()
 
     const guardado = await page.evaluate(() => ({ ...localStorage, ...sessionStorage }))
     expect(JSON.stringify(guardado)).not.toContain('cliente@exemplo.com.br')

@@ -599,6 +599,11 @@ html:has(.ts-minicart[open]) { overflow: hidden; }   /* a página não rola por 
 .ts-minicart__parcela, .ts-minicart__frete { font-size: var(--ts-fs-xs); color: var(--ts-text); }
 .ts-minicart__parcela strong { color: var(--ts-ink); }
 .ts-minicart__rodape .ts-btn { margin-top: var(--ts-s-1); }
+/* T-0610: erro numa alteração (os itens continuam) e totais esperando a resposta da API */
+.ts-minicart__erro { margin: var(--ts-s-2) var(--ts-s-5) 0; padding: var(--ts-s-2) var(--ts-s-3); border-left: 3px solid var(--ts-ink); background: var(--ts-surface-2); font-size: var(--ts-fs-sm); color: var(--ts-ink); }
+.ts-minicart__totais { display: grid; gap: var(--ts-s-2); transition: opacity 0.15s; }
+.ts-minicart__totais--desatualizados { opacity: 0.5; }
+.ts-minicart__itens[data-estado="carregando"] { display: grid; gap: var(--ts-s-3); padding-top: var(--ts-s-4); }
 
 /* --- Menu do celular (gaveta pela esquerda) -------------------------------- */
 .ts-menu {

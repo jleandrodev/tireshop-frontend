@@ -4,27 +4,33 @@ Este arquivo vale para qualquer assistente de IA que trabalhe aqui (Claude Code,
 Leia antes de qualquer ação. Em conflito, este arquivo vence o hábito do modelo; o dev vence este
 arquivo quando disser isso com todas as letras.
 
-## 0. Modo autônomo (vigente desde 27/11/2026)
+## 0. Modo autônomo, por módulo (vigente desde 30/11/2026)
 
-O dev pediu, com todas as letras, para a IA conduzir as 238 tasks sozinha, do início ao fim do
-projeto, sem parar para aprovação em cada portão e cuidando também de commit, push, PR e merge.
-Isso substitui, até o dev dizer o contrário, os pontos do resto deste arquivo que pressupõem parada:
+Desde 27/11 a IA conduz as tasks sozinha, sem parar para aprovação, e cuida de git. Em 30/11 o dev
+pediu mais velocidade: **o módulo é a unidade de entrega, não a task.** Isso substitui, até o dev
+dizer o contrário, os pontos do resto deste arquivo que pressupõem parada ou ciclo fechado por task:
 
-- **Portões 1, 2 e 5 não esperam resposta.** A IA escreve o teste, julga se ele falha pelo motivo
-  esperado (o mesmo critério que pediria ao dev: asserção, não erro de import ou sintaxe), implementa
-  o mínimo, refatora e fecha — tudo em sequência, sem perguntar "posso começar?" ou "aprovado?".
-- **Git é da IA.** Commit, push, `gh pr create`, acompanhar o CI e o squash merge: seção 8.
-- **O que ainda para a IA, mesmo em modo autônomo:** dúvida de requisito que mudaria o teste (seção
-  6), decisão do PRD marcada `[cliente Dn]`, qualquer coisa destrutiva ou irreversível fora do ciclo
-  normal de task (apagar coisa, forçar push, reescrever histórico), e credencial ou acesso que falte.
-  Nesses casos a IA registra em Pendências e segue para a próxima task que não dependa disso, em vez
-  de travar o projeto inteiro.
-- **O que continua igual:** uma task por vez, na ordem do roadmap; nenhuma linha de produção antes
-  de um teste que falhe pelo motivo certo; teste aprovado não se altera para passar; o CI cresce com
-  a task.
-- A IA informa o progresso em uma linha por task (ou por lote pequeno), guardando o detalhe maior só
-  para anomalia ou decisão real. Ao fim do projeto (ou quando parar por um bloqueio genuíno), reporta
-  o tempo total decorrido desde o início deste modo.
+- **Dentro do módulo, implemente direto.** Siga as tasks na ordem do `tasks.md`; para cada uma,
+  escreva o teste descrito nela e o código que o faz passar, na mesma passada, sem rodar a suíte e
+  sem commitar. Marque a task `[x]` com a data e as decisões, como antes, e passe para a seguinte.
+  Não há portões 1, 2 e 5 por task nem bloco de resposta por task: uma linha de progresso basta.
+- **Rodar algo durante o módulo é exceção, não ritual.** Só quando for preciso para destravar o
+  trabalho (um erro de tipo que você não consegue resolver lendo, um comportamento de biblioteca que
+  precisa ver). Nunca a suíte inteira.
+- **No fim do módulo, a validação é uma vez só**, nesta ordem, até tudo ficar verde:
+  `bin/pnpm lint`, `bin/pnpm typecheck`, `bin/pnpm lint:marca`, `bin/pnpm test` (com a cobertura que
+  as tasks pedirem) e `bin/pnpm test:e2e`. O que falhar, corrija no código; teste que descreve o que a
+  task pede não se afrouxa para passar (se o teste está errado, corrija o teste e diga por quê).
+- **Git no fim do módulo:** uma branch e um PR por módulo, com commits por task (ou por grupo de
+  tasks pequenas), push, `gh pr create`, CI e squash merge (seção 8). Depois, o próximo módulo.
+- **O que ainda para a IA:** dúvida de requisito que mudaria o teste (seção 6), decisão do PRD
+  marcada `[cliente Dn]`, qualquer coisa destrutiva ou irreversível (apagar coisa, forçar push,
+  reescrever histórico), e credencial ou acesso que falte. Registre em Pendências e siga com o que
+  não dependa disso.
+- **O que continua igual:** a ordem do roadmap; todo comportamento entra com o teste que a task
+  descreve; arquitetura (seção 4) e contratos (seção 5); o CI cresce com a task.
+- Ao fim de cada módulo, informe em poucas linhas: tasks fechadas, o resultado da validação, o PR e
+  o que ficou em Pendências.
 
 ## 1. Como a sessão começa
 
@@ -40,8 +46,8 @@ O dev não cola instruções de TDD nem diz onde estão as tasks. **Você já sa
    - Senão, a próxima é a **primeira `[ ]`**, na ordem do arquivo (não a do número), cuja linha
      "Depende de" só cita tasks `[x]`.
    - Task `[!]` (bloqueada) é pulada; diga o motivo que está escrito abaixo dela.
-3. **Em modo autônomo (seção 0), registre a task neste formato e siga direto para o portão 1**, sem
-   esperar resposta:
+3. **Em modo autônomo (seção 0), não apresente a task: implemente direto.** Fora do modo autônomo,
+   apresente-a neste formato antes de escrever qualquer coisa:
 
 ```
 PRÓXIMA TASK: T-xxxx · <título>
@@ -53,8 +59,7 @@ Depende de: <ids> (todas concluídas)
 CI: <o que esta task acrescenta ao ci.yml, ou "sem mudança">
 ```
 
-   Fora do modo autônomo, apresente a task nesse formato e espere o "pode ir" antes de escrever
-   qualquer coisa.
+   e espere o "pode ir".
 
 4. Marque a task como `[~]` em `tasks.md`, leia [docs/architecture.md](docs/architecture.md), o
    arquivo do contexto em [docs/domain/](docs/domain/context-map.md) e a `spec.md` do módulo, e vá
@@ -190,6 +195,10 @@ O contrato vive em três lugares que precisam concordar: o schema Zod do adaptad
   - Fora de task, sem escopo ou com escopo livre: `ci: add the build job`, `build(deps): bump nuxt`.
 
 ## 8. Git, commits e pull request
+
+> **Modo por módulo (seção 0):** a branch e o PR são do módulo, não da task. Branch
+> `feat/m06-carrinho`; commits por task, como abaixo (`feat(T-0607): ...`); título do PR
+> `feat(carrinho): <o que o módulo entrega, em inglês>`. O resto desta seção vale como está.
 
 A `main` é protegida: só recebe mudança por pull request, com squash, e com os checks `CI ok` e
 `Título do PR` verdes (ADR 0014).
