@@ -1,26 +1,60 @@
-import { erroDeContrato, type ClienteHttp, type ErroDoKernel, type Result } from '#layers/shared'
+import {
+  erroDeContrato,
+  falha,
+  ok,
+  type ClienteHttp,
+  type ErroDoKernel,
+  type Result,
+  type Slug,
+} from '#layers/shared'
+import type { ResumoDePolitica } from '../../domain/menu-de-politicas'
 import type { PaginaInicial } from '../../domain/pagina-inicial'
-import type { ConteudoRepository, ErroDeConteudo } from '../../domain/portas'
+import type { Politica } from '../../domain/politica'
+import {
+  paginaNaoEncontrada,
+  type ConteudoRepository,
+  type ErroDeConteudo,
+  type PaginaNaoEncontrada,
+} from '../../domain/portas'
 import { paraPaginaInicial } from './pagina-inicial.mapper'
 import { PaginaInicialSchema } from './pagina-inicial.schema'
+import { paraPolitica, paraResumosDePoliticas } from './politica.mapper'
+import { ListaDePoliticasSchema, PoliticaSchema } from './politica.schema'
 
-const ENDPOINT = 'GET /home'
-
-// Mesmo padrão de http-navegacao-repository.ts: `/home` é um recurso só, sem parâmetro — 404 e
-// 422 do ErroDoKernel viram ErroDeContrato (resposta que não é a esperada).
-function paraErroDeConteudo(erro: ErroDoKernel): ErroDeConteudo {
+// Mesmo padrão de http-navegacao-repository.ts: num recurso só, sem parâmetro (`/home`,
+// `/politicas`), 404 e 422 do ErroDoKernel viram ErroDeContrato (resposta que não é a esperada).
+function paraErroDeConteudo(endpoint: string, erro: ErroDoKernel): ErroDeConteudo {
   if (erro.tipo === 'ErroDeRede' || erro.tipo === 'ErroDeContrato') return erro
-  return erroDeContrato(ENDPOINT, '', `resposta inesperada do servidor: ${erro.tipo}`)
+  return erroDeContrato(endpoint, '', `resposta inesperada do servidor: ${erro.tipo}`)
 }
 
-// T-0903 · REQ-09-01, REQ-09-17 (ADR 0003): `ConteudoRepository` por HTTP. Políticas e
-// institucional (módulos 10 e 11) entram aqui quando as tasks deles chegarem.
+// T-0903 · REQ-09-01, REQ-09-17 (ADR 0003): `ConteudoRepository` por HTTP.
+// T-1006 · REQ-10-10, REQ-10-11, REQ-10-13: a lista das políticas e uma política por slug; o 404
+// da política (e só dela) vira `PaginaNaoEncontrada`. O institucional entra na T-1104.
 export function criarHttpConteudoRepository(clienteHttp: ClienteHttp): ConteudoRepository {
   return {
     paginaInicial: async (): Promise<Result<PaginaInicial, ErroDeConteudo>> => {
       const resultado = await clienteHttp.obter('/home', { schema: PaginaInicialSchema })
-      if (!resultado.ok) return { ok: false, erro: paraErroDeConteudo(resultado.erro) }
+      if (!resultado.ok) return falha(paraErroDeConteudo('GET /home', resultado.erro))
       return paraPaginaInicial(resultado.valor)
+    },
+
+    politicas: async (): Promise<Result<ResumoDePolitica[], ErroDeConteudo>> => {
+      const resultado = await clienteHttp.obter('/politicas', { schema: ListaDePoliticasSchema })
+      if (!resultado.ok) return falha(paraErroDeConteudo('GET /politicas', resultado.erro))
+      return ok(paraResumosDePoliticas(resultado.valor))
+    },
+
+    politica: async (
+      slug: Slug,
+    ): Promise<Result<Politica, PaginaNaoEncontrada | ErroDeConteudo>> => {
+      const caminho = `/politicas/${slug.valor}`
+      const resultado = await clienteHttp.obter(caminho, { schema: PoliticaSchema })
+      if (!resultado.ok) {
+        if (resultado.erro.tipo === 'NaoEncontrado') return falha(paginaNaoEncontrada(slug.valor))
+        return falha(paraErroDeConteudo(`GET ${caminho}`, resultado.erro))
+      }
+      return paraPolitica(resultado.valor)
     },
   }
 }
