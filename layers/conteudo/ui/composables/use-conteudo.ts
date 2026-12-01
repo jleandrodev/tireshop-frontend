@@ -1,18 +1,25 @@
 import { inject, type InjectionKey } from 'vue'
 import type { Result } from '#layers/shared'
+import { listarPoliticas } from '../../application/listar-politicas'
 import { obterPaginaInicial } from '../../application/obter-pagina-inicial'
+import { obterPolitica } from '../../application/obter-politica'
+import type { ResumoDePolitica } from '../../domain/menu-de-politicas'
 import type { PaginaInicial } from '../../domain/pagina-inicial'
-import type { ConteudoRepository, ErroDeConteudo } from '../../domain/portas'
+import type { Politica } from '../../domain/politica'
+import type { ConteudoRepository, ErroDeConteudo, PaginaNaoEncontrada } from '../../domain/portas'
 
 // T-0906 · REQ-09-16 (ADR 0002): o `ConteudoRepository` nasce num lugar só
 // (app/plugins/12.conteudo.ts, o mesmo plugin da navegação) e chega aqui por injeção — nunca por
-// `criarHttpConteudoRepository` direto numa tela. Políticas e institucional (módulos 10 e 11)
-// entram aqui quando chegarem.
+// `criarHttpConteudoRepository` direto numa tela.
+// T-1008 · REQ-10-11: as políticas entram aqui, sem mudar o que a Home já usa; o institucional
+// (módulo 11) entra do mesmo jeito.
 export const SIMBOLO_CONTEUDO_REPOSITORY: InjectionKey<ConteudoRepository> =
   Symbol('conteudoRepository')
 
 export type CasosDeUsoDeConteudo = {
   obterPaginaInicial: () => Promise<Result<PaginaInicial, ErroDeConteudo>>
+  listarPoliticas: () => Promise<Result<ResumoDePolitica[], ErroDeConteudo>>
+  obterPolitica: (slug: string) => Promise<Result<Politica, PaginaNaoEncontrada | ErroDeConteudo>>
 }
 
 export function useConteudo(): CasosDeUsoDeConteudo {
@@ -24,5 +31,7 @@ export function useConteudo(): CasosDeUsoDeConteudo {
   }
   return {
     obterPaginaInicial: () => obterPaginaInicial(repositorio),
+    listarPoliticas: () => listarPoliticas(repositorio),
+    obterPolitica: (slug) => obterPolitica(repositorio, slug),
   }
 }
