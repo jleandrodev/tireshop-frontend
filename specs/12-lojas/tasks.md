@@ -8,7 +8,7 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 
 ---
 
-### [ ] T-1201 · Endereço, horário e contato da loja validam os próprios dados
+### [x] T-1201 · Endereço, horário e contato da loja validam os próprios dados — 2026-12-01
 
 - **Requisito:** REQ-12-13, REQ-12-20
 - **Camada:** domínio
@@ -25,8 +25,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/domain/endereco.ts`, `horario.ts`, `contato.ts`, `valores-da-loja.spec.ts`
 - **Fora do escopo:** formatar telefone para exibição (é de `shared/formatacao`, usado na tela).
 - **Depende de:** T-0101
+- **Decisões:** `Endereco`, `Horario` e `Contato` são classes congeladas com `criar` devolvendo `Result<_, ValorDeLojaInvalido>` (o erro nasce em `domain/erros.ts`, junto com `LojaNaoEncontrada` e `ErroDeLojas` da T-1205). A UF é guardada em maiúsculas. WhatsApp válido: `^55\d{10,11}$` (DDI, DDD e número). `Contato` leva `instagram` e `facebook` opcionais (doc do domínio) e `Horario.emUmaLinha()` (" · ", o cartão do hub). `paraDados()` em `Endereco` e `Contato` serve ao payload do Nuxt.
 
-### [ ] T-1202 · Os grupos de marcas saem na ordem certa, sem grupo vazio
+### [x] T-1202 · Os grupos de marcas saem na ordem certa, sem grupo vazio — 2026-12-01
 
 - **Requisito:** REQ-12-16
 - **Camada:** domínio
@@ -41,8 +42,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/domain/grupo-de-marcas.ts`, `grupo-de-marcas.spec.ts`
 - **Fora do escopo:** as guias (T-1223).
 - **Depende de:** T-0101, T-0107
+- **Decisões:** Funções puras `ordenarGruposDeMarcas` e `grupoInicial` (sem grupo nenhum, `undefined`) e `criarMarca` (objeto congelado). No domínio a lista se chama `marcas`; no contrato, `itens` (o mapper traduz). Constante `ORDEM_DOS_GRUPOS_DE_MARCAS`.
 
-### [ ] T-1203 · `Loja` decide a abertura, o agendamento, a vitrine e o fechamento
+### [x] T-1203 · `Loja` decide a abertura, o agendamento, a vitrine e o fechamento — 2026-12-01
 
 - **Requisito:** REQ-12-10, REQ-12-11, REQ-12-14, REQ-12-19
 - **Camada:** domínio
@@ -59,8 +61,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/domain/loja.ts`, `banner-loja.ts`, `loja.spec.ts`, `__fabricas__/loja.ts`, `layers/lojas/index.ts`
 - **Fora do escopo:** metadados (T-1206).
 - **Depende de:** T-1201, T-1202, T-0303
+- **Decisões:** `BannerLoja` é objeto congelado criado por `criarBannerLoja` (não classe: dispensa redutor de payload); destino `url` com URL vazia também é recusado. `Loja.criar` valida o slug e a URL de orçamento; `Loja.de` só junta (reviver do payload, como `Produto`); `igual()` compara o slug; `vitrineIlustrativa` guarda `ilustrativo.vitrine`. O texto de apoio, o FAQ (`resposta: HtmlSeguro`) e a regra do fechamento (`fechamentoDe`) moram em `domain/textos-da-loja.ts`, comuns à loja e ao hub. A fábrica `__fabricas__/loja.ts` foi gerada das fixtures (`lojas.json` e `loja-curitiba.json`), com os textos longos encurtados. Redutores de payload de `Endereco`, `Horario`, `Contato`, `LojaResumo`, `HubDeLojas` e `Loja` em `app/plugins/00.payload.ts`.
 
-### [ ] T-1204 · `LojaResumo` e `HubDeLojas` servem ao hub e aos cartões
+### [x] T-1204 · `LojaResumo` e `HubDeLojas` servem ao hub e aos cartões — 2026-12-01
 
 - **Requisito:** REQ-12-02, REQ-12-03, REQ-12-05
 - **Camada:** domínio
@@ -76,8 +79,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/domain/loja-resumo.ts`, `hub-de-lojas.ts`, `hub-de-lojas.spec.ts`, `__fabricas__/loja.ts`, `layers/lojas/index.ts`
 - **Fora do escopo:** distância e ordenação por proximidade.
 - **Depende de:** T-1201
+- **Decisões:** No domínio, `LojaResumo.servicos` (no contrato, `servicosResumo`); o contato do resumo não tem redes (o contrato do hub não as traz). Constante `SERVICOS_EM_DESTAQUE = 6`. Fábricas `umaLojaResumo(sobrescritas, slug)` (Curitiba por padrão), `asLojasDoHub()` e `umHubDeLojas()`. `HubDeLojas.de` não valida: as partes já validaram.
 
-### [ ] T-1205 · A porta `LojaRepository` e os casos de uso `listarLojas` e `obterLoja`
+### [x] T-1205 · A porta `LojaRepository` e os casos de uso `listarLojas` e `obterLoja` — 2026-12-01
 
 - **Requisito:** REQ-12-01, REQ-12-23
 - **Camada:** aplicação
@@ -92,8 +96,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/domain/portas.ts`, `erros.ts`, `application/listar-lojas.ts`, `obter-loja.ts`, `lojas.spec.ts`, `application/__falsos__/loja-repository-falso.ts`
 - **Fora do escopo:** cache (é da página, com `routeRules`).
 - **Depende de:** T-1203, T-1204
+- **Decisões:** `ErroDeLojas = ErroDeRede | ErroDeContrato`, com `LojaNaoEncontrada` à parte (a assinatura da porta no doc do domínio). A porta recebe `Slug`; o caso de uso valida o texto antes (fora do formato: `LojaNaoEncontrada`, sem chamar a porta). O falso responde o hub da fábrica e a loja de Curitiba; `programarLoja` acrescenta outras.
 
-### [ ] T-1206 · Metadados e `AutomotiveBusiness` da loja
+### [x] T-1206 · Metadados e `AutomotiveBusiness` da loja — 2026-12-01
 
 - **Requisito:** REQ-12-22
 - **Camada:** aplicação
@@ -109,8 +114,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/application/metadados-da-loja.ts`, `metadados-da-loja.spec.ts`
 - **Fora do escopo:** horário estruturado (ver Pendências); `robots` por ambiente (módulo 13).
 - **Depende de:** T-1203, T-0105, T-0106
+- **Decisões:** `name` é o `nome` da API ("TireShop Autocenter Curitiba"); `telephone` em E.164 ("+55" e os dígitos); `url` é a canônica; `hasMap` é `mapa.link`. O `FAQPage` sai de `faqPage` (shared), com o HTML de cada resposta. Exporta `automotiveBusiness(loja, origem)` também.
 
-### [ ] T-1207 · Metadados do hub de lojas
+### [x] T-1207 · Metadados do hub de lojas — 2026-12-01
 
 - **Requisito:** REQ-12-07
 - **Camada:** aplicação
@@ -124,8 +130,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/application/metadados-do-hub.ts`, `metadados-do-hub.spec.ts`
 - **Fora do escopo:** `ItemList` das lojas (não foi pedido).
 - **Depende de:** T-1204, T-0105, T-0106
+- **Decisões:** `migalhasDoHub()` exportada (a página usa as mesmas migalhas no topo). O `FAQPage` entra mesmo quando a tela mostra o texto de apoio (CA-12-02).
 
-### [ ] T-1208 · O schema e o mapper de `HubDeLojas` entendem a API
+### [x] T-1208 · O schema e o mapper de `HubDeLojas` entendem a API — 2026-12-01
 
 - **Requisito:** REQ-12-25
 - **Camada:** adaptador
@@ -140,8 +147,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/adapters/http/loja-resumo.schema.ts`, `hub-de-lojas.schema.ts`, `hub-de-lojas.mapper.ts`, `hub-de-lojas.mapper.spec.ts`
 - **Fora do escopo:** a loja completa (T-1209).
 - **Depende de:** T-1204, T-0103, T-0104, T-0107
+- **Decisões:** Os schemas comuns (imagem, texto de apoio, FAQ, SEO) ficam em `loja-resumo.schema.ts`; as traduções comuns ao hub e à loja, em `partes-da-loja.mapper.ts`. Recusa do domínio que o schema não pega (WhatsApp fora do formato, HTML fora da lista branca) vira `ErroDeContrato` com o endpoint e o caminho (`lojas.3.whatsapp`, `textoApoio.html`): dois casos a mais no teste. Fora do contexto: `HtmlSeguro` (shared) passou a aceitar o atributo `rel` além de `href` — os textos da liveSEO do hub e das lojas trazem `rel="noopener"` nos links, e o contrato restringe as tags, não os atributos; dois casos novos em `html-seguro.spec.ts` (o `rel` e todos os textos e respostas de `lojas.json` e `_base/lojas.json`).
 
-### [ ] T-1209 · O schema e o mapper de `Loja` entendem a API, com a vitrine do Catálogo
+### [x] T-1209 · O schema e o mapper de `Loja` entendem a API, com a vitrine do Catálogo — 2026-12-01
 
 - **Requisito:** REQ-12-14, REQ-12-25
 - **Camada:** adaptador
@@ -158,8 +166,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/adapters/http/loja.schema.ts`, `loja.mapper.ts`, `loja.mapper.spec.ts`, `layers/catalogo/index.ts`, `docs/domain/context-map.md`
 - **Fora do escopo:** buscar produtos no Catálogo (a vitrine vem pronta em `GET /lojas/{slug}`).
 - **Depende de:** T-1203, T-1208, T-0308, T-0104
+- **Decisões:** `lerProdutoResumo` já estava na API pública do Catálogo (T-0604) e o `context-map.md` já citava o leitor; só o diagrama mudou ("tipo e leitor"). `vitrine` é `z.unknown()` por item, como o Carrinho; erro de um produto volta com o endpoint `GET /lojas/{slug}` e o caminho `vitrine.N.campo`. O destino exige `url` por `superRefine` (caminho `banners.N.destino.url`). Casos a mais: CNPJ e arte de celular chegam ao agregado; logo sem largura é recusado.
 
-### [ ] T-1210 · `HttpLojaRepository` busca o hub e a loja, e trata o 404
+### [x] T-1210 · `HttpLojaRepository` busca o hub e a loja, e trata o 404 — 2026-12-01
 
 - **Requisito:** REQ-12-23, REQ-12-25
 - **Camada:** adaptador
@@ -173,8 +182,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/adapters/http/http-loja-repository.ts`, `http-loja-repository.spec.ts`
 - **Fora do escopo:** —
 - **Depende de:** T-1205, T-1208, T-1209
+- **Decisões:** Sem `try/catch`: o `ClienteHttp` já transforma 5xx e rede em `ErroDeRede`. O erro de contrato do schema leva o caminho concreto (`GET /lojas/curitiba`, do `ClienteHttp`); 404 no hub e 422 viram `ErroDeContrato` (como o Catálogo).
 
-### [ ] T-1211 · O mock serve o hub, as 5 lojas e a loja sem banners
+### [x] T-1211 · O mock serve o hub, as 5 lojas e a loja sem banners — 2026-12-01
 
 - **Requisito:** REQ-12-23, REQ-12-25
 - **Camada:** mock
@@ -189,8 +199,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `server/api/mock/lojas.get.ts`, `server/api/mock/lojas/[slug].get.ts`, `server/api/mock/lojas.get.spec.ts`
 - **Fora do escopo:** editar banners ou vitrine pelo mock.
 - **Depende de:** T-0008, T-1208, T-1209
+- **Decisões:** `responderHubDeLojas` (sobre `responderFixture`) e `responderLoja` (slug, lista de `_base/lojas.json` e o leitor de `loja-curitiba-sem-banners.json` injetados) são puras; o `content-type: application/problem+json` é posto pelo `defineEventHandler`, como nas outras rotas — o teste confere o corpo problem+json. Caso a mais: com a API de verdade configurada, o mock fica desligado.
 
-### [ ] T-1212 · O contexto Lojas é ligado em um lugar só e não enxerga o e-commerce
+### [x] T-1212 · O contexto Lojas é ligado em um lugar só e não enxerga o e-commerce — 2026-12-01
 
 - **Requisito:** REQ-12-24
 - **Camada:** infra
@@ -204,8 +215,9 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `app/plugins/11.lojas.ts`, `layers/lojas/ui/composables/use-lojas.ts`, `use-lojas.spec.ts`, `eslint.config.mjs`, `tests/infra/arquitetura.spec.ts`
 - **Fora do escopo:** telas.
 - **Depende de:** T-1210
+- **Decisões:** A regra está em `eslint.config.mjs`, num padrão à parte (`CONTEXTOS_PROIBIDOS`), para a negação `!**/carrinho/index` do padrão geral não reabrir o import pela API pública; vale para `domain/`, `application/`, `ui/` e `adapters/` de Lojas. Os casos novos de `tests/infra/arquitetura.spec.ts` rodam o ESLint só no arquivo de prova (`~~/layers/carrinho`, `#layers/entrega`, `../../conteudo` e `~~/layers/carrinho/index` reprovam; `#layers/catalogo` aprova).
 
-### [ ] T-1213 · Os cartões de loja: `CartaoLojaHub` (com os três caminhos) e `CartaoLoja` (compacto)
+### [x] T-1213 · Os cartões de loja: `CartaoLojaHub` (com os três caminhos) e `CartaoLoja` (compacto) — 2026-12-01
 
 - **Requisito:** REQ-12-02, REQ-12-28
 - **Camada:** ui
@@ -222,6 +234,7 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/CartaoLojaHub.vue`, `CartaoLoja.vue`, `CartoesDeLoja.spec.ts`, `layers/lojas/index.ts`
 - **Fora do escopo:** o carrossel de lojas da Home (`LojasDaHome`, módulo 09) e o cartão do Sobre nós (T-1107).
 - **Depende de:** T-1204, T-0105
+- **Decisões:** `CartaoLoja` mostra no `address` só o logradouro (a cidade já está no `h3`), como `partials/loja-cartao.html.j2`; o telefone sai de `formatarTelefone` e o `alt` da foto vem da API. O "Ver a loja" do compacto usa `ts-btn--brand` (amarelo, como no protótipo; não é verde de ação). Os dois cartões são exportados por `layers/lojas/index.ts` (`export { default as … }`): por isso o índice só carrega com o plugin do Vue — teste do projeto "unidade" que precisar de Lojas importa só tipos (ver Pendências).
 
 ### [ ] T-1214 · O hub mostra as 5 lojas, os três jeitos de comprar, o mapa e o texto de apoio
 
@@ -502,3 +515,5 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Fotos de fachada.** As atuais têm 525 px, e Ribeirão Preto repete a de São Paulo. Aguardando as fotos em alta.
 - **`BannerLoja.alt`.** O documento de domínio lista `alt` como campo do banner; no contrato ele está dentro de `imagem.alt`. Vale o contrato.
 - **Página de não encontrado da loja.** Sem loja, não há contatos de loja para montar o layout `loja`; o 404 usa a página de não encontrado do site. Confirmar com o cliente.
+- **`layers/lojas/index.ts` exporta os dois cartões (`.vue`).** A T-1213 pede os cartões na API pública. Com isso o índice só carrega onde há o plugin do Vue (Nuxt e projeto "nuxt" do Vitest); um teste do projeto "unidade" que importar valor de `#layers/lojas` falha ao ler o `.vue`. Hoje ninguém faz isso; quem precisar (Home, mega menu, Sobre nós) importa só tipos ou testa no projeto "nuxt". Se incomodar, o líder técnico decide tirar os cartões do índice (o Nuxt já os auto-importa).
+- **Redutores de payload de Lojas sem uso ainda.** `app/plugins/00.payload.ts` já serializa `Loja`, `LojaResumo`, `HubDeLojas`, `Endereco`, `Horario` e `Contato`, mas nenhuma página os usa antes da T-1214 (hub) e da T-1226 (loja): o primeiro e2e dessas páginas é quem confere o caminho de verdade.
