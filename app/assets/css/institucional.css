@@ -7,6 +7,9 @@
 /* --- Políticas: duas colunas ------------------------------------------------ */
 .ts-politica { display: grid; grid-template-columns: var(--ts-lateral) minmax(0, 1fr); gap: var(--ts-s-10); align-items: start; margin-top: var(--ts-s-6); }
 .ts-politicas-nav__movel { display: none; }
+/* T-1012 (CA-10-03): o `sticky` do menu só anda dentro do pai; com `align-items: start` o aside
+   tinha só a altura do menu e o menu rolava junto com a página. O aside ocupa a altura da linha. */
+.ts-politica > .ts-politicas-nav { align-self: stretch; }
 .ts-politicas-nav__fixo {
   position: sticky; top: calc(var(--ts-header-h) + var(--ts-s-4));
   border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-md); background: var(--ts-paper); overflow: hidden;
