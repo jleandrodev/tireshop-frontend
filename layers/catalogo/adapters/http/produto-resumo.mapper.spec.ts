@@ -67,6 +67,17 @@ describe('paraProdutoResumo', () => {
     }
   })
 
+  // T-0811 · REQ-08-03: o seletor do Comparar mostra "Hankook · 225/45 R17".
+  test('marca e medida chegam ao ProdutoResumo', () => {
+    const produto = mapear({
+      marca: { slug: 'hankook', nome: 'Hankook' },
+      medida: { largura: 225, altura: 45, aro: '17', rotulo: '225/45 R17' },
+    })
+
+    expect(produto.marca).toEqual({ slug: 'hankook', nome: 'Hankook' })
+    expect(produto.medida).toEqual({ rotulo: '225/45 R17' })
+  })
+
   test('preco: null (sem estoque) vira produto sem preço exibível', () => {
     const produto = mapear({ preco: null, disponibilidade: 'sem_estoque' })
 

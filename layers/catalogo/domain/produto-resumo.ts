@@ -13,10 +13,15 @@ export type SeloFrete = {
   readonly valorMinimo: Dinheiro
 }
 
+// T-0811 · REQ-08-03: `marca` e `medida` entram com o seletor do Comparar ("Hankook · 225/45 R17").
+// Opcionais: quem monta um resumo de outro jeito (`Produto.resumo()`, fábricas de outros
+// contextos) não precisa deles; o mapper da API sempre os traz.
 export type ProdutoResumo = {
   readonly id: string
   readonly slug: string
   readonly nome: string
+  readonly marca?: { readonly slug: string; readonly nome: string }
+  readonly medida?: { readonly rotulo: string }
   readonly imagem: Imagem
   readonly disponibilidade: Disponibilidade
   readonly promocao: boolean

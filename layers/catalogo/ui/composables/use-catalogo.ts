@@ -7,6 +7,8 @@ import {
   type FiltroDeVeiculoInvalido,
 } from '../../application/listar-veiculos'
 import { obterCategoria as obterCategoriaCasoDeUso } from '../../application/obter-categoria'
+import { criarCompararProdutos, type CompararProdutos } from '../../application/comparar-produtos'
+import { criarListarCandidatos, type ListarCandidatos } from '../../application/listar-candidatos'
 import { criarListarRelacionados } from '../../application/listar-relacionados'
 import { criarObterProduto } from '../../application/obter-produto'
 import {
@@ -21,6 +23,7 @@ import type { FiltroDeVeiculo, OpcoesDeVeiculo } from '../../domain/opcoes-de-ve
 import type {
   BuscaPneuGateway,
   CategoriaNaoEncontrada,
+  ComparacaoStore,
   CategoriaRepository,
   ErroDeCatalogo,
   ListaDeProdutos,
@@ -42,6 +45,9 @@ export const SIMBOLO_CATEGORIA_REPOSITORY: InjectionKey<CategoriaRepository> =
 // assim uma tela que só usa produto/categoria (todo o módulo 03) continua sem precisar fornecer
 // um `BuscaPneuGateway` de prova.
 export const SIMBOLO_BUSCA_PNEU_GATEWAY: InjectionKey<BuscaPneuGateway> = Symbol('buscaPneuGateway')
+// T-0810 · REQ-08-02: a sessão do navegador que guarda a escolha do Comparar, também só de
+// `app/plugins/10.catalogo.ts`. Quem a usa é `useComparacao` (não `useCatalogo`).
+export const SIMBOLO_COMPARACAO_STORE: InjectionKey<ComparacaoStore> = Symbol('comparacaoStore')
 
 export function useCatalogo(): {
   listarProdutos: (criterio: CriterioDeListagem) => Promise<Result<ListaDeProdutos, ErroDeCatalogo>>
@@ -58,6 +64,8 @@ export function useCatalogo(): {
   ) => Result<string, MedidaInvalida>
   obterProduto: (id: string) => Promise<Result<Produto, ProdutoNaoEncontrado | ErroDeCatalogo>>
   listarRelacionados: (id: string) => Promise<Result<readonly ProdutoResumo[], ErroDeCatalogo>>
+  compararProdutos: CompararProdutos
+  listarCandidatos: ListarCandidatos
 } {
   const produtoRepository = inject(SIMBOLO_PRODUTO_REPOSITORY)
   const categoriaRepository = inject(SIMBOLO_CATEGORIA_REPOSITORY)
@@ -86,5 +94,8 @@ export function useCatalogo(): {
     // T-0416 · REQ-04-17, REQ-04-24: os casos de uso da página de produto, pela mesma porta.
     obterProduto: criarObterProduto(produtoRepository),
     listarRelacionados: criarListarRelacionados(produtoRepository),
+    // T-0810 · REQ-08-01, REQ-08-03, REQ-08-17: os casos de uso do Comparar, pela mesma porta.
+    compararProdutos: criarCompararProdutos(produtoRepository),
+    listarCandidatos: criarListarCandidatos(produtoRepository),
   }
 }
