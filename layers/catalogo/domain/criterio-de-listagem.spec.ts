@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { CriterioDeListagem, POR_PAGINA, POR_PAGINA_DO_SELETOR } from './criterio-de-listagem'
+import {
+  CriterioDeListagem,
+  POR_PAGINA,
+  POR_PAGINA_DA_VITRINE,
+  POR_PAGINA_DO_SELETOR,
+} from './criterio-de-listagem'
 
 // T-0304 · REQ-03-06, REQ-03-09 (docs/domain/catalogo.md): value object imutável — cada operação
 // devolve um novo critério, nunca muda o que já existia (a URL é a fonte da verdade, não um
@@ -170,5 +175,28 @@ describe('CriterioDeListagem.doSeletor', () => {
 
     expect([...criterio.facetas.keys()]).toEqual(['medida'])
     expect(CriterioDeListagem.doSeletor({}).temFiltro()).toBe(false)
+  })
+})
+
+// T-0902 · REQ-09-04: a vitrine é um caso nomeado do critério, não um parâmetro solto.
+describe('CriterioDeListagem.daVitrine', () => {
+  test('a vitrine "ofertas" tem 8 por página, sem categoria, sem facetas e sem filtro', () => {
+    const criterio = CriterioDeListagem.daVitrine('ofertas')
+
+    expect(POR_PAGINA_DA_VITRINE).toBe(8)
+    expect(criterio.vitrine).toBe('ofertas')
+    expect(criterio.porPagina).toBe(8)
+    expect(criterio.categoria).toBeUndefined()
+    expect(criterio.facetas.size).toBe(0)
+    expect(criterio.temFiltro()).toBe(false)
+    expect(criterio.pagina).toBe(1)
+  })
+
+  test('aceita outro tamanho de vitrine', () => {
+    expect(CriterioDeListagem.daVitrine('ofertas', 4).porPagina).toBe(4)
+  })
+
+  test('o critério comum da listagem não tem vitrine', () => {
+    expect(CriterioDeListagem.inicial('pneus-para-carros').vitrine).toBeUndefined()
   })
 })
