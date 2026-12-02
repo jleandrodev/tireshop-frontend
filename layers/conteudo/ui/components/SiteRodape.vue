@@ -34,7 +34,13 @@ const ano = useState('ano-do-rodape', () => new Date().getFullYear())
     <div class="ts-container">
       <div class="ts-rodape__grade">
         <div class="ts-rodape__marca">
-          <img src="/img/logo-tireshop-sobre-preto.svg" width="147" height="40" alt="TireShop" />
+          <img
+            src="/img/logo-tireshop-sobre-preto.svg"
+            width="147"
+            height="40"
+            loading="lazy"
+            alt="TireShop"
+          />
           <p>
             Pneus novos com nota fiscal e garantia de fábrica, desde 2001. Cinco lojas físicas e
             entrega para todo o Brasil.
@@ -93,7 +99,7 @@ const ano = useState('ano-do-rodape', () => new Date().getFullYear())
         </ul>
         <ul class="ts-pagamentos" aria-label="Formas de pagamento">
           <li class="ts-pagamento ts-pagamento--texto">
-            <img src="/img/pagamentos/pix.svg" width="16" height="16" alt="" />
+            <img src="/img/pagamentos/pix.svg" width="16" height="16" loading="lazy" alt="" />
             Pix
           </li>
           <li class="ts-pagamento ts-pagamento--texto">
@@ -101,19 +107,37 @@ const ano = useState('ano-do-rodape', () => new Date().getFullYear())
             Boleto
           </li>
           <li class="ts-pagamento">
-            <img src="/img/pagamentos/visa.svg" width="40" height="24" alt="Visa" />
+            <img src="/img/pagamentos/visa.svg" width="40" height="24" loading="lazy" alt="Visa" />
           </li>
           <li class="ts-pagamento">
-            <img src="/img/pagamentos/mastercard.svg" width="40" height="24" alt="Mastercard" />
+            <img
+              src="/img/pagamentos/mastercard.svg"
+              width="40"
+              height="24"
+              loading="lazy"
+              alt="Mastercard"
+            />
           </li>
           <li class="ts-pagamento">
-            <img src="/img/pagamentos/amex.svg" width="40" height="24" alt="American Express" />
+            <img
+              src="/img/pagamentos/amex.svg"
+              width="40"
+              height="24"
+              loading="lazy"
+              alt="American Express"
+            />
           </li>
           <li class="ts-pagamento">
-            <img src="/img/pagamentos/elo.svg" width="40" height="24" alt="Elo" />
+            <img src="/img/pagamentos/elo.svg" width="40" height="24" loading="lazy" alt="Elo" />
           </li>
           <li class="ts-pagamento">
-            <img src="/img/pagamentos/diners.svg" width="40" height="24" alt="Diners Club" />
+            <img
+              src="/img/pagamentos/diners.svg"
+              width="40"
+              height="24"
+              loading="lazy"
+              alt="Diners Club"
+            />
           </li>
         </ul>
       </div>

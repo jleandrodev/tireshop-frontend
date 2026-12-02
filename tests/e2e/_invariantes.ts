@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 // T-0010 · REQ-00-09: os invariantes comuns a toda página (docs/testing.md, "Invariantes de
 // página"), herdados de tools/hifi/verify.py. Cada módulo acrescenta os invariantes do próprio
@@ -54,7 +54,20 @@ async function conferirTitulos(page: Page): Promise<void> {
   }
 }
 
+// T-1308: imagem `lazy` ainda não pedida (o rodapé, longe da primeira dobra) é trazida à tela
+// antes de ser dada como quebrada; a que falhar de verdade continua reprovando.
+async function pedirImagemPreguicosa(imagem: Locator): Promise<boolean> {
+  await imagem.scrollIntoViewIfNeeded()
+  return imagem.evaluate(async (el) => {
+    const img = el as HTMLImageElement
+    await img.decode().catch(() => {})
+    return img.complete && img.naturalWidth > 0
+  })
+}
+
 async function conferirImagens(page: Page): Promise<void> {
+  const inicio = await page.evaluate(() => window.scrollY)
+  let rolou = false
   const imagens = await page.locator('img').all()
   for (const imagem of imagens) {
     const [alt, largura, altura, carregou] = await Promise.all([
@@ -72,10 +85,16 @@ async function conferirImagens(page: Page): Promise<void> {
     ])
     if (alt === null) throw new Error('imagem sem alt')
     if (largura === null || altura === null) throw new Error('imagem sem width/height (dimensões)')
-    if (!carregou) {
+    let ok = carregou
+    if (!ok && (await imagem.getAttribute('loading')) === 'lazy') {
+      rolou = true
+      ok = await pedirImagemPreguicosa(imagem)
+    }
+    if (!ok) {
       throw new Error(`imagem quebrada (não carregou): ${await imagem.getAttribute('src')}`)
     }
   }
+  if (rolou) await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), inicio)
 }
 
 async function conferirSemRolagemHorizontal(page: Page): Promise<void> {
@@ -123,7 +142,7 @@ const EXCECOES_ALVO_PEQUENO = [
   '.ts-comparar__dif input',
 ]
 
-async function conferirAlvosDeToque(page: Page): Promise<void> {
+export async function conferirAlvosDeToque(page: Page): Promise<void> {
   const alvos = await page
     .locator('a, button, input, select, textarea, summary, [role="button"]')
     .all()

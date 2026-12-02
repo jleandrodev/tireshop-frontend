@@ -26,9 +26,10 @@ const emit = defineEmits<{ comprar: [id: string]; tentar: []; limpar: [] }>()
     </EstadoVazio>
     <div v-else-if="lista" class="ts-grade-produtos">
       <CardProduto
-        v-for="produto in lista.itens"
+        v-for="(produto, indice) in lista.itens"
         :key="produto.id"
         :produto="produto"
+        :prioritario="indice < 3"
         @comprar="emit('comprar', $event)"
       />
     </div>

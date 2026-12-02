@@ -43,6 +43,7 @@ async function aoTocar(evento: MouseEvent): Promise<void> {
       :height="capa.altura"
       :alt="capa.alt"
       :loading="carregamento"
+      :fetchpriority="carregamento === 'eager' ? 'high' : undefined"
     />
     <span class="ts-video__play" aria-hidden="true"
       ><svg><use href="#i-play" /></svg
