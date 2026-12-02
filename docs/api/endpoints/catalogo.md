@@ -56,6 +56,28 @@ Regras da resposta:
 - Página além da última: devolver `itens: []` com os totais corretos, não 404.
 - Produto sem estoque pode aparecer; vem com `preco: null`.
 
+### Exemplo: filtros combinados e a contagem das facetas
+
+`GET /produtos?categoria=pneus-para-carros&medida=225%2F45%20R17&marca=hankook`
+([resposta completa](../examples/produtos-lista-filtros-combinados.json))
+
+A lista aplica **todos** os filtros: só 1 pneu é Hankook **e** 225/45 R17 (`total: 1`). Já a contagem
+de cada faceta aplica todos os filtros **menos o dela mesma**, para o cliente ver o que ganha ao
+trocar ou somar uma opção:
+
+| Faceta | Filtros usados na contagem | Resposta | Como ler |
+|---|---|---|---|
+| `marca` | só `medida` | bridgestone 2, firestone 1, fortune 1, hankook 1, prinx 1 | Todas as marcas que têm 225/45 R17 continuam disponíveis |
+| `medida` | só `marca` | 215/45 R17 2, 225/45 R17 1 | Todas as medidas que a Hankook tem na categoria |
+| `aro`, `preco`, `runflat`, `terreno`, `desenho` | `medida` e `marca` | só o que o pneu encontrado tem | Facetas não marcadas refletem o resultado atual |
+
+Opções marcadas na mesma faceta somam (`marca=hankook&marca=prinx` traz os pneus de uma ou de outra);
+facetas diferentes se cruzam (medida **e** marca).
+
+O `valor` é o que volta na consulta. Nos exemplos, a marca usa o slug (`hankook`) e o nome vai no
+`rotulo`. A faixa de preço é `min-max` em reais, com o mínimo incluído e o máximo excluído; a faixa
+aberta usa `99999` como máximo (`550-99999`, "Acima de R$ 550"). Confirmem as duas convenções.
+
 **`ProdutoResumo`** (o card):
 
 | Campo | Regra | A tela faz |
