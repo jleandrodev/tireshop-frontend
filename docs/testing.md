@@ -91,7 +91,7 @@ Tudo roda no contêiner do projeto (ADR 0014): nada de Node, pnpm ou navegador n
 | Comando | Faz | Nasce na |
 |---|---|---|
 | `sh scripts/conferir-ambiente.sh` | Constrói a imagem e confere Node, pnpm, Chromium e os verificadores | T-0000 |
-| `docker compose --profile ferramentas run --rm handoff` | Specs e contrato (verificadores) | T-0000 |
+| `bin/pnpm exec vitest run --project unidade tests/infra/specs.spec.ts tests/contract` | Specs e contrato | T-1316 |
 | `bin/pnpm install` · `bin/pnpm dev` | Instala e sobe em `http://localhost:3000` | T-0001 |
 | `bin/pnpm test:e2e` | Playwright contra o servidor de mocks, com o Chromium da imagem | T-0001 |
 | `bin/pnpm lint` · `bin/pnpm typecheck` · `bin/pnpm format:check` | ESLint, TypeScript, Prettier | T-0002 |
@@ -100,6 +100,10 @@ Tudo roda no contêiner do projeto (ADR 0014): nada de Node, pnpm ou navegador n
 | `bin/pnpm test:cobertura` | Cobertura com os limites por pasta | T-0003 |
 | `bin/pnpm lint:marca` | Lint de marca | T-0006 |
 | `bin/pnpm test:mutacao` | Teste de mutação no domínio e na aplicação | T-0121 |
+| `bin/pnpm test:visual` | Comparação das páginas-modelo com as capturas do protótipo | T-1310 |
+| `bin/pnpm lighthouse` | Lighthouse em modo aviso | T-1309 |
+| `bin/pnpm test:e2e:backend-externo` | A suíte e2e com a API em outra porta | T-1312 |
+| `bin/pnpm entrega:conferir` | As provas e o checklist da entrega | T-1315 |
 
 Para ver o relatório do Playwright: `bin/pnpm exec playwright show-report --host 0.0.0.0`, com a
 porta 9323 publicada (`docker compose run --rm --service-ports app pnpm exec playwright show-report --host 0.0.0.0`).

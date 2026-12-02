@@ -28,3 +28,5 @@ Toda task segue os cinco portões (vermelho, revisão, verde, refatoração, fec
 ## Como verificar
 
 Histórico de commits com o id da task; CI com cobertura por pasta; nenhuma task fechada sem arquivo de teste novo ou alterado.
+
+Testes (T-1315): [`tests/infra/cobertura.spec.ts`](../../tests/infra/cobertura.spec.ts).

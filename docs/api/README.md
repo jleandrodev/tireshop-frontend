@@ -151,11 +151,11 @@ prévia e de data.
 
 ## Como conferir
 
-Os exemplos são validados contra o `openapi.yaml` por script, em modo estrito (campo fora do contrato
-reprova). Neste repositório, no contêiner de ferramentas (é o que o job Specs do CI roda):
+Os exemplos são validados contra o `openapi.yaml` em modo estrito (campo fora do contrato
+reprova), pelos testes de `tests/contract/` (job Testes do CI):
 
 ```
-docker compose --profile ferramentas run --rm handoff python3 scripts/handoff/validar_contratos.py   # 24 operações, 104 validações
+bin/pnpm exec vitest run --project unidade tests/contract
 ```
 
 No repositório de discovery da N1, para regravar os exemplos a partir dos dados do protótipo:
@@ -166,4 +166,3 @@ python3 tools/handoff/gerar_exemplos.py
 
 Para o lint do OpenAPI, sem instalar nada: `docker run --rm -v "$PWD:/spec" redocly/cli lint docs/api/openapi.yaml`.
 
-No projeto Nuxt, o mesmo é feito por `pnpm test` em `tests/contract/` (criado na task T-0009).

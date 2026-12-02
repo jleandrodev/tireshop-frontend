@@ -27,3 +27,5 @@ Casos de uso e portas devolvem `Result<T, E>` com erros de uma união fechada po
 ## Como verificar
 
 Teste de componente para os quatro estados de cada bloco; e2e com o mock em modo de falha (`?_falha=500`).
+
+Testes (T-1315): [`tests/e2e/erros.spec.ts`](../../tests/e2e/erros.spec.ts).

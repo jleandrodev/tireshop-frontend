@@ -50,3 +50,5 @@ O projeto começa sem código, com 238 tasks em TDD. Três fatos pedem decisão 
 - `sh scripts/conferir-ambiente.sh` (ambiente) e `sh scripts/aplicar-ruleset.sh --conferir` (proteção ativa, com os dois checks, e merge só por squash).
 - `tests/infra/ci.spec.ts`, a partir da T-0012: gatilhos, permissões, actions por SHA, scripts existentes, todo job no `needs` do `CI ok`, ruleset coerente, versões do `Dockerfile` iguais às do `package.json`.
 - A tabela "O CI cresce com o projeto" em [specs/roadmap.md](../../specs/roadmap.md).
+
+Testes (T-1315): [`tests/infra/ci.spec.ts`](../../tests/infra/ci.spec.ts).

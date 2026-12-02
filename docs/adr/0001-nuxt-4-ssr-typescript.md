@@ -28,3 +28,5 @@ Nuxt 4, Vue 3 com `<script setup>`, TypeScript em modo estrito, `pnpm`, Node 22.
 ## Como verificar
 
 `pnpm build` gera saída de servidor; teste e2e confere o H1 e o JSON-LD no HTML bruto (sem executar JavaScript).
+
+Testes (T-1315): [`tests/e2e/auditoria-seo.spec.ts`](../../tests/e2e/auditoria-seo.spec.ts).
