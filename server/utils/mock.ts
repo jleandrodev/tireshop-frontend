@@ -82,3 +82,27 @@ export async function lerFixtureJson(nome: string): Promise<unknown> {
   const caminho = join(process.cwd(), 'mocks', 'fixtures', `${nome}.json`)
   return JSON.parse(await readFile(caminho, 'utf8'))
 }
+
+// T-1312 · REQ-13-11 (ADR 0003): quando este mesmo servidor faz o papel de backend falso em outra
+// origem (`pnpm test:e2e:backend-externo`), o navegador da aplicação chama o mock de outra porta,
+// com cookie (`credentials: 'include'`, carrinho). Então o mock responde CORS com credenciais —
+// só para as origens de `MOCK_CORS_ORIGENS` (lista separada por vírgula; vazia = sem CORS, o
+// padrão). É o que se espera da API real (README, "Como ligar o backend real").
+export function cabecalhosDeCors(
+  origem: string | undefined,
+  permitidas: string | undefined,
+): Record<string, string> | undefined {
+  const lista = (permitidas ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+  if (!origem || origem === '*' || !lista.includes(origem)) return undefined
+  return {
+    'access-control-allow-origin': origem,
+    'access-control-allow-credentials': 'true',
+    'access-control-allow-methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+    'access-control-allow-headers': 'content-type, accept',
+    'access-control-max-age': '600',
+    vary: 'Origin',
+  }
+}

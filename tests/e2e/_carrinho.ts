@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { urlDaApi } from './_api'
 
 // Módulo 06: ajudas comuns aos testes do carrinho. `page.request` divide os cookies com o
 // navegador, então o que ele põe no carrinho do mock é o carrinho da mesma sessão da página.
@@ -9,9 +10,9 @@ export async function prepararCarrinho(
   page: Page,
   itens: readonly { produtoId: string; quantidade: number }[],
 ): Promise<void> {
-  await page.request.get('/api/mock/carrinho')
+  await page.request.get(urlDaApi('/carrinho'))
   for (const item of itens) {
-    const resposta = await page.request.post('/api/mock/carrinho/itens', { data: item })
+    const resposta = await page.request.post(urlDaApi('/carrinho/itens'), { data: item })
     expect(resposta.ok()).toBe(true)
   }
 }

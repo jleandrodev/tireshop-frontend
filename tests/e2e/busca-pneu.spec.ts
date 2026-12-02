@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { conferirInvariantes } from './_invariantes'
+import { urlDaApi } from './_api'
 
 // T-0513 · REQ-05-01, REQ-05-03, REQ-05-05, REQ-05-06, REQ-05-07, REQ-05-10, REQ-05-12: a busca
 // de pneu de ponta a ponta, nos dois tamanhos (computador 1440px e celular 390px), contra o
@@ -141,7 +142,7 @@ test.describe('busca de pneu: filtro completo', () => {
   test('CA-05-10: /busca/medidas aceita ?_falha=500; o filtro mostra "Tentar de novo" em erro', async ({
     request,
   }) => {
-    const resposta = await request.get('/api/mock/busca/medidas?_falha=500')
+    const resposta = await request.get(urlDaApi('/busca/medidas?_falha=500'))
     expect(resposta.status()).toBe(500)
   })
 
