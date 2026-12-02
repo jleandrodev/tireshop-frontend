@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
-import { classificarHref, resolverRota } from '#layers/shared'
+import { classificarHref, resolverRota } from '../../../layers/shared/routing/rotas'
 import { NavegacaoSchema } from '../../../layers/conteudo/adapters/http/navegacao.schema'
 import { lerFixtureJson, responderFixture } from '../../utils/mock'
 

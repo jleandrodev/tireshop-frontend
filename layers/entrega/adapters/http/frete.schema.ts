@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
 // T-0411 · REQ-04-09 (docs/api/openapi.yaml, PedidoDeSimulacao e SimulacaoDeFrete). Sem
-// `.strict()`: `ilustrativo` (o mock marca que o frete é de mentira) é ignorado de propósito.
+// `.strict()`: campo desconhecido é ignorado. T-1311: `ilustrativo` é obrigatório no OpenAPI e
+// passa a ser exigido aqui também (o Zod não pode ser mais frouxo); o mapper continua sem usá-lo.
 export const PedidoDeSimulacaoSchema = z.object({
   cep: z.string().regex(/^\d{8}$/),
   itens: z
@@ -20,6 +21,7 @@ export const SimulacaoDeFreteSchema = z.object({
     valor: z.object({ centavos: z.number().int(), moeda: z.literal('BRL') }).nullable(),
   }),
   mensagem: z.string(),
+  ilustrativo: z.boolean(),
 })
 
 export type PedidoDeSimulacaoDTO = z.infer<typeof PedidoDeSimulacaoSchema>

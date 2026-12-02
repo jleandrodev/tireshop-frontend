@@ -4,7 +4,7 @@
 // `mock-catalogo.spec.ts`, com as fixtures de verdade. Esta rota só liga `getQuery`/`simularRede`
 // a ela — confirmada à mão contra `bin/pnpm dev` (categoria, aro, marca, ordem, página, vitrine).
 import { createError, defineEventHandler, getQuery, setResponseHeader, setResponseStatus } from 'h3'
-import { lerFixtureJson, simularRede } from '../../utils/mock'
+import { lerFixtureJson, simularRede, type ResultadoDeRede } from '../../utils/mock'
 import {
   montarListaDeProdutos,
   type CategoriaBase,
@@ -43,28 +43,54 @@ function filtrosDaQuery(query: Record<string, unknown>): FiltrosDeProdutos {
   }
 }
 
+export type ResultadoDaListaDeProdutos =
+  | Exclude<ResultadoDeRede, { tipo: 'pronto' }>
+  | { tipo: 'categoria_nao_encontrada' }
+  | { tipo: 'ok'; corpo: unknown }
+
+// T-1311: a lógica pura exportada, para o teste de contrato chamar a rota sem Nitro.
+export async function responderProdutos(opcoes: {
+  query: Record<string, unknown>
+  instancia: string
+  produtos: readonly ProdutoBase[]
+  categorias: readonly CategoriaBase[]
+}): Promise<ResultadoDaListaDeProdutos> {
+  const rede = await simularRede(opcoes.query, opcoes.instancia)
+  if (rede.tipo !== 'pronto') return rede
+
+  const resultado = montarListaDeProdutos(
+    opcoes.produtos,
+    opcoes.categorias,
+    filtrosDaQuery(opcoes.query),
+  )
+  return resultado.ok
+    ? { tipo: 'ok', corpo: resultado.corpo }
+    : { tipo: 'categoria_nao_encontrada' }
+}
+
 export default defineEventHandler(async (event) => {
-  const query = getQuery(event)
-  const rede = await simularRede(query, event.path)
-
-  if (rede.tipo === 'desligado') {
-    throw createError({ statusCode: 404, statusMessage: 'Mock desligado' })
-  }
-
-  if (rede.tipo === 'falha') {
-    setResponseStatus(event, rede.status)
-    setResponseHeader(event, 'content-type', 'application/problem+json')
-    return rede.corpo
-  }
-
   const [produtos, categorias] = await Promise.all([
     lerFixtureJson('_base/produtos') as Promise<ProdutoBase[]>,
     lerFixtureJson('_base/categorias') as Promise<CategoriaBase[]>,
   ])
+  const resultado = await responderProdutos({
+    query: getQuery(event),
+    instancia: event.path,
+    produtos,
+    categorias,
+  })
 
-  const resultado = montarListaDeProdutos(produtos, categorias, filtrosDaQuery(query))
+  if (resultado.tipo === 'desligado') {
+    throw createError({ statusCode: 404, statusMessage: 'Mock desligado' })
+  }
 
-  if (!resultado.ok) {
+  if (resultado.tipo === 'falha') {
+    setResponseStatus(event, resultado.status)
+    setResponseHeader(event, 'content-type', 'application/problem+json')
+    return resultado.corpo
+  }
+
+  if (resultado.tipo === 'categoria_nao_encontrada') {
     throw createError({ statusCode: 404, statusMessage: 'Categoria não encontrada' })
   }
 

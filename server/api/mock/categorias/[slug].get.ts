@@ -10,30 +10,49 @@ import {
   setResponseHeader,
   setResponseStatus,
 } from 'h3'
-import { lerFixtureJson, simularRede } from '../../../utils/mock'
+import { lerFixtureJson, simularRede, type ResultadoDeRede } from '../../../utils/mock'
 import { encontrarCategoria, type CategoriaBase } from '../../../utils/mock-catalogo'
 
-export default defineEventHandler(async (event) => {
-  const query = getQuery(event)
-  const rede = await simularRede(query, event.path)
+export type ResultadoDaCategoria =
+  | Exclude<ResultadoDeRede, { tipo: 'pronto' }>
+  | { tipo: 'nao_encontrada' }
+  | { tipo: 'ok'; corpo: CategoriaBase }
 
-  if (rede.tipo === 'desligado') {
+// T-1311: a lógica pura exportada, para o teste de contrato chamar a rota sem Nitro.
+export async function responderCategoria(opcoes: {
+  query: Record<string, unknown>
+  instancia: string
+  slug: string
+  categorias: readonly CategoriaBase[]
+}): Promise<ResultadoDaCategoria> {
+  const rede = await simularRede(opcoes.query, opcoes.instancia)
+  if (rede.tipo !== 'pronto') return rede
+
+  const categoria = encontrarCategoria(opcoes.categorias, opcoes.slug)
+  return categoria ? { tipo: 'ok', corpo: categoria } : { tipo: 'nao_encontrada' }
+}
+
+export default defineEventHandler(async (event) => {
+  const resultado = await responderCategoria({
+    query: getQuery(event),
+    instancia: event.path,
+    slug: getRouterParam(event, 'slug') ?? '',
+    categorias: (await lerFixtureJson('_base/categorias')) as CategoriaBase[],
+  })
+
+  if (resultado.tipo === 'desligado') {
     throw createError({ statusCode: 404, statusMessage: 'Mock desligado' })
   }
 
-  if (rede.tipo === 'falha') {
-    setResponseStatus(event, rede.status)
+  if (resultado.tipo === 'falha') {
+    setResponseStatus(event, resultado.status)
     setResponseHeader(event, 'content-type', 'application/problem+json')
-    return rede.corpo
+    return resultado.corpo
   }
 
-  const slug = getRouterParam(event, 'slug') ?? ''
-  const categorias = (await lerFixtureJson('_base/categorias')) as CategoriaBase[]
-  const categoria = encontrarCategoria(categorias, slug)
-
-  if (!categoria) {
+  if (resultado.tipo === 'nao_encontrada') {
     throw createError({ statusCode: 404, statusMessage: 'Categoria não encontrada' })
   }
 
-  return categoria
+  return resultado.corpo
 })

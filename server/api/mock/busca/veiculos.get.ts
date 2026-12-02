@@ -7,12 +7,11 @@ import { createError, defineEventHandler, getQuery, setResponseHeader, setRespon
 import { lerFixtureJson, responderFixture } from '../../../utils/mock'
 import { montarOpcoesDeVeiculo, type VeiculoBase } from '../../../utils/mock-busca'
 
-export default defineEventHandler(async (event) => {
-  const query = getQuery(event)
-
-  const resultado = await responderFixture({
-    query,
-    instancia: event.path,
+// T-1311: a lógica pura exportada, para o teste de contrato chamar a rota sem Nitro.
+export function responderVeiculos(opcoes: { query: Record<string, unknown>; instancia: string }) {
+  const { query } = opcoes
+  return responderFixture({
+    ...opcoes,
     lerFixture: async () => {
       const base = (await lerFixtureJson('busca-veiculos')) as VeiculoBase
       return montarOpcoesDeVeiculo(base, {
@@ -21,6 +20,10 @@ export default defineEventHandler(async (event) => {
       })
     },
   })
+}
+
+export default defineEventHandler(async (event) => {
+  const resultado = await responderVeiculos({ query: getQuery(event), instancia: event.path })
 
   if (resultado.tipo === 'desligado') {
     throw createError({ statusCode: 404, statusMessage: 'Mock desligado' })

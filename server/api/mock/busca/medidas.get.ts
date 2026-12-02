@@ -4,12 +4,13 @@
 import { createError, defineEventHandler, getQuery, setResponseHeader, setResponseStatus } from 'h3'
 import { lerFixtureJson, responderFixture } from '../../../utils/mock'
 
+// T-1311: a lógica pura exportada, para o teste de contrato chamar a rota sem Nitro.
+export function responderMedidas(opcoes: { query: Record<string, unknown>; instancia: string }) {
+  return responderFixture({ ...opcoes, lerFixture: () => lerFixtureJson('busca-medidas') })
+}
+
 export default defineEventHandler(async (event) => {
-  const resultado = await responderFixture({
-    query: getQuery(event),
-    instancia: event.path,
-    lerFixture: () => lerFixtureJson('busca-medidas'),
-  })
+  const resultado = await responderMedidas({ query: getQuery(event), instancia: event.path })
 
   if (resultado.tipo === 'desligado') {
     throw createError({ statusCode: 404, statusMessage: 'Mock desligado' })
