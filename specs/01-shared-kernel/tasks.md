@@ -529,25 +529,25 @@ com `/` mas não `//`, âncora `#...`), não só um bloqueio de `javascript:` �
 
 ## Pendências
 
-- **Carrossel de Marcas com rotação automática.** O protótipo (`ui/js/site.js`) e o `tools/hifi/verify.py` abrem uma exceção: o carrossel de Marcas anda sozinho a cada 5 s, com botão de pausa (pedido do cliente). O [docs/testing.md](../../docs/testing.md) e o shared kernel dizem "nenhum carrossel anda sozinho". Aqui o `Carrossel` não tem rotação automática; confirmar com o cliente antes do módulo 09 (Home) e, se a exceção valer, abrir task lá com pausa, parada no foco e respeito a `prefers-reduced-motion` (WCAG 2.2.2).
-- **Autenticação da API (D1).** O `ClienteHttp` repassa cookie e nada mais. Se o backend exigir token, muda só a T-0103 e a T-0118.
-- **Tempo limite padrão de 8 s** é premissa nossa; validar com o TI.
-- **Limite da mutação.** Os 80% da T-0121 são ponto de partida. Subir quando os contextos de negócio (módulos 03 a 12) estiverem estáveis; a meta é 90%.
-- **`html-seguro.ts` com 15 mutantes sobreviventes.** A T-0121 só cobriu `Result`, `Dinheiro`,
+- [cliente D9] **Carrossel de Marcas com rotação automática.** O protótipo (`ui/js/site.js`) e o `tools/hifi/verify.py` abrem uma exceção: o carrossel de Marcas anda sozinho a cada 5 s, com botão de pausa (pedido do cliente). O [docs/testing.md](../../docs/testing.md) e o shared kernel dizem "nenhum carrossel anda sozinho". Aqui o `Carrossel` não tem rotação automática; confirmar com o cliente antes do módulo 09 (Home) e, se a exceção valer, abrir task lá com pausa, parada no foco e respeito a `prefers-reduced-motion` (WCAG 2.2.2).
+- [cliente D1] **Autenticação da API (D1).** O `ClienteHttp` repassa cookie e nada mais. Se o backend exigir token, muda só a T-0103 e a T-0118.
+- [cliente D11] **Tempo limite padrão de 8 s** é premissa nossa; validar com o TI.
+- [task T-1411] **Limite da mutação.** Os 80% da T-0121 são ponto de partida. Subir quando os contextos de negócio (módulos 03 a 12) estiverem estáveis; a meta é 90%.
+- [task T-1411] **`html-seguro.ts` com 15 mutantes sobreviventes.** A T-0121 só cobriu `Result`, `Dinheiro`,
   `Slug`, `Imagem`, `Pagina` e os erros (é a lista literal da task); `html-seguro.ts` ficou em
   82% de mutação, a maior parte na regex de tag/atributo/href (`REGEX_TAG`, `REGEX_HREF`) — regex
   mutada costuma precisar de entrada adversarial específica pra matar cada mutante, não só os
   casos de uso normais já cobertos. Abrir task própria quando chegar a vez deste arquivo.
-- **`Paginacao` sem reticências.** Com mais de 7 páginas a linha não cabe em 390 px. Abrir task quando o catálogo real passar disso.
-- **Caminhos legados.** `resolverRota` reconhece o padrão do site atual (`/1/5/…`) mas não sabe o destino; a consulta à API prevista no ADR 0008 depende da decisão D2.
-- **`formatar()` com espaço inseparável.** Escolha nossa, para o preço não quebrar de linha; os testes de tela comparam texto com espaço normalizado.
-- O [specs/README.md](../README.md) cita `roadmap.md`, que ainda não existe na pasta `specs/`.
-- **`vue/html-self-closing` (void) e `vue/html-indent` discordam do Prettier** para `<img>` com
+- [task T-1410] **`Paginacao` sem reticências.** Com mais de 7 páginas a linha não cabe em 390 px. Abrir task quando o catálogo real passar disso.
+- [cliente D2] **Caminhos legados.** `resolverRota` reconhece o padrão do site atual (`/1/5/…`) mas não sabe o destino; a consulta à API prevista no ADR 0008 depende da decisão D2.
+- [encerrada: decisão registrada] **`formatar()` com espaço inseparável.** Escolha nossa, para o preço não quebrar de linha; os testes de tela comparam texto com espaço normalizado.
+- [encerrada: `specs/roadmap.md` existe] O [specs/README.md](../README.md) cita `roadmap.md`, que ainda não existe na pasta `specs/`.
+- [task T-1412] **`vue/html-self-closing` (void) e `vue/html-indent` discordam do Prettier** para `<img>` com
   vários atributos — `eslint --fix` desfaz o que `prettier --write` acabou de fazer, e vice-versa,
   num ciclo sem fim (visto em `CapaDeVideo.vue`/`TextoDeApoio.vue`, T-0117/T-0115). Não bloqueia o
   CI (são warnings; `eslint .` sai com código 0 do mesmo jeito) — mas vale ajustar a opção `void`
   da regra pra bater com o Prettier numa task de qualidade, em vez de corrigir isso task a task.
-- **Ambiente "nuxt" do Vitest aqui é client-only** (T-0118): `useRequestEvent()` nunca devolve um
+- [encerrada: orientação registrada; os testes seguiram o padrão de função pura] **Ambiente "nuxt" do Vitest aqui é client-only** (T-0118): `useRequestEvent()` nunca devolve um
   evento de verdade, nem mockado via `mockNuxtImport` (a implementação real lê
   `nuxtApp.ssrContext`, que só existe numa SSR de verdade). Quem precisar testar algo que só existe
   no servidor (cookie, cabeçalho, IP) deve extrair a lógica pra uma função pura testável direto,

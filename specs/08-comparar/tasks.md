@@ -279,22 +279,22 @@ treadwear 380, nota 4,6) e 4223 Firestone (R$ 445,55, 91W, treadwear 200, nota 4
 
 ## Pendências
 
-- **D5 do PRD.** Linhas finais da tabela, INMETRO em notas de A a G e a regra do "Qual escolher". Hoje as linhas seguem a ficha do site e o resumo é ilustrativo.
-- **Máximo de 4 e medidas diferentes.** O protótipo aceita medidas diferentes, com aviso. Pergunta 4 da seção 8 do `09-paginas-internas.md`, ainda sem resposta do cliente.
-- **12 × 48 por página.** `catalogo.md` diz que `listarProdutos` nunca pede mais de 12, e `endpoints/catalogo.md` manda o seletor pedir `porPagina=48`. Resolvemos com um caso de uso próprio (`listarCandidatos`, T-0806). Com mais de 48 pneus numa medida, o seletor precisa de "ver mais" ou de busca.
-- ~~**Mock de `/produtos` com `porPagina=48`.**~~ Resolvida na T-0806: o mock já respeitava `porPagina`; o caso (`?medida=225/45 R17&porPagina=48` devolve 6) e a faceta `preco` entraram em `server/utils/mock-catalogo.spec.ts`.
-- **Linha "Frete e prazo".** O protótipo mostrava "Chega em 3 a 5 dias úteis (simulação por CEP)" em todas as colunas. Aqui a linha é só "Frete" (regra de frete grátis do produto): o prazo depende de CEP e é do contexto Entrega.
-- **Comparação padrão.** O protótipo abria com 3084, 3026 e 4223 quando não havia escolha. Na aplicação, sem `?p` e sem sessão, a página abre vazia, com o seletor em "Todas as medidas".
-- **Texto do estado vazio.** O protótipo dizia 'ou use "Comparar" nos pneus da listagem', o que contradiz o pedido de 23/11 (não há caixa nos cards). O texto ficou só "Marque os pneus na lista acima."; confirmar com o cliente.
-- **Texto do cabeçalho.** "Compare de 2 a 4 pneus da mesma medida" convive com o aviso de medidas diferentes. Rever junto com a pergunta 4.
-- **`noindex` com `?p`.** Premissa nossa; validar com a liveSEO.
-- **Sem estoque no Comparar.** O protótipo não previa. Premissa: preço "—", fora do melhor preço e "Avise-me" no lugar do Comprar.
-- **Campos próprios para treadwear, tração, temperatura e construção.** Hoje lidos de `ficha` pelo rótulo, o que quebra se o rótulo mudar. `endpoints/catalogo.md` já oferece campos próprios: vale aceitar.
-- **Valor da faceta `marca`: slug ou nome?** O mock devolve o slug (`hankook`); o exemplo `docs/api/examples/produtos-lista-medida-225-45-r17.json` traz o nome (`Hankook`). O frontend só repassa o `valor` que recebe, então funciona com os dois; vale o backend dizer qual é o certo.
-- **Faixa de preço sem máximo.** O contrato diz "min-max" em reais; não diz como é a faixa aberta ("Acima de R$ 550"). O mock usa "550-99999", como o protótipo. Confirmar com o backend.
-- **Combinação de filtros sem pneu no seletor.** Com as contagens das facetas, os `select` só oferecem opções que têm pneu, e a mensagem "Nenhum pneu com esses filtros…" só aparece se a API responder vazio. O e2e simula essa resposta (T-0814).
-- **Medida sugerida ao seletor.** Fica a do primeiro pneu escolhido até o cliente mexer num filtro, e vale para a sessão do app (`useState`): ao voltar ao Comparar sem recarregar, a sugestão anterior continua.
-- **HTML do servidor.** Com `?p`, a página espera a comparação e, depois, a lista do seletor (que depende da medida do primeiro pneu): duas chamadas em sequência antes de responder. Se pesar, a lista pode passar a vir só no navegador (com os 6 esqueletos).
-- **CSS fora do protótipo (T-0814).** `comparar.css` ganhou quatro regras (esmaecido ao atualizar, respiro do erro, `position: relative` no bloco que rola e 44 px no nome de cada coluna). Vale o design conferir.
-- **Aviso do Pinia nos testes.** Os testes de `useComparacao` instalam um Pinia por montagem (como os do carrinho), e o Vue avisa "App already provides property with key Symbol(pinia)". Não afeta o resultado.
-- **Regressão visual (T-0815).** Não feita, pelo mesmo motivo da T-0431 (módulo 04).
+- [cliente D5] **D5 do PRD.** Linhas finais da tabela, INMETRO em notas de A a G e a regra do "Qual escolher". Hoje as linhas seguem a ficha do site e o resumo é ilustrativo.
+- [cliente D5] **Máximo de 4 e medidas diferentes.** O protótipo aceita medidas diferentes, com aviso. Pergunta 4 da seção 8 do `09-paginas-internas.md`, ainda sem resposta do cliente.
+- [task T-1408] **12 × 48 por página.** `catalogo.md` diz que `listarProdutos` nunca pede mais de 12, e `endpoints/catalogo.md` manda o seletor pedir `porPagina=48`. Resolvemos com um caso de uso próprio (`listarCandidatos`, T-0806). Com mais de 48 pneus numa medida, o seletor precisa de "ver mais" ou de busca.
+- [task T-0806] ~~**Mock de `/produtos` com `porPagina=48`.**~~ Resolvida na T-0806: o mock já respeitava `porPagina`; o caso (`?medida=225/45 R17&porPagina=48` devolve 6) e a faceta `preco` entraram em `server/utils/mock-catalogo.spec.ts`.
+- [cliente D5] **Linha "Frete e prazo".** O protótipo mostrava "Chega em 3 a 5 dias úteis (simulação por CEP)" em todas as colunas. Aqui a linha é só "Frete" (regra de frete grátis do produto): o prazo depende de CEP e é do contexto Entrega.
+- [encerrada: decisão registrada] **Comparação padrão.** O protótipo abria com 3084, 3026 e 4223 quando não havia escolha. Na aplicação, sem `?p` e sem sessão, a página abre vazia, com o seletor em "Todas as medidas".
+- [cliente D12] **Texto do estado vazio.** O protótipo dizia 'ou use "Comparar" nos pneus da listagem', o que contradiz o pedido de 23/11 (não há caixa nos cards). O texto ficou só "Marque os pneus na lista acima."; confirmar com o cliente.
+- [cliente D5] **Texto do cabeçalho.** "Compare de 2 a 4 pneus da mesma medida" convive com o aviso de medidas diferentes. Rever junto com a pergunta 4.
+- [cliente D10] **`noindex` com `?p`.** Premissa nossa; validar com a liveSEO.
+- [cliente D5] **Sem estoque no Comparar.** O protótipo não previa. Premissa: preço "—", fora do melhor preço e "Avise-me" no lugar do Comprar.
+- [cliente D11] **Campos próprios para treadwear, tração, temperatura e construção.** Hoje lidos de `ficha` pelo rótulo, o que quebra se o rótulo mudar. `endpoints/catalogo.md` já oferece campos próprios: vale aceitar.
+- [cliente D11] **Valor da faceta `marca`: slug ou nome?** O mock devolve o slug (`hankook`); o exemplo `docs/api/examples/produtos-lista-medida-225-45-r17.json` traz o nome (`Hankook`). O frontend só repassa o `valor` que recebe, então funciona com os dois; vale o backend dizer qual é o certo.
+- [cliente D11] **Faixa de preço sem máximo.** O contrato diz "min-max" em reais; não diz como é a faixa aberta ("Acima de R$ 550"). O mock usa "550-99999", como o protótipo. Confirmar com o backend.
+- [encerrada: comportamento coberto no e2e da T-0814] **Combinação de filtros sem pneu no seletor.** Com as contagens das facetas, os `select` só oferecem opções que têm pneu, e a mensagem "Nenhum pneu com esses filtros…" só aparece se a API responder vazio. O e2e simula essa resposta (T-0814).
+- [encerrada: decisão registrada] **Medida sugerida ao seletor.** Fica a do primeiro pneu escolhido até o cliente mexer num filtro, e vale para a sessão do app (`useState`): ao voltar ao Comparar sem recarregar, a sugestão anterior continua.
+- [encerrada: limitação aceita e registrada; revisitar se a medição com a API real apontar] **HTML do servidor.** Com `?p`, a página espera a comparação e, depois, a lista do seletor (que depende da medida do primeiro pneu): duas chamadas em sequência antes de responder. Se pesar, a lista pode passar a vir só no navegador (com os 6 esqueletos).
+- [task T-1418] **CSS fora do protótipo (T-0814).** `comparar.css` ganhou quatro regras (esmaecido ao atualizar, respiro do erro, `position: relative` no bloco que rola e 44 px no nome de cada coluna). Vale o design conferir.
+- [encerrada: só um aviso nos testes, sem efeito no resultado] **Aviso do Pinia nos testes.** Os testes de `useComparacao` instalam um Pinia por montagem (como os do carrinho), e o Vue avisa "App already provides property with key Symbol(pinia)". Não afeta o resultado.
+- [task T-1310] **Regressão visual (T-0815).** Não feita, pelo mesmo motivo da T-0431 (módulo 04).

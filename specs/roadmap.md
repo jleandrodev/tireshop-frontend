@@ -127,6 +127,42 @@ verificação entra no CI na task que a cria:
 Os requisitos não funcionais (RNF-01 a RNF-08) são cobrados em cada módulo e auditados em conjunto
 no módulo 13. A lista por requisito (`REQ-NN-xx` → task) está na `spec.md` e na `tasks.md` de cada módulo.
 
+## Rastreabilidade RF → requisito → task
+
+Cada RF e RNF do [PRD](../docs/prd.md), os requisitos que o citam na tabela de requisitos das specs e as
+tasks que citam esses requisitos no campo **Requisito**. Gerada a partir das specs no fechamento da
+T-1316; `tests/infra/specs.spec.ts` confere que todo RF e RNF aparece em ao menos uma spec e que todo
+requisito tem task.
+
+| PRD | Requisitos | Tasks |
+|---|---|---|
+| RF-01 | REQ-02-01, REQ-02-02, REQ-02-03, REQ-02-05, REQ-02-06, REQ-02-08, REQ-02-09, REQ-02-10, REQ-09-07, REQ-12-27 | T-0201, T-0202, T-0203, T-0204, T-0205, T-0206, T-0207, T-0208, T-0209, T-0210, T-0219, T-0910, T-1215 |
+| RF-02 | REQ-02-04, REQ-04-01, REQ-05-01, REQ-05-02, REQ-05-03, REQ-05-04, REQ-05-05, REQ-05-06, REQ-05-07, REQ-05-08, REQ-05-09, REQ-05-10, REQ-05-11, REQ-06-11, REQ-09-03, REQ-10-09, REQ-11-09 | T-0206, T-0403, T-0425, T-0431, T-0501, T-0502, T-0503, T-0504, T-0507, T-0508, T-0509, T-0510, T-0511, T-0512, T-0513, T-0610, T-0611, T-0913, T-0915, T-1012, T-1108 |
+| RF-03 | REQ-01-16, REQ-03-01, REQ-03-02, REQ-03-03, REQ-03-13 | T-0115, T-0120, T-0301, T-0302, T-0303, T-0306, T-0307, T-0308, T-0310, T-0313, T-0316 |
+| RF-04 | REQ-03-05, REQ-03-06, REQ-03-07, REQ-03-08, REQ-03-11 | T-0304, T-0305, T-0306, T-0309, T-0311, T-0312, T-0314, T-0315, T-0317 |
+| RF-05 | REQ-01-15, REQ-03-09, REQ-03-10 | T-0114, T-0120, T-0304, T-0311, T-0315, T-0316 |
+| RF-06 | REQ-04-01, REQ-04-02, REQ-04-03, REQ-04-04, REQ-04-05, REQ-04-06, REQ-04-10, REQ-04-11, REQ-04-12, REQ-04-13, REQ-04-14, REQ-04-15, REQ-04-16, REQ-04-17, REQ-04-19 | T-0401, T-0402, T-0403, T-0404, T-0409, T-0410, T-0413, T-0416, T-0417, T-0418, T-0419, T-0420, T-0424, T-0425, T-0426, T-0427, T-0431 |
+| RF-07 | REQ-04-09 | T-0405, T-0406, T-0407, T-0411, T-0414, T-0416, T-0422, T-0425 |
+| RF-08 | REQ-03-04, REQ-04-20, REQ-04-21, REQ-06-02, REQ-08-12 | T-0303, T-0308, T-0313, T-0401, T-0408, T-0409, T-0412, T-0415, T-0416, T-0423, T-0429, T-0431, T-0601, T-0602, T-0802, T-0812, T-0814 |
+| RF-09 | REQ-01-13, REQ-02-04, REQ-04-07, REQ-04-08, REQ-04-18, REQ-06-01, REQ-06-02, REQ-06-03, REQ-06-04, REQ-06-08, REQ-06-09, REQ-06-10, REQ-06-11, REQ-06-12, REQ-08-12 | T-0112, T-0120, T-0206, T-0421, T-0425, T-0428, T-0431, T-0601, T-0602, T-0603, T-0604, T-0608, T-0609, T-0610, T-0611, T-0612, T-0613, T-0802, T-0812, T-0814 |
+| RF-10 | REQ-04-22, REQ-07-01, REQ-07-02, REQ-07-03, REQ-07-04, REQ-07-05, REQ-07-06, REQ-07-08, REQ-09-10, REQ-10-09, REQ-11-09, REQ-12-06 | T-0419, T-0426, T-0701, T-0702, T-0703, T-0704, T-0705, T-0707, T-0708, T-0709, T-0710, T-0711, T-0712, T-0913, T-1012, T-1108, T-1214 |
+| RF-11 | REQ-04-08, REQ-08-01, REQ-08-02, REQ-08-03, REQ-08-04, REQ-08-05, REQ-08-06, REQ-08-07, REQ-08-08, REQ-08-09, REQ-08-10, REQ-08-11, REQ-08-12, REQ-08-13, REQ-08-14, REQ-08-15 | T-0425, T-0428, T-0801, T-0802, T-0803, T-0804, T-0805, T-0806, T-0808, T-0810, T-0811, T-0812, T-0813, T-0814, T-0815 |
+| RF-12 | REQ-10-01, REQ-10-02, REQ-10-03, REQ-10-04, REQ-10-05, REQ-10-06, REQ-10-07, REQ-10-08 | T-1001, T-1002, T-1003, T-1005, T-1009, T-1010, T-1011, T-1012, T-1013 |
+| RF-13 | REQ-01-18, REQ-11-01, REQ-11-02, REQ-11-03, REQ-11-04, REQ-11-05, REQ-11-06, REQ-11-07, REQ-11-08, REQ-11-10, REQ-12-26 | T-0117, T-0120, T-1101, T-1106, T-1107, T-1108, T-1109, T-1215 |
+| RF-14 | REQ-02-07, REQ-09-06, REQ-11-05, REQ-11-06, REQ-12-01, REQ-12-02, REQ-12-03, REQ-12-04, REQ-12-05, REQ-12-06, REQ-12-26, REQ-12-27, REQ-12-28 | T-0208, T-0911, T-0915, T-1107, T-1108, T-1204, T-1205, T-1213, T-1214, T-1215 |
+| RF-15 | REQ-01-11, REQ-01-18, REQ-06-15, REQ-12-08, REQ-12-09, REQ-12-10, REQ-12-11, REQ-12-12, REQ-12-13, REQ-12-14, REQ-12-15, REQ-12-16, REQ-12-17, REQ-12-18, REQ-12-19, REQ-12-20, REQ-12-21 | T-0110, T-0117, T-0120, T-0611, T-1201, T-1202, T-1203, T-1209, T-1216, T-1217, T-1218, T-1219, T-1220, T-1221, T-1222, T-1223, T-1224, T-1225, T-1226, T-1227, T-1228 |
+| RF-16 | REQ-02-12, REQ-02-13 | T-0214, T-0215, T-0216, T-0217, T-0218, T-0219 |
+| RF-17 | REQ-01-10, REQ-01-12, REQ-01-16, REQ-09-01, REQ-09-02, REQ-09-03, REQ-09-04, REQ-09-05, REQ-09-06, REQ-09-07, REQ-09-08, REQ-09-09, REQ-09-10, REQ-09-11, REQ-09-12, REQ-09-13, REQ-09-14, REQ-09-15, REQ-12-28 | T-0109, T-0111, T-0115, T-0120, T-0901, T-0902, T-0903, T-0904, T-0907, T-0908, T-0909, T-0910, T-0911, T-0912, T-0913, T-0915, T-1213 |
+| RF-18 | REQ-02-14 | T-0212, T-0219 |
+| RNF-01 | REQ-00-09, REQ-01-07, REQ-01-16, REQ-01-17, REQ-02-02, REQ-02-10, REQ-02-11, REQ-03-07, REQ-03-15, REQ-04-23, REQ-05-09, REQ-08-16, REQ-08-17, REQ-09-13, REQ-09-17, REQ-10-06, REQ-10-12, REQ-11-11, REQ-12-07, REQ-12-22, REQ-13-01, REQ-13-02, REQ-13-03, REQ-13-04 | T-0010, T-0106, T-0115, T-0116, T-0120, T-0205, T-0210, T-0219, T-0309, T-0312, T-0315, T-0318, T-0430, T-0508, T-0512, T-0805, T-0807, T-0809, T-0810, T-0814, T-0901, T-0903, T-0905, T-0913, T-0914, T-1001, T-1004, T-1009, T-1012, T-1013, T-1103, T-1108, T-1109, T-1206, T-1207, T-1214, T-1226, T-1302, T-1303, T-1304, T-1305 |
+| RNF-02 | REQ-00-09, REQ-01-10, REQ-01-11, REQ-01-12, REQ-01-13, REQ-01-20, REQ-02-02, REQ-02-06, REQ-02-09, REQ-02-15, REQ-04-18, REQ-05-01, REQ-05-03, REQ-06-10, REQ-09-02, REQ-10-03, REQ-11-08, REQ-12-16, REQ-13-05, REQ-13-06 | T-0010, T-0109, T-0110, T-0111, T-0112, T-0119, T-0120, T-0205, T-0207, T-0208, T-0209, T-0211, T-0219, T-0428, T-0431, T-0508, T-0513, T-0609, T-0613, T-0907, T-0915, T-1010, T-1012, T-1013, T-1109, T-1202, T-1223, T-1228, T-1306, T-1307 |
+| RNF-03 | REQ-01-18, REQ-07-10, REQ-09-18, REQ-11-04, REQ-12-04, REQ-12-17, REQ-13-07, REQ-13-08 | T-0117, T-0120, T-0710, T-0711, T-0907, T-0913, T-0915, T-1106, T-1109, T-1214, T-1224, T-1308, T-1309 |
+| RNF-04 | REQ-00-05, REQ-01-20, REQ-12-12, REQ-13-09, REQ-13-14 | T-0006, T-0119, T-0120, T-1219, T-1226, T-1310, T-1314 |
+| RNF-05 | REQ-01-04, REQ-01-19, REQ-02-01, REQ-05-13, REQ-06-05, REQ-10-13, REQ-11-13, REQ-12-25, REQ-13-11, REQ-13-12 | T-0103, T-0118, T-0201, T-0202, T-0203, T-0204, T-0503, T-0505, T-0506, T-0507, T-0602, T-0604, T-0605, T-1005, T-1006, T-1007, T-1104, T-1105, T-1208, T-1209, T-1210, T-1211, T-1311, T-1312 |
+| RNF-06 | REQ-01-03, REQ-01-05, REQ-01-14, REQ-02-13, REQ-02-16, REQ-02-17, REQ-03-12, REQ-03-16, REQ-04-17, REQ-04-24, REQ-05-12, REQ-06-07, REQ-06-13, REQ-07-07, REQ-07-10, REQ-08-14, REQ-08-17, REQ-09-16, REQ-10-10, REQ-10-11, REQ-11-12, REQ-12-23, REQ-13-10 | T-0103, T-0104, T-0113, T-0120, T-0205, T-0213, T-0215, T-0216, T-0217, T-0218, T-0307, T-0310, T-0315, T-0316, T-0403, T-0404, T-0410, T-0413, T-0416, T-0425, T-0427, T-0506, T-0507, T-0508, T-0509, T-0510, T-0513, T-0607, T-0610, T-0613, T-0703, T-0706, T-0710, T-0711, T-0712, T-0805, T-0807, T-0809, T-0810, T-0814, T-0905, T-0906, T-0913, T-1003, T-1006, T-1007, T-1008, T-1012, T-1102, T-1108, T-1205, T-1210, T-1211, T-1226, T-1228, T-1301 |
+| RNF-07 | REQ-01-01, REQ-01-02, REQ-01-08, REQ-01-09, REQ-01-21, REQ-12-24, REQ-13-13 | T-0101, T-0102, T-0107, T-0108, T-0121, T-1212, T-1227, T-1313 |
+| RNF-08 | REQ-02-12, REQ-04-09, REQ-04-21, REQ-06-14, REQ-08-02, REQ-13-14 | T-0214, T-0215, T-0216, T-0217, T-0218, T-0219, T-0405, T-0406, T-0407, T-0408, T-0411, T-0412, T-0414, T-0415, T-0416, T-0422, T-0423, T-0425, T-0429, T-0607, T-0611, T-0613, T-0801, T-0808, T-0810, T-0814, T-1314 |
+
 ## Dúvidas do cliente que travam tasks
 
 Do [PRD](../docs/prd.md), seção 10. Sem resposta, a task segue com a premissa registrada na spec.
@@ -141,11 +177,17 @@ Do [PRD](../docs/prd.md), seção 10. Sem resposta, a task segue com a premissa 
 | D6 Vitrine da loja física | 12 | Preço de loja vem pronto da API |
 | D7 UTV no menu | 02 | Aro 15, como no site |
 
+As dúvidas D8 a D14 nasceram da triagem das Pendências (T-1316) e não travam task: a lista, com as
+pendências de cada uma, está em [docs/pendencias.md](../docs/pendencias.md#dúvidas-do-cliente).
+
 ## Como conferir as specs
 
-No contêiner de ferramentas (é o que o job Specs do CI roda):
+Desde a T-1316, as specs são conferidas por `tests/infra/specs.spec.ts`, no job Testes do CI:
 
 ```
-docker compose --profile ferramentas run --rm handoff                                                    # specs e contrato
-docker compose --profile ferramentas run --rm handoff python3 scripts/handoff/conferir_specs.py --tabela  # a tabela de números acima
+bin/pnpm exec vitest run --project unidade tests/infra/specs.spec.ts
 ```
+
+O verificador em Python original (`scripts/handoff/conferir_specs.py`) saiu do CI, junto com o
+job Specs e o alvo `handoff` do `Dockerfile` e do `compose.yaml`. Os arquivos ficam no repositório até o
+dev decidir o destino deles (T-1416 do [backlog pós-entrega](../docs/pendencias.md#backlog-pós-entrega)).

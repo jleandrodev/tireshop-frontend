@@ -315,16 +315,16 @@ Ordem: de cima para baixo. Uma task por vez.
 
 ## Pendências
 
-- **Subtotal por linha.** O protótipo mostra, em cada item, o preço à vista vezes a quantidade. O contrato não traz esse valor, e o frontend não calcula preço (antipadrão A8). A spec mostra só "R$ … à vista, cada". Se o cliente quiser o subtotal, pedir `itens[].subtotal` ao backend (mudança de contrato).
-- **"com 5% de desconto".** O texto do total à vista no protótipo cita o percentual, mas `totais.aVista` não traz `descontoPercentual`. A spec mostra o total sem o percentual. Pedir o campo ao backend ou confirmar o texto fixo.
-- **"Ir para o carrinho".** A página do carrinho e o checkout estão fora da entrega. O link usa `runtimeConfig.public.urlDoCarrinho`; falta o cliente dizer a URL.
-- **Como a API diferencia as recusas (422).** O contrato diz que quantidade inválida e produto sem estoque dão 422. A T-0605 assume `erros[].campo` igual a `quantidade` ou `produtoId`. Validar com o TI.
-- **Comprar com 8 unidades já no carrinho.** O protótipo trava em 8 em silêncio e ainda diz "Adicionado". Aqui o minicart abre com o erro de quantidade máxima. Confirmar o texto com o cliente.
-- **Sessão e autenticação (D1).** O frontend assume cookie `HttpOnly` definido pelo backend na primeira chamada. Se for token, mudam o `ClienteHttp` e a T-0605.
-- **Estado inicial do protótipo.** O protótipo abre com 2 pneus no carrinho, só para demonstração; aqui a sessão nova começa vazia, como diz o contrato.
-- **Dados de base do mock.** `_base/produtos.json` tem o produto `4360` em estoque e uma entrada separada `4360-sem-estoque`, enquanto `produto-4360-sem-estoque.json` usa o id `4360` como sem estoque. A T-0606 usa `4360-sem-estoque`; alinhar com o módulo 04. Módulo 04 (T-0413): o detalhe `/produtos/4360` serve a variante sem estoque com o id `4360`; a base e o carrinho continuam como estão (ver Pendências do módulo 04).
-- ~~Leitor de `ProdutoResumo` publicado pelo Catálogo.~~ Resolvida na T-0604: `lerProdutoResumo`
+- [task T-0609] **Subtotal por linha.** O protótipo mostra, em cada item, o preço à vista vezes a quantidade. O contrato não traz esse valor, e o frontend não calcula preço (antipadrão A8). A spec mostra só "R$ … à vista, cada". Se o cliente quiser o subtotal, pedir `itens[].subtotal` ao backend (mudança de contrato).
+- [cliente D11] **"com 5% de desconto".** O texto do total à vista no protótipo cita o percentual, mas `totais.aVista` não traz `descontoPercentual`. A spec mostra o total sem o percentual. Pedir o campo ao backend ou confirmar o texto fixo.
+- [cliente D12] **"Ir para o carrinho".** A página do carrinho e o checkout estão fora da entrega. O link usa `runtimeConfig.public.urlDoCarrinho`; falta o cliente dizer a URL.
+- [cliente D11] **Como a API diferencia as recusas (422).** O contrato diz que quantidade inválida e produto sem estoque dão 422. A T-0605 assume `erros[].campo` igual a `quantidade` ou `produtoId`. Validar com o TI.
+- [cliente D12] **Comprar com 8 unidades já no carrinho.** O protótipo trava em 8 em silêncio e ainda diz "Adicionado". Aqui o minicart abre com o erro de quantidade máxima. Confirmar o texto com o cliente.
+- [cliente D1] **Sessão e autenticação (D1).** O frontend assume cookie `HttpOnly` definido pelo backend na primeira chamada. Se for token, mudam o `ClienteHttp` e a T-0605.
+- [encerrada: decisão registrada; a sessão nova começa vazia, como diz o contrato] **Estado inicial do protótipo.** O protótipo abre com 2 pneus no carrinho, só para demonstração; aqui a sessão nova começa vazia, como diz o contrato.
+- [task T-1401] **Dados de base do mock.** `_base/produtos.json` tem o produto `4360` em estoque e uma entrada separada `4360-sem-estoque`, enquanto `produto-4360-sem-estoque.json` usa o id `4360` como sem estoque. A T-0606 usa `4360-sem-estoque`; alinhar com o módulo 04. Módulo 04 (T-0413): o detalhe `/produtos/4360` serve a variante sem estoque com o id `4360`; a base e o carrinho continuam como estão (ver Pendências do módulo 04).
+- [task T-0604] ~~Leitor de `ProdutoResumo` publicado pelo Catálogo.~~ Resolvida na T-0604: `lerProdutoResumo`
   já está publicado por `layers/catalogo/index.ts` e documentado em `context-map.md` (linhas 47 e
   51, "Quem depende de quem") — o texto já citava o nome certo antes mesmo da task existir.
-- **Numeração do plugin.** Usamos `13.carrinho.ts`; a arquitetura só fixa `01.http`, `10.catalogo` e `11.lojas`.
-- O contrato ganhou `itens[].subtotalAVista` (26/11), calculado pelo backend: o minicart pode voltar a mostrar o valor por linha, como no protótipo, sem o frontend somar preço. Incluir no schema da T-0604 e na linha do item da T-0609.
+- [encerrada: convenção registrada nas Decisões; sem conflito de ordem] **Numeração do plugin.** Usamos `13.carrinho.ts`; a arquitetura só fixa `01.http`, `10.catalogo` e `11.lojas`.
+- [task T-0609] O contrato ganhou `itens[].subtotalAVista` (26/11), calculado pelo backend: o minicart pode voltar a mostrar o valor por linha, como no protótipo, sem o frontend somar preço. Incluir no schema da T-0604 e na linha do item da T-0609.
