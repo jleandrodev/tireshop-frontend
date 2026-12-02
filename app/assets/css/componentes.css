@@ -420,6 +420,10 @@
 .ts-redes svg { width: 20px; height: 20px; }
 .ts-rodape__titulo { color: var(--ts-paper); font-size: var(--ts-fs-md); font-weight: var(--w-bold); margin-bottom: var(--ts-s-3); }
 .ts-rodape__lista { display: grid; gap: var(--ts-s-2); }
+/* T-1306 · WCAG 2.5.8 (axe `target-size`): o link do rodapé continua em linha (texto), mas a caixa
+   dele cresce 4 px em cima e embaixo, sem mexer no desenho (o `gap` de 8 px absorve), e chega
+   aos 24 px de alvo mínimo. */
+.ts-rodape__lista a { padding-block: var(--ts-s-1); }
 .ts-rodape__coluna summary { display: flex; align-items: center; min-height: var(--ts-tap); list-style: none; }
 .ts-rodape__coluna summary::-webkit-details-marker { display: none; }
 .ts-rodape__news { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ts-s-8); align-items: end; margin-top: var(--ts-s-12); padding-top: var(--ts-s-8); border-top: 1px solid var(--neutral-700); }
@@ -491,6 +495,9 @@ a.ts-selo-loja:hover { color: var(--ts-ink); text-decoration: none; outline: 2px
   background: var(--ts-paper); font-size: var(--ts-fs-sm); box-shadow: var(--ts-shadow-lift);
 }
 .ts-cookies[hidden] { display: none; }
+/* T-1307 · WCAG 2.4.11 (foco não encoberto): o cabeçalho é fixo no topo; o elemento que recebe o
+   foco pelo teclado (ou o destino de uma âncora) para abaixo dele, não atrás. */
+html { scroll-padding-top: calc(var(--ts-header-h) + var(--ts-s-4)); }
 .ts-cookies .ts-btn { min-height: var(--ts-tap); flex: none; }
 
 /* --- Nota de protótipo (só na alta fidelidade, não vai para produção) ---- */
@@ -894,3 +901,8 @@ html:has(.ts-menu[open]) { overflow: hidden; }
 .ts-nav__lista .ts-mega__marca { display: grid; place-items: center; height: 72px; padding: 0 var(--ts-s-4); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-md); }
 .ts-nav__lista .ts-mega__marca:hover { border-color: var(--ts-ink); background: var(--ts-surface); }
 .ts-mega__marca img { max-width: 120px; max-height: 40px; width: auto; height: auto; }
+
+/* T-1301 · páginas de não encontrado e de erro (app/error.vue): os dois botões lado a lado,
+   quebrando para a linha de baixo no celular. */
+.ts-erro { padding-block: var(--ts-s-10); }
+.ts-erro__acoes { display: flex; flex-wrap: wrap; gap: var(--ts-s-3); margin-top: var(--ts-s-5); }

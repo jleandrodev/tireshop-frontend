@@ -66,7 +66,7 @@ describe('CardProduto, variante de loja', () => {
     const botao = wrapper.get('.ts-card__acao a')
     expect(texto(botao.text())).toBe('Pedir no WhatsApp')
     expect(botao.attributes('href')).toBe(WHATSAPP)
-    expect(botao.attributes('aria-label')).toBe(`Pedir ${NOME} pelo WhatsApp da loja`)
+    expect(botao.attributes('aria-label')).toBe(`Pedir no WhatsApp: ${NOME}`)
     expect(botao.classes()).toContain('ts-btn--whatsapp')
   })
 

@@ -137,9 +137,10 @@ test('CA-12-08: a vitrine tem 4 cards em 4 colunas, com o preço da loja e "Pedi
     /em até\s+10x de R\$\s52,90\s+sem juros/,
   )
   await expect(primeiro.locator('.ts-preco__vista')).toContainText('R$ 497,26 à vista')
-  await expect(
-    primeiro.getByRole('link', { name: /Pedir .* pelo WhatsApp da loja/ }),
-  ).toHaveAttribute('href', 'https://wa.me/5541984816579')
+  await expect(primeiro.getByRole('link', { name: /^Pedir no WhatsApp: / })).toHaveAttribute(
+    'href',
+    'https://wa.me/5541984816579',
+  )
   await expect(vitrine.getByRole('button', { name: /Comprar/ })).toHaveCount(0)
   await expect(vitrine.locator('.ts-selo-frete')).toHaveCount(0)
 })

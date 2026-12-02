@@ -108,6 +108,7 @@ function aoTeclar(evento: KeyboardEvent, indiceAtual: number): void {
       :key="guia.id"
       :class="classes.painel"
       role="tabpanel"
+      tabindex="0"
       :aria-labelledby="`aba-${guia.id}`"
       :hidden="guia.id !== ativa"
     >

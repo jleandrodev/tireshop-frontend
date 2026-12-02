@@ -120,3 +120,21 @@ describe('HtmlSeguro.criar: fixture real', () => {
     expect(resultado.ok && resultado.valor.html).toBe(fixture.textoApoio.html)
   })
 })
+
+describe('HtmlSeguro.criar: link sem texto (T-1306)', () => {
+  test('um link só com espaço sai, e o espaço fica', () => {
+    const resultado = HtmlSeguro.criar(
+      '<p>SUV e mais<a href="/c/x" rel="noopener"> </a>— no campo</p>',
+    )
+
+    expect(resultado.ok && resultado.valor.html).toBe('<p>SUV e mais — no campo</p>')
+  })
+
+  test('link vazio ou só com &nbsp; também sai; link com texto fica', () => {
+    const resultado = HtmlSeguro.criar(
+      '<p><a href="/a"></a><a href="/b">&nbsp;</a><a href="/c">ok</a></p>',
+    )
+
+    expect(resultado.ok && resultado.valor.html).toBe('<p>&nbsp;<a href="/c">ok</a></p>')
+  })
+})

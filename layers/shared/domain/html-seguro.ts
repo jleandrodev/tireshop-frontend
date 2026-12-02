@@ -22,6 +22,15 @@ function hrefPermitido(href: string): boolean {
   return /^(https|mailto|tel):/i.test(href)
 }
 
+// T-1306 · REQ-13-05 (WCAG 2.4.4, axe `link-name`): um link sem texto (`<a href="…"> </a>`, que
+// veio no texto de SEO do hub) não tem nome acessível — o leitor de tela anuncia só "link". Ele
+// sai, e o espaço dentro dele fica, para não colar as palavras vizinhas.
+const REGEX_LINK_VAZIO = /<a\b[^>]*>((?:\s|&nbsp;)*)<\/a>/gi
+
+function semLinksVazios(html: string): string {
+  return html.replace(REGEX_LINK_VAZIO, (_link, espaco: string) => espaco)
+}
+
 export class HtmlSeguro {
   private constructor(readonly html: string) {}
 
@@ -50,6 +59,6 @@ export class HtmlSeguro {
       }
     }
 
-    return ok(new HtmlSeguro(html))
+    return ok(new HtmlSeguro(semLinksVazios(html)))
   }
 }
