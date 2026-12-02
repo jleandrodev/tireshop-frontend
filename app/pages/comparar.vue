@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import '~/assets/css/comparar.css'
-import { rotas } from '~~/layers/shared'
+import { rotas, useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import {
   MIGALHAS_DO_COMPARAR,
   metadadosDoComparar,
@@ -45,24 +45,12 @@ function comprarPorId(id: string): void {
 }
 
 const route = useRoute()
-const origem = useRequestURL().origin
+const origem = useOrigemDoSite()
 const metadados = computed(() =>
   metadadosDoComparar({ origem, comEscolha: route.query.p !== undefined }),
 )
 
-useSeoMeta({
-  title: () => metadados.value.titulo,
-  description: () => metadados.value.descricao,
-  robots: () => metadados.value.robots,
-})
-useHead({
-  link: [{ rel: 'canonical', href: () => metadados.value.canonica }],
-  script: () =>
-    metadados.value.jsonLd.map((bloco) => ({
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(bloco),
-    })),
-})
+useMetadados(() => metadados.value)
 </script>
 
 <template>

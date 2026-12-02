@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import '~/assets/css/catalogo.css'
-import { rotas } from '~~/layers/shared'
+import { rotas, useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import {
   metadadosDoProduto,
   seloFrete,
@@ -54,20 +54,10 @@ function comprarRelacionado(idDoRelacionado: string): void {
 const temBarra = produto.podeComprar() && produto.mostraPreco()
 
 // T-0430 · REQ-04-23: metadados e JSON-LD no HTML do servidor.
-const metadados = metadadosDoProduto(produto, useRequestURL().origin)
-useSeoMeta({
-  title: metadados.titulo,
-  description: metadados.descricao,
-  robots: metadados.robots,
-})
-useHead({
-  link: [{ rel: 'canonical', href: metadados.canonica }],
-  script: metadados.jsonLd.map((bloco) => ({
-    type: 'application/ld+json',
-    innerHTML: JSON.stringify(bloco),
-  })),
-  bodyAttrs: temBarra ? { class: 'ts-tem-barra' } : {},
-})
+// T-1302: aplicados por `useMetadados` (robots do ambiente); origem de `NUXT_PUBLIC_SITE_URL`.
+const metadados = metadadosDoProduto(produto, useOrigemDoSite())
+useMetadados(() => metadados)
+useHead({ bodyAttrs: temBarra ? { class: 'ts-tem-barra' } : {} })
 
 const textoFreteGratis = seloFrete(produto.resumo())
 // Pendência do módulo: a página "como funciona" da oficina conveniada ainda é a do site atual.

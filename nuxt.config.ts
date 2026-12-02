@@ -6,6 +6,8 @@ export default defineNuxtConfig({
   // SSR é decisão de arquitetura (ADR 0001); fica explícito para ninguém desligar por engano.
   ssr: true,
   devtools: { enabled: false },
+  // T-1304 (REQ-13-01): o idioma do documento, no HTML do servidor.
+  app: { head: { htmlAttrs: { lang: 'pt-BR' } } },
   // T-0008 (REQ-00-07, ADR 0003): a base da API, exposta ao cliente. "/api/mock" liga o mock
   // interno (server/api/mock/**); qualquer outro valor desliga-o (server/utils/mock.ts).
   // T-0118 (REQ-01-19): o tempo limite do ClienteHttp, também público — o cliente (navegador)
@@ -17,6 +19,11 @@ export default defineNuxtConfig({
       // T-0609: a página do carrinho e o checkout são do cliente (fora da entrega); falta ele
       // dizer a URL (Pendências do módulo 06). NUXT_PUBLIC_URL_DO_CARRINHO troca sem build.
       urlDoCarrinho: '/carrinho',
+      // T-1302/T-1303 (REQ-13-02, REQ-13-04, ADR 0011): a origem oficial (canônica, JSON-LD,
+      // sitemap e robots.txt) e se o ambiente pode ser indexado. Só produção liga
+      // NUXT_PUBLIC_INDEXAVEL=true; sem a variável, nada é indexado (homologação a salvo).
+      siteUrl: 'http://localhost:3000',
+      indexavel: false,
     },
   },
   // T-1012 (spec 10, seção 6): o texto das políticas muda pouco — cache longo, revalidado em
@@ -92,6 +99,15 @@ export default defineNuxtConfig({
         path: '/_prova/filtro-compacto',
         file: fileURLToPath(
           new URL('./tests/e2e/_paginas-de-prova/filtro-compacto.vue', import.meta.url),
+        ),
+      })
+      // T-1301 (REQ-13-10): uma página que depende do recurso principal da API, para o e2e
+      // provocar o 500 com `?_falha=500` e conferir que nenhum detalhe do erro vaza.
+      pages.push({
+        name: 'prova-recurso-principal',
+        path: '/_prova/recurso-principal',
+        file: fileURLToPath(
+          new URL('./tests/e2e/_paginas-de-prova/recurso-principal.vue', import.meta.url),
         ),
       })
     },

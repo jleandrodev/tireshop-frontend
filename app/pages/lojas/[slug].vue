@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import '~/assets/css/institucional.css'
+import { useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import { metadadosDaLoja, useLojaDaRota } from '~~/layers/lojas'
 
 // T-1226 · REQ-12-08, REQ-12-10, REQ-12-12, REQ-12-13, REQ-12-14, REQ-12-22, REQ-12-23: a página
@@ -19,22 +20,10 @@ if (naoEncontrada.value) {
   throw createError({ statusCode: 404, statusMessage: 'Loja não encontrada' })
 }
 
-const origem = useRequestURL().origin
+const origem = useOrigemDoSite()
 const metadados = computed(() => (loja.value ? metadadosDaLoja(loja.value, origem) : null))
 
-useSeoMeta({
-  title: () => metadados.value?.titulo ?? 'Loja física | TireShop',
-  description: () => metadados.value?.descricao,
-  robots: () => metadados.value?.robots ?? 'noindex, follow',
-})
-useHead({
-  link: () => (metadados.value ? [{ rel: 'canonical', href: metadados.value.canonica }] : []),
-  script: () =>
-    (metadados.value?.jsonLd ?? []).map((bloco) => ({
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(bloco),
-    })),
-})
+useMetadados(() => metadados.value, { tituloPadrao: 'Loja física | TireShop' })
 </script>
 
 <template>

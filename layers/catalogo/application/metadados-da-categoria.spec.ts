@@ -110,4 +110,17 @@ describe('metadadosDaCategoria', () => {
       comFaq.jsonLd.some((bloco) => (bloco as { '@type'?: string })['@type'] === 'FAQPage'),
     ).toBe(true)
   })
+
+  test('T-1304: parâmetro de teste (_falha, _atraso) e de campanha (utm_*) não entram na canônica', () => {
+    const criterio = CriterioDeListagem.inicial('carros-aro-17')
+      .alternar('_atraso', '1')
+      .alternar('utm_source', 'x')
+      .alternar('marca', 'hankook')
+
+    const metadados = metadadosDaCategoria(umaCategoria(), criterio, ORIGEM)
+
+    expect(metadados.canonica).not.toContain('_atraso')
+    expect(metadados.canonica).not.toContain('utm_')
+    expect(metadados.canonica).toContain('marca=hankook')
+  })
 })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import '~/assets/css/catalogo.css'
-import { Slug } from '~~/layers/shared'
+import { Slug, useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import {
   abaInicialDaBusca,
   filtroInicial,
@@ -86,22 +86,10 @@ function abrirOrdenacao(): void {
 
 // T-0318 · REQ-03-15: a ordem nunca conta pra canônica (variações de ordenação da mesma lista
 // contam como a mesma página, pro buscador); filtro marcado vira `noindex`.
-const origem = useRequestURL().origin
+const origem = useOrigemDoSite()
 const metadados = computed(() => metadadosDaCategoria(categoriaResolvida, criterio.value, origem))
 
-useSeoMeta({
-  title: () => metadados.value.titulo,
-  description: () => metadados.value.descricao,
-  robots: () => metadados.value.robots,
-})
-useHead({
-  link: [{ rel: 'canonical', href: () => metadados.value.canonica }],
-  script: () =>
-    metadados.value.jsonLd.map((bloco) => ({
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(bloco),
-    })),
-})
+useMetadados(() => metadados.value)
 </script>
 
 <template>
