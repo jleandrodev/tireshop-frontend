@@ -154,6 +154,7 @@ paths:
                 medida: { externalValue: ./examples/produtos-lista-medida-225-45-r17.json }
                 vazia: { externalValue: ./examples/produtos-lista-vazia.json }
                 vitrineOfertas: { externalValue: ./examples/produtos-vitrine-ofertas.json }
+                filtrosCombinados: { externalValue: ./examples/produtos-lista-filtros-combinados.json }
         default: { $ref: '#/components/responses/Erro' }
 
   /produtos/comparar:

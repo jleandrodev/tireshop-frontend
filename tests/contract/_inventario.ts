@@ -224,6 +224,7 @@ export const INVENTARIO: readonly EntradaDoInventario[] = [
       'produtos-lista-medida-225-45-r17.json',
       'produtos-lista-vazia.json',
       'produtos-vitrine-ofertas.json',
+      'produtos-lista-filtros-combinados.json',
     ],
     fixturesDeRequisicao: [],
     rotaDeMock: 'server/api/mock/produtos.get.ts',

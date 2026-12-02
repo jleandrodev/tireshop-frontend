@@ -254,32 +254,32 @@
       "rotulo": "Marca",
       "opcoes": [
         {
-          "valor": "Bridgestone",
+          "valor": "bridgestone",
           "rotulo": "Bridgestone",
           "total": 3
         },
         {
-          "valor": "Firestone",
+          "valor": "firestone",
           "rotulo": "Firestone",
           "total": 3
         },
         {
-          "valor": "Fortune",
+          "valor": "fortune",
           "rotulo": "Fortune",
           "total": 11
         },
         {
-          "valor": "Hankook",
+          "valor": "hankook",
           "rotulo": "Hankook",
           "total": 3
         },
         {
-          "valor": "Nexen",
+          "valor": "nexen",
           "rotulo": "Nexen",
           "total": 1
         },
         {
-          "valor": "Prinx",
+          "valor": "prinx",
           "rotulo": "Prinx",
           "total": 5
         }
