@@ -64,7 +64,7 @@ RUN corepack enable \
 WORKDIR /app
 # As dependências primeiro: a camada só refaz quando o package.json ou o lockfile mudam.
 # --ignore-scripts: o postinstall (`nuxt prepare`) precisa do código, que ainda não chegou.
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 # NODE_ENV=production também tira do build as páginas de prova (`/_prova/*`, nuxt.config.ts).
