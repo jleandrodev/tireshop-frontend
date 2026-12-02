@@ -27,3 +27,5 @@ Nenhum componente fala com terceiro direto. Avaliações entram pela porta `Aval
 ## Como verificar
 
 e2e: zero `iframe` antes do clique; teste do adaptador de avaliações com fixture.
+
+Testes (T-1315): [`tests/e2e/auditoria-carga.spec.ts`](../../tests/e2e/auditoria-carga.spec.ts).

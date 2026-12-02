@@ -591,5 +591,5 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 
 ## Pendências
 
-- Regra de `noindex` para páginas filtradas: validar com a liveSEO (U3 da arquitetura da informação).
-- Faixas de preço da faceta: hoje fixas (até R$ 450, R$ 450 a R$ 550, acima de R$ 550). O backend decide as faixas.
+- [cliente D10] Regra de `noindex` para páginas filtradas: validar com a liveSEO (U3 da arquitetura da informação).
+- [encerrada: as faixas vêm da faceta `preco` da API; o frontend não as fixa] Faixas de preço da faceta: hoje fixas (até R$ 450, R$ 450 a R$ 550, acima de R$ 550). O backend decide as faixas.

@@ -27,3 +27,5 @@ Linguagem ubíqua em **português** em entidades, value objects, casos de uso, r
 ## Como verificar
 
 Revisão; glossário em `docs/domain/ubiquitous-language.md` é a referência de nomes.
+
+Testes (T-1315): [`tests/contract/openapi.spec.ts`](../../tests/contract/openapi.spec.ts).

@@ -558,12 +558,12 @@ outras não são afetadas.
 
 ## Pendências
 
-- **`GET /busca/veiculos` é proposta.** Validar com o TI o formato (fabricante → modelo → versões com ano e medidas) e de onde vem a base. Afeta T-0503, T-0505, T-0506, T-0509 e um caso da T-0513.
-- **Campos da aba de veículo.** O protótipo mostra Marca, Modelo, Ano e Versão. O contrato proposto entrega versão e ano juntos e uma lista de medidas por versão; por isso a spec usa Marca, Modelo, "Versão e ano" e Medida. O `catalogo.md` do domínio fala em "fabricantes, modelos, anos". Alinhar os três quando o contrato for validado.
-- **Destino da busca só por aro.** As categorias de aro são por departamento (`carros-aro-17`), e `/busca/medidas` não diz o departamento nem o slug de destino. Premissa da T-0504: a busca só por aro leva à categoria de aro de Carros. Proposta ao TI: `/busca/medidas` devolver o destino de cada medida e de cada aro, ou existir uma categoria de aro sem departamento.
-- **Slug da medida.** `225/45 R17` → `225-45-r17` é o padrão do protótipo; a forma final é do cliente (D2). Aro com vírgula (`17,5`) e com letra (`16C`) ainda não têm slug definido.
-- **O mock só tem quatro categorias.** Buscar uma medida diferente de 225/45 R17 leva a uma categoria que o mock não conhece (404). Abrir task no módulo 03 para o mock de `/categorias/{slug}` montar a categoria de qualquer medida que exista em `busca-medidas.json`.
-- **Aba "Por aro" exige a medida.** No protótipo o campo "Largura / altura" é obrigatório; a busca só por aro acontece quando o aro não tem medida listada. Confirmar com o cliente se "só o aro" deve ser permitido sempre.
-- **Lista de aros da aba "Por aro".** No protótipo é fixa (14 a 20); aqui vem de `aros` da API.
-- **`#faq-medida` e `#conteudo` na Home.** Os links "Onde encontro a medida?" e "Buscar por aro ou veículo" dependem de âncoras que nascem no módulo 09.
-- **Medida digitada que não tem produto.** A spec responde com a mensagem "sem produto" quando as opções estão carregadas. Confirmar o texto com o cliente.
+- [cliente D11] **`GET /busca/veiculos` é proposta.** Validar com o TI o formato (fabricante → modelo → versões com ano e medidas) e de onde vem a base. Afeta T-0503, T-0505, T-0506, T-0509 e um caso da T-0513.
+- [cliente D11] **Campos da aba de veículo.** O protótipo mostra Marca, Modelo, Ano e Versão. O contrato proposto entrega versão e ano juntos e uma lista de medidas por versão; por isso a spec usa Marca, Modelo, "Versão e ano" e Medida. O `catalogo.md` do domínio fala em "fabricantes, modelos, anos". Alinhar os três quando o contrato for validado.
+- [cliente D11] **Destino da busca só por aro.** As categorias de aro são por departamento (`carros-aro-17`), e `/busca/medidas` não diz o departamento nem o slug de destino. Premissa da T-0504: a busca só por aro leva à categoria de aro de Carros. Proposta ao TI: `/busca/medidas` devolver o destino de cada medida e de cada aro, ou existir uma categoria de aro sem departamento.
+- [cliente D2] **Slug da medida.** `225/45 R17` → `225-45-r17` é o padrão do protótipo; a forma final é do cliente (D2). Aro com vírgula (`17,5`) e com letra (`16C`) ainda não têm slug definido.
+- [task T-1402] **O mock só tem quatro categorias.** Buscar uma medida diferente de 225/45 R17 leva a uma categoria que o mock não conhece (404). Abrir task no módulo 03 para o mock de `/categorias/{slug}` montar a categoria de qualquer medida que exista em `busca-medidas.json`.
+- [cliente D14] **Aba "Por aro" exige a medida.** No protótipo o campo "Largura / altura" é obrigatório; a busca só por aro acontece quando o aro não tem medida listada. Confirmar com o cliente se "só o aro" deve ser permitido sempre.
+- [encerrada: decisão registrada; a lista vem da API] **Lista de aros da aba "Por aro".** No protótipo é fixa (14 a 20); aqui vem de `aros` da API.
+- [task T-1406] **`#faq-medida` e `#conteudo` na Home.** Os links "Onde encontro a medida?" e "Buscar por aro ou veículo" dependem de âncoras que nascem no módulo 09.
+- [cliente D12] **Medida digitada que não tem produto.** A spec responde com a mensagem "sem produto" quando as opções estão carregadas. Confirmar o texto com o cliente.

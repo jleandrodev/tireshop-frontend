@@ -46,9 +46,8 @@ passo "o contêiner escreve na pasta do projeto com o uid de quem chama"
 no_app sh -c 'test -w . && test "$(id -u)" = "$(stat -c %u .)" && id -u'
 
 if [ -z "${SO_IMAGEM:-}" ]; then
-  passo "os verificadores das specs e do contrato passam"
-  docker compose --profile ferramentas build handoff
-  docker compose --profile ferramentas run --rm -T handoff
+  passo "as specs e o contrato conferem"
+  no_app sh -c 'pnpm install --frozen-lockfile && pnpm exec vitest run --project unidade tests/infra/specs.spec.ts tests/contract'
 fi
 
 printf '\nambiente ok\n'

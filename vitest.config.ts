@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineVitestProject } from '@nuxt/test-utils/config'
 import { defineConfig } from 'vitest/config'
+import { FORA_DA_COBERTURA, limitesPorContexto } from './scripts/cobertura-contextos.ts'
 
 // T-0201: `#layers/shared` é o alias que o próprio Nuxt gera (um por layer, em `.nuxt/tsconfig.
 // *.json`) para o import cruzado de contexto (docs/architecture.md, A5) — só o TypeScript sabe
@@ -21,25 +22,16 @@ const ALIAS_LAYERS_SHARED = {
 // o conteúdo do arquivo.
 //
 // A cobertura mede layers/**: 90% de linhas, funções e ramos em domain/ e application/ de cada
-// contexto (REQ-00-02; a T-1313 torna o limite por contexto). Fica fora: fábricas, falsos de teste,
-// os próprios .spec.ts e a API pública de cada contexto (index.ts só reexporta).
+// contexto, com limite por contexto (REQ-13-13; a lista está em scripts/cobertura-contextos.ts).
 export default defineConfig({
   resolve: { alias: ALIAS_LAYERS_SHARED },
   test: {
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html'],
+      reporter: ['text', 'html', 'json-summary'],
       include: ['layers/**/*.ts'],
-      exclude: [
-        'layers/**/*.spec.ts',
-        'layers/**/index.ts',
-        'layers/**/__fabricas__/**',
-        'layers/**/__falsos__/**',
-      ],
-      thresholds: {
-        '**/domain/**': { statements: 90, branches: 90, functions: 90, lines: 90 },
-        '**/application/**': { statements: 90, branches: 90, functions: 90, lines: 90 },
-      },
+      exclude: FORA_DA_COBERTURA,
+      thresholds: limitesPorContexto(),
     },
     projects: [
       {

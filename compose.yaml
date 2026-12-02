@@ -2,8 +2,8 @@ name: tireshop-frontend
 
 # Desenvolvimento só por contêiner (ADR 0014). No dia a dia use o atalho:
 #   bin/pnpm install        bin/pnpm dev        bin/pnpm test        bin/pnpm test:e2e
-# Verificadores das specs e do contrato:
-#   docker compose --profile ferramentas run --rm handoff
+# A imagem de produção (T-1317), em http://localhost:3001, com o mock interno (modo demonstração):
+#   docker compose --profile prod up --build app-prod
 
 services:
   app:
@@ -36,20 +36,24 @@ services:
       - '24678:24678' # HMR do Vite
       - '9323:9323' # relatório do Playwright (bin/pnpm exec playwright show-report --host 0.0.0.0)
 
-  # Verificadores em Python, herdados do repositório de discovery. Saem daqui quando forem
-  # portados para TypeScript: o contrato na T-0009, as specs na T-1316.
-  handoff:
-    profiles: [ferramentas]
-    image: tireshop-frontend-handoff
+  # A imagem de produção (alvo `runtime`). Fora do `docker compose up` comum: só sobe com
+  # `--profile prod`. Sem volumes: roda o que foi construído, como no servidor.
+  app-prod:
+    profiles: [prod]
+    image: tireshop-frontend-runtime
     build:
       context: .
-      target: handoff
-    user: '${DEV_UID:-1000}:${DEV_GID:-1000}'
-    working_dir: /app
+      target: runtime
+      args:
+        NODE_VERSION: ${NODE_VERSION:-22}
+    init: false # o Node é o PID 1 (forma exec no Dockerfile) e trata o SIGTERM
     environment:
-      PYTHONDONTWRITEBYTECODE: '1'
-    volumes:
-      - .:/app:ro
+      # O padrão liga o mock interno; para a API real, NUXT_PUBLIC_API_BASE=https://...
+      NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-/api/mock}
+      NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-http://localhost:3001}
+      NUXT_PUBLIC_INDEXAVEL: ${NUXT_PUBLIC_INDEXAVEL:-false}
+    ports:
+      - '3001:3000'
 
 volumes:
   pnpm_store:

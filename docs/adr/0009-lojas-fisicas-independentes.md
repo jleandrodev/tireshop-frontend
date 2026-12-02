@@ -27,3 +27,5 @@ O contexto **Lojas** tem layout próprio (`app/layouts/loja.vue`): cabeçalho, r
 ## Como verificar
 
 Teste e2e herdado do protótipo: na página de loja não existe `.ts-header`, busca, minicart, telefone do e-commerce, e há exatamente um link para o site.
+
+Testes (T-1315): [`tests/e2e/loja-independencia.spec.ts`](../../tests/e2e/loja-independencia.spec.ts).

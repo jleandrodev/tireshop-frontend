@@ -27,3 +27,5 @@ Título, descrição, canônica, migalhas e JSON-LD de cada página saem de fun�
 ## Como verificar
 
 Testes de unidade dos geradores; e2e que lê o HTML do servidor e valida H1 único, hierarquia e JSON-LD.
+
+Testes (T-1315): [`tests/e2e/auditoria-json-ld.spec.ts`](../../tests/e2e/auditoria-json-ld.spec.ts).

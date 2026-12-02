@@ -7,8 +7,8 @@ import { caminhoDoSeloFrete } from '../selo-frete'
 // T-0417 · REQ-04-02, REQ-04-03 (RT45): foto principal (640×569), miniaturas, selos e legenda,
 // com as classes `ts-galeria*` do protótipo. Com giro 360°, abre nele (`abreNoGiro()` do
 // domínio) e a foto comum fica na miniatura. O giro entra pelo encaixe `giro`, que por padrão é o
-// `Giro360` (T-0418); `oculto` diz se ele está fora da vez. A foto principal é a imagem da
-// primeira dobra: sem `loading="lazy"`.
+// `Giro360` (T-0418); `oculto` diz se ele está fora da vez. A imagem da primeira
+// dobra (o giro ou, sem ele, a foto principal) não é `lazy` e tem `fetchpriority="high"` (T-1308).
 const props = defineProps<{ produto: Produto }>()
 
 type Vez = { tipo: 'giro' } | { tipo: 'foto'; indice: number }
@@ -42,6 +42,8 @@ function eFoto(indice: number): boolean {
         :width="fotoAtual.largura"
         :height="fotoAtual.altura"
         :alt="fotoAtual.alt || produto.nome"
+        :loading="produto.giro360 ? 'lazy' : undefined"
+        :fetchpriority="produto.giro360 ? undefined : 'high'"
       />
       <div v-if="produto.promocao || produto.frete" class="ts-selos ts-galeria__selos">
         <span v-if="produto.promocao" class="ts-selo ts-selo--promo">Promoção</span>
@@ -67,6 +69,7 @@ function eFoto(indice: number): boolean {
             :src="produto.giro360.quadros[0]"
             :width="produto.giro360.largura"
             :height="produto.giro360.altura"
+            loading="lazy"
             alt="Giro 360°"
           />
           <span>360°</span>
@@ -83,6 +86,7 @@ function eFoto(indice: number): boolean {
             :src="imagem.src"
             :width="imagem.largura"
             :height="imagem.altura"
+            loading="lazy"
             :alt="produto.galeria.length > 1 ? `Foto ${indice + 1} do pneu` : 'Foto do pneu'"
           />
         </button>

@@ -11,7 +11,7 @@ Pendências); a auditoria só fecha com a suíte verde.
 
 ---
 
-### [ ] T-1301 · As páginas de não encontrado e de erro valem para todo tipo de rota
+### [x] T-1301 · As páginas de não encontrado e de erro valem para todo tipo de rota — 2026-12-01
 
 - **Requisito:** REQ-13-10
 - **Camada:** ui
@@ -28,8 +28,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `app/error.vue`, `tests/e2e/erros.spec.ts`
 - **Fora do escopo:** estado de erro de bloco (é do `EstadoDeErro`, T-0113); redirecionar URL antiga; sugestão de produtos na página de erro.
 - **Depende de:** T-0113, T-0205, T-0010, T-1228
+- **Decisões:** a 500 se prova na página `/_prova/recurso-principal` (só fora de produção, como as outras páginas de prova): `?_falha=500` vai para `GET /navegacao` do mock, e `?_contrato=quebrado` valida a resposta num schema que ela não cumpre (para provar que o caminho do `ErroDeContrato` não vaza). "Tentar de novo" (contorno) faz `clearError` com a mesma rota. A página de erro aplica `useMetadados(() => null)`: `noindex` e sem canônica. A "versão mínima" com a navegação falhando é a do próprio layout (cabeçalho sem barra de topo, menu nem rodapé; logo e "Voltar para a Home"), conferida com `?_falha_navegacao=500`. No `nuxt dev`, a sobreposição de erro do Nuxt (`<nuxt-error-overlay>`/`-badge`, com h1 e botões de 24 px, inexistente em produção) é removida antes de `conferirInvariantes`.
 
-### [ ] T-1302 · `robots` segue o ambiente, na página e no `robots.txt`
+### [x] T-1302 · `robots` segue o ambiente, na página e no `robots.txt` — 2026-12-01
 
 - **Requisito:** REQ-13-02
 - **Camada:** infra
@@ -44,8 +45,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `layers/shared/seo/robots.ts`, `robots.spec.ts`, `server/routes/robots.txt.ts`, `nuxt.config.ts` (runtimeConfig), `tests/e2e/robots.spec.ts`
 - **Fora do escopo:** sitemap (T-1303).
 - **Depende de:** T-0106
+- **Decisões:** o único ponto de aplicação é `useMetadados` (`layers/shared/seo/use-metadados.ts`), em cima da função pura `cabecaDaPagina` (`cabeca.ts`): as 8 páginas e a de erro passaram a usar; nenhuma escreve `robots`, canônica nem JSON-LD direto. Nomes das variáveis: os propostos pela spec (`NUXT_PUBLIC_SITE_URL` → `public.siteUrl`, padrão `http://localhost:3000`; `NUXT_PUBLIC_INDEXAVEL` → `public.indexavel`, padrão `false`); só `true` (texto ou booleano) libera. A origem da canônica e do JSON-LD passou de `useRequestURL().origin` para `useOrigemDoSite()` (`NUXT_PUBLIC_SITE_URL`). O JSON-LD sai com `<` escapado (`<`). Como o e2e roda fora de produção, o teste de metadados do Comparar (módulo 08) passou a esperar `noindex, nofollow` nas duas situações; o `index`/`noindex, follow` que a página pede segue conferido em unidade. `html` ganhou `lang="pt-BR"` (faltava; achado aqui, conferido na T-1304).
 
-### [ ] T-1303 · O `sitemap.xml` lista as páginas indexáveis conhecidas pelos contratos
+### [x] T-1303 · O `sitemap.xml` lista as páginas indexáveis conhecidas pelos contratos — 2026-12-01
 
 - **Requisito:** REQ-13-04
 - **Camada:** infra
@@ -61,8 +63,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `server/routes/sitemap.xml.ts`, `sitemap.xml.spec.ts`, `layers/shared/seo/sitemap.ts`
 - **Fora do escopo:** URLs de produto (ver Pendências); `lastmod` e imagens.
 - **Depende de:** T-1302, T-1008, T-1212, T-0105
+- **Decisões:** a rota `server/routes/sitemap.xml.ts` lê a API pelo `ClienteHttp` e valida nos schemas dos contextos, por caminho de arquivo, e não pelos casos de uso: eles passam pelo `index.ts` dos contextos, que exporta composables do Nuxt e quebrava a checagem de tipos do servidor (ajuste de 02/12 no "Pronto quando"). A lógica é `responderSitemap` e o teste usa o `ClienteHttp` de verdade com um `fetch` falso servindo as fixtures. Entram Home, `/lojas`, as lojas de `GET /lojas`, as políticas, `/sobre-nos`, `/comparar` e as categorias internas do menu refeitas por `rotas.categoria` (no mock: `pneus-para-carros`, `carros-aro-17`, `hankook` — os outros departamentos ainda apontam para o site atual). O cache de 1 hora é só cabeçalho (`max-age`/`s-maxage=3600`), como as outras rotas (o cache interno do Nitro renderiza sem a origem da requisição); 404 e 503 saem em texto, com `no-store`.
 
-### [ ] T-1304 · Toda página-modelo tem SEO correto no HTML do servidor
+### [x] T-1304 · Toda página-modelo tem SEO correto no HTML do servidor — 2026-12-01
 
 - **Requisito:** REQ-13-01
 - **Camada:** e2e
@@ -78,8 +81,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `tests/e2e/_paginas-modelo.ts`, `tests/e2e/auditoria-seo.spec.ts`
 - **Fora do escopo:** conteúdo dos textos de SEO (vêm da API).
 - **Depende de:** T-1301, T-1302, T-1013, T-1109, T-1228
+- **Decisões:** a lista (`_paginas-modelo.ts`) tem 15 páginas; as listagens são `/c/pneus-para-carros` e `/c/225-45-r17`; cada uma traz o trecho de texto principal tirado das fixtures. A leitura do HTML é por expressão regular (`_html.ts`), sobre a resposta de `request.get` (sem navegador). A auditoria achou dois defeitos, corrigidos: faltava `lang="pt-BR"` no `<html>` (nuxt.config `app.head.htmlAttrs`), e a canônica da listagem levava `_atraso`, `_falha` e `utm_*` (o critério trata chave desconhecida como faceta) — `metadadosDaCategoria` passou a tirar da canônica toda chave que começa com `_` ou `utm_`, com teste de unidade. A 404 não tem canônica nem descrição (de propósito, T-1301).
 
-### [ ] T-1305 · Cada tipo de página emite o JSON-LD esperado, e ele é válido
+### [x] T-1305 · Cada tipo de página emite o JSON-LD esperado, e ele é válido — 2026-12-01
 
 - **Requisito:** REQ-13-03
 - **Camada:** e2e
@@ -96,8 +100,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `tests/e2e/auditoria-json-ld.spec.ts`, `tests/e2e/_paginas-modelo.ts`, `tests/e2e/_json-ld.ts`
 - **Fora do escopo:** validação no teste de resultados ricos do Google (manual, descrita no README).
 - **Depende de:** T-1304
+- **Decisões:** a tabela da seção 4 está em `_paginas-modelo.ts` como `obrigatorios`/`permitidos`; nenhum outro `@type` de página é aceito. O `BreadcrumbList` do produto não traz o próprio produto (decisão do módulo 04, CA-04-12: 3 itens no 3084): a auditoria aceita as migalhas da tela inteiras ou sem o item da página atual, sempre na mesma ordem — a dúvida de qual forma a liveSEO prefere fica com as de SEO (`[cliente D10]`).
 
-### [ ] T-1306 · Nenhuma página-modelo tem violação de acessibilidade no axe
+### [x] T-1306 · Nenhuma página-modelo tem violação de acessibilidade no axe — 2026-12-01
 
 - **Requisito:** REQ-13-05
 - **Camada:** e2e
@@ -112,8 +117,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `tests/e2e/auditoria-axe.spec.ts`, `tests/e2e/_axe-excecoes.ts`
 - **Fora do escopo:** teste manual com leitor de tela (roteiro no README, T-1315).
 - **Depende de:** T-1304, T-0010
+- **Decisões:** a auditoria achou e corrigiu, nas telas de origem: estrelas do card sem `role="img"` com `aria-label` (`CardProduto`); nome acessível sem o texto visível no telefone da barra de topo (`Telefone e WhatsApp: <número>`) e no "Pedir no WhatsApp" da vitrine da loja (`Pedir no WhatsApp: <produto>`); "Entrar" sem nome no celular (o texto some; ganhou `aria-label`); tabela de veículos rolável sem acesso por teclado (`role="region"`, rótulo e `tabindex="0"`); links do rodapé abaixo de 24 px (`target-size`: 4 px de `padding-block`, sem mudar o desenho); e um link vazio vindo do texto de SEO do hub (`HtmlSeguro` passou a tirar `<a>` sem texto, com teste). Os testes dos módulos 02, 08 e 12 que liam os rótulos antigos foram ajustados. `_axe-excecoes.ts` tem zero exceção de regra; o axe não entra nos iframes (todos de terceiros — YouTube e Google Maps, listados com o motivo; o player do YouTube tem violações próprias), o elemento `iframe` continua conferido e um iframe fora da lista reprova. Regras: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`. Os alvos de toque reusam `conferirAlvosDeToque` (exportado de `_invariantes.ts`). Relatório do axe de cada análise anexado ao resultado do Playwright.
 
-### [ ] T-1307 · Os fluxos principais funcionam só com o teclado
+### [x] T-1307 · Os fluxos principais funcionam só com o teclado — 2026-12-01
 
 - **Requisito:** REQ-13-06
 - **Camada:** e2e
@@ -130,8 +136,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `tests/e2e/auditoria-teclado.spec.ts`, `tests/e2e/_teclado.ts`
 - **Fora do escopo:** atalhos de teclado próprios (não existem).
 - **Depende de:** T-1304
+- **Decisões:** o foco visível é o `outline` do elemento ou de um ancestral próximo (o card ganha o contorno pelo link do nome; o campo de busca, por `:focus-within`) — no CSS do protótipo nada tem `outline` fora do foco, então presença de contorno = foco; "não escondido" = o ponto central do elemento não está sob um elemento `fixed`/`sticky` que não o contém. "Prender o foco" é o do `<dialog>` nativo (T-0112): nenhum elemento de fora recebe o foco; o Chromium passa pelo `body` (interface do navegador) e volta. A galeria troca de foto por Tab + Enter/Espaço nas miniaturas (não há seta entre miniaturas, e a spec não pede comportamento novo); o giro anda com as setas. Defeitos achados e corrigidos: o painel das guias (marcas da loja) não recebia o Tab — o `tabpanel` do `Guias` ganhou `tabindex="0"` (padrão da APG); o cabeçalho fixo encobria o link do card focado na listagem — `html` ganhou `scroll-padding-top` com a altura do cabeçalho. O aviso de cookies (fixo no pé) ainda encobre o foco até o aceite: a auditoria roda como visitante que já aceitou (como o `verify.py`) e o ajuste ficou no backlog (T-1422, Pendências).
 
-### [ ] T-1308 · Imagens com dimensões em toda página, e nenhum `iframe` antes do toque
+### [x] T-1308 · Imagens com dimensões em toda página, e nenhum `iframe` antes do toque — 2026-12-02
 
 - **Requisito:** REQ-13-08
 - **Camada:** e2e
@@ -147,8 +154,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `tests/e2e/auditoria-carga.spec.ts`
 - **Fora do escopo:** tempo de LCP (T-1309); formatos e compressão de imagem (ver Pendências).
 - **Depende de:** T-1304
+- **Decisões:** o CLS é medido contra o build (`pnpm test:e2e:producao`, no job E2E): no servidor de desenvolvimento a troca de folhas pelo Vite fazia duas páginas de loja pularem, o que não acontece no build (30 de 30 passam). Prioridade (`fetchpriority="high"`, sem `lazy`): giro ou foto principal do produto, capa de vídeo do hero e os três primeiros cards da listagem; por isso o teto é de 4 imagens prioritárias por página, e elas podem cair abaixo da dobra no celular. Rodapé e miniaturas passaram a `lazy`; `conferirInvariantes` rola até a imagem `lazy` ainda não pedida antes de dar por quebrada. Terceiro é só host externo. O teste de carrossel olha os trilhos presentes na abertura.
 
-### [ ] T-1309 · O Lighthouse roda no CI em modo aviso para Home, listagem e produto
+### [x] T-1309 · O Lighthouse roda no CI em modo aviso para Home, listagem e produto — 2026-12-02
 
 - **Requisito:** REQ-13-07
 - **Camada:** infra
@@ -163,8 +171,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `lighthouserc.json`, `package.json`, `.github/workflows/ci.yml`, `tests/infra/lighthouse.spec.ts`, `tests/infra/ci.spec.ts`, `.gitignore`
 - **Fora do escopo:** tornar o orçamento bloqueante; medir contra o backend real.
 - **Depende de:** T-1308, T-0011
+- **Decisões:** `@lhci/cli` 0.16.1 em `devDependencies`; `scripts/lighthouse.sh` usa o Chromium da imagem e grava em `.lighthouseci/`. Rodado em 02/12: LCP simulado de 4,5 s (Home), 4,3 s (listagem) e 4,3 s (produto), acima do orçamento de 2,5 s, só como aviso (backlog T-1423). Não verificado: o artefato no CI antes do PR.
 
-### [ ] T-1310 · As páginas-modelo ficam dentro da tolerância na comparação com o protótipo
+### [x] T-1310 · As páginas-modelo ficam dentro da tolerância na comparação com o protótipo — 2026-12-02
 
 - **Requisito:** REQ-13-09
 - **Camada:** e2e
@@ -179,8 +188,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `tests/visual/paginas-modelo.spec.ts`, `tests/visual/_mascaras.ts`, `tests/visual/referencia/**`, `scripts/copiar-referencias-visuais.ts`, `playwright.config.ts`, `package.json`, `.github/workflows/ci.yml`, `tests/infra/ci.spec.ts`
 - **Fora do escopo:** comparar todas as 56 páginas do protótipo; outros navegadores além do Chromium.
 - **Depende de:** T-1304, T-0011
+- **Decisões:** comparação própria no canvas do Chromium (sem dependência nova), alinhando linhas de pixels para um bloco mais alto não condenar o resto; roda contra o build (`nuxt build` + servidor de produção), estável entre execuções. A tolerância calibrada em 02/12 vai de 7% (loja de Curitiba, FAQ) a 56% (produto sem estoque, cuja captura traz a lista inteira de avaliações), bem acima dos 2% de partida: backlog T-1424. Sem a folha de estilo a diferença passa de 69%, e o teste reprova. Referências (23 MB) copiadas por `pnpm visual:referencias`. Não verificado: o job Visual no runner antes do PR.
 
-### [ ] T-1311 · O teste de contrato cobre todos os adaptadores: Zod, fixtures e OpenAPI
+### [x] T-1311 · O teste de contrato cobre todos os adaptadores: Zod, fixtures e OpenAPI — 2026-12-01
 
 - **Requisito:** REQ-13-12
 - **Camada:** infra
@@ -197,8 +207,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `tests/contract/adaptadores.spec.ts`, `tests/contract/_inventario.ts`
 - **Fora do escopo:** gerar o cliente a partir do OpenAPI (ADR 0004 descartou).
 - **Depende de:** T-0009, T-1007, T-1105, T-1211
+- **Decisões:** o teste chama a lógica pura de cada rota (sem Nitro); `navegacao`, `busca/medidas`, `busca/veiculos`, `categorias/[slug]` e `produtos` ganharam o `responder*` exportado (o invólucro manteve o comportamento). O teste achou dois Zod mais frouxos que o OpenAPI e eles foram apertados: `OpcoesDeVeiculoSchema` (`modelos` e `versoes` deixaram de ser opcionais) e `SimulacaoDeFreteSchema` (passa a exigir `ilustrativo`); OpenAPI e fixtures não mudaram. O lado Zod do `problem+json` é o novo `layers/shared/adapters/http/problema.schema.ts` (o `cliente-http.ts` ainda lê o erro sem validar). Schemas que são só parte de outro (`produto-resumo`, `loja-resumo`, `bloco-de-texto`) ficam em `SCHEMAS_DE_APOIO` no inventário. Os corpos de `POST /carrinho/itens` e `PATCH /carrinho/itens/{id}` não têm Zod no adaptador: só a validação no OpenAPI vale para eles.
 
-### [ ] T-1312 · A mesma suíte e2e passa com a API em outra porta e o mock interno desligado
+### [x] T-1312 · A mesma suíte e2e passa com a API em outra porta e o mock interno desligado — 2026-12-02
 
 - **Requisito:** REQ-13-11
 - **Camada:** e2e
@@ -214,8 +225,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `playwright.config.ts`, `package.json`, `tests/e2e/troca-de-backend.spec.ts`, `server/utils/mock.ts` (CORS), `.github/workflows/ci.yml`, `tests/infra/ci.spec.ts`
 - **Fora do escopo:** autenticação por token (dúvida D1 do PRD); backend real da TireShop.
 - **Depende de:** T-1311, T-0008, T-1228
+- **Decisões:** `E2E_BACKEND_EXTERNO=1` sobe dois processos: o build servindo o mock na porta 4010, com CORS só para a origem em `MOCK_CORS_ORIGENS` (com credenciais, sem `*`), e a aplicação com `NUXT_PUBLIC_API_BASE` apontando para ele. As chamadas diretas dos testes passam por `tests/e2e/_api.ts`. O CLS fica de fora deste modo (é medido no build). Localmente rodou um recorte (troca de backend, carrinho, busca, lojas, políticas: 75 passam, 5 pulados); a suíte inteira roda no job E2E backend externo.
 
-### [ ] T-1313 · A cobertura de 90% vale para o domínio e a aplicação de cada contexto
+### [x] T-1313 · A cobertura de 90% vale para o domínio e a aplicação de cada contexto — 2026-12-02
 
 - **Requisito:** REQ-13-13
 - **Camada:** infra
@@ -229,8 +241,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `vitest.config.ts`, `tests/infra/cobertura.spec.ts`, `.github/workflows/ci.yml`
 - **Fora do escopo:** meta de cobertura para `ui/` e `adapters/` (cobertos por teste de componente, de adaptador e e2e).
 - **Depende de:** T-0003, T-0011, T-1311
+- **Decisões:** a lista de contextos, o limite e as exclusões ficam em `scripts/cobertura-contextos.ts`, lida pelo `vitest.config.ts`: um limite por contexto e por camada. O `index.ts` de cada contexto (só reexporta) segue fora, como antes. O job Testes escreve o resumo por contexto com `scripts/resumo-cobertura.ts`. O teste de infra confere a configuração; o limite em si é cobrado pelo `pnpm test:cobertura`.
 
-### [ ] T-1314 · A marca vale no projeto inteiro, e nenhum dado pessoal fica no navegador
+### [x] T-1314 · A marca vale no projeto inteiro, e nenhum dado pessoal fica no navegador — 2026-12-02
 
 - **Requisito:** REQ-13-14
 - **Camada:** e2e
@@ -246,8 +259,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `tests/e2e/auditoria-privacidade.spec.ts`
 - **Fora do escopo:** política de cookies de terceiros e consentimento granular (ver Pendências).
 - **Depende de:** T-1304, T-0006
+- **Decisões:** o fluxo inteiro (busca, frete, compra, newsletter, Avise-me) deixa só `ts-cookies` no `localStorage`. O verde é conferido pela cor computada: só `.ts-btn--acao` com rótulo de seguir, comprar ou confirmar (inclui "Voltar para a Home" e "Voltar à listagem de pneus", que levam o visitante adiante).
 
-### [ ] T-1317 · A imagem de produção sobe, responde e encerra limpo
+### [x] T-1317 · A imagem de produção sobe, responde e encerra limpo — 2026-12-01
 
 - **Requisito:** REQ-13-17
 - **Camada:** infra
@@ -262,8 +276,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `Dockerfile`, `compose.yaml`, `.dockerignore`, `scripts/fumaca-imagem.sh`, `.github/workflows/ci.yml`, `tests/infra/imagem.spec.ts`, `tests/infra/ci.spec.ts`
 - **Fora do escopo:** publicar a imagem (T-1318); rota de saúde própria (a fumaça usa `/`); ajuste de memória e de réplicas.
 - **Depende de:** T-1312, T-0011
+- **Decisões:** `build` em Node 22 bookworm-slim enxuto (sem o Chromium do `dev`), `pnpm install --frozen-lockfile --ignore-scripts` e `NODE_ENV=production pnpm run build` (tira as páginas `/_prova/*`); `PNPM_VERSION` virou ARG global (uma linha só, que o `ci.spec.ts` e o `conferir-ambiente.sh` leem). O `runtime` (bookworm-slim) copia `.output` e também `mocks/fixtures`: a mesma imagem serve de demonstração (`/api/mock`, padrão) e de backend falso na fumaça; com API externa as rotas do mock dão 404. Arquivos do root, processo como `node`; CMD `node .output/server/index.mjs` (Nitro trata o SIGTERM e sai 0, sem `init`). HEALTHCHECK por `node -e fetch('/')` (a imagem não tem curl); fica `unhealthy` se a API cair, de propósito. A fumaça sobe dois contêineres numa rede própria (api = mesma imagem com mock; app com `NUXT_PUBLIC_API_BASE=http://<api>:3000/api/mock`), pede tudo de dentro (sem publicar porta), confere PID 1 = node e limpa no `trap`; `FUMACA_IMAGEM=<tag>` pula o build (CI e CD constroem com cache `type=gha,scope=runtime`).
 
-### [ ] T-1318 · A imagem que o CI aprovou na `main` é publicada no registro
+### [x] T-1318 · A imagem que o CI aprovou na `main` é publicada no registro — 2026-12-01
 
 - **Requisito:** REQ-13-18
 - **Camada:** infra
@@ -278,8 +293,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `.github/workflows/cd.yml`, `tests/infra/cd.spec.ts`, `docs/implantacao.md` (como puxar a imagem e voltar a uma tag anterior)
 - **Fora do escopo:** implantar a imagem em um servidor (premissa P6 do PRD: o TI decide onde); assinatura da imagem.
 - **Depende de:** T-1317
+- **Decisões:** publica a imagem que passou na fumaça (`docker tag` + `docker push` da imagem carregada), não um segundo build; o build não tem `push`. `workflow_dispatch` também passa no `if` (o checkout usa `head_sha || github.sha`). Nome da imagem em minúsculas por `tr`; labels OCI `source` e `revision`. `docker/login-action` v4.8.0 fixada em `8aa5831fb8d48d8f76594c7ddde61ae58019f550` (tag leve, conferida com `gh api`). `concurrency: cd-publicacao` sem cancelamento. Não verificado: a publicação real no GHCR (só depois do merge na `main`).
 
-### [ ] T-1315 · A documentação final diz como rodar, implantar e ligar o backend real
+### [x] T-1315 · A documentação final diz como rodar, implantar e ligar o backend real — 2026-12-02
 
 - **Requisito:** REQ-13-15
 - **Camada:** infra
@@ -295,8 +311,9 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Arquivos:** `README.md`, `.env.example`, `docs/entrega.md`, `docs/implantacao.md`, `scripts/conferir-entrega.ts`, `package.json`, `tests/infra/documentacao.spec.ts`
 - **Fora do escopo:** configurar a hospedagem do cliente (premissa P6 do PRD).
 - **Depende de:** T-1309, T-1310, T-1312, T-1313, T-1314, T-1318
+- **Decisões:** `.env.example` e a tabela do README listam as cinco variáveis do `runtimeConfig` (as quatro da spec e `NUXT_PUBLIC_URL_DO_CARRINHO`). Cada ADR ganhou uma linha com o teste que o verifica. Documentos revistos nos pontos que o módulo mudou (testes, contratos, implantação); a revisão completa de domínio e arquitetura contra o código fica com o líder técnico (critério 6). Não verificado: `pnpm entrega:conferir` de ponta a ponta numa execução só (as provas rodaram separadas; a suíte e2e inteira roda no CI).
 
-### [ ] T-1316 · Todas as tasks estão fechadas e toda pendência tem destino
+### [x] T-1316 · Todas as tasks estão fechadas e toda pendência tem destino — 2026-12-02
 
 - **Requisito:** REQ-13-16
 - **Camada:** infra
@@ -314,17 +331,20 @@ Pendências); a auditoria só fecha com a suíte verde.
 - **Depende de:** T-1315
 
 ---
+- **Decisões:** 185 pendências dos módulos 00 a 12 e as 13 do módulo 13 com destino em `docs/pendencias.md` (dúvidas D8 a D15 no PRD; backlog T-1401 a T-1424). As specs são conferidas no job Testes; o job Specs e o alvo `handoff` saíram. `scripts/handoff/` ficou no repositório para o dev decidir (T-1416).
 
 ## Pendências
 
-- **Sitemap de produtos.** Não há endpoint que liste todos os produtos de forma barata (`GET /produtos` pagina de 12 em 12). O sitemap sai sem as páginas de produto. Propor ao backend um endpoint de sitemap, ou o próprio backend gerar esse arquivo.
-- **Nomes das variáveis `NUXT_PUBLIC_SITE_URL` e `NUXT_PUBLIC_INDEXAVEL`.** São propostos aqui. Se os módulos 01 ou 02 já criaram variáveis com a mesma função, usar as deles e ajustar a T-1302 e a T-1315.
-- **Página de não encontrado.** A página (`app/error.vue`) nasce no módulo 02. A T-1301 não a recria: confere os 404 de todos os tipos de rota, a página 500 sem vazamento de detalhe e a versão mínima quando a navegação falha.
-- **Tolerância da regressão visual.** Os 2% são ponto de partida. Calibrar na T-1310, por página, e registrar o valor final. As capturas do protótipo foram feitas sem rede (mapa e YouTube em branco) e com dados de 29/10/2026.
-- **Carrossel de Marcas com rotação automática.** O protótipo abre essa exceção, e os documentos de teste dizem "nenhum carrossel anda sozinho". A T-1308 segue o que o módulo 09 decidir com o cliente.
-- **Lighthouse contra o mock.** Mede o frontend, não a API. O alvo de 300 ms no percentil 95 da API é do backend; repetir a medição quando a API real existir e, então, decidir se o orçamento vira bloqueante.
-- **Formato e peso das imagens.** As imagens vêm do protótipo, em WebP e tamanho fixo. `srcset` e CDN de imagem ficam para o TI decidir.
-- **Consentimento de cookies de terceiros.** Vídeo e mapa só carregam depois do toque, o que já evita o envio de dados antes da ação. Um consentimento por categoria (LGPD) não está no escopo; confirmar com o jurídico do cliente.
-- **Autenticação da API (D1).** A prova da troca de backend usa cookie de sessão. Se a API real usar token, refazer a T-1312 depois de ajustar o cliente HTTP.
-- **Hospedagem (P6).** O CI é GitHub Actions e a entrega é uma imagem no GHCR (ADR 0014). Onde essa imagem roda continua a confirmar com o TI; se a hospedagem não aceitar contêiner, a T-1318 muda de destino e a T-1317 continua valendo como prova do build.
-- **Teste manual com leitor de tela.** Fica como roteiro no README (NVDA e VoiceOver, nos fluxos da T-1307). Recomendado antes da publicação.
+- [cliente D11] **Sitemap de produtos.** Não há endpoint que liste todos os produtos de forma barata (`GET /produtos` pagina de 12 em 12). O sitemap sai sem as páginas de produto. Propor ao backend um endpoint de sitemap, ou o próprio backend gerar esse arquivo.
+- [encerrada: nomes adotados na T-1302 e documentados no README] **Nomes das variáveis `NUXT_PUBLIC_SITE_URL` e `NUXT_PUBLIC_INDEXAVEL`.** São propostos aqui. Se os módulos 01 ou 02 já criaram variáveis com a mesma função, usar as deles e ajustar a T-1302 e a T-1315.
+- [task T-1301] **Página de não encontrado.** A página (`app/error.vue`) nasce no módulo 02. A T-1301 não a recria: confere os 404 de todos os tipos de rota, a página 500 sem vazamento de detalhe e a versão mínima quando a navegação falha.
+- [task T-1310] **Tolerância da regressão visual.** Os 2% são ponto de partida. Calibrar na T-1310, por página, e registrar o valor final. As capturas do protótipo foram feitas sem rede (mapa e YouTube em branco) e com dados de 29/10/2026.
+- [cliente D9] **Carrossel de Marcas com rotação automática.** O protótipo abre essa exceção, e os documentos de teste dizem "nenhum carrossel anda sozinho". A T-1308 segue o que o módulo 09 decidir com o cliente.
+- [task T-1423] **Lighthouse contra o mock.** Em 02/12 o LCP simulado ficou acima do orçamento (4,3 a 4,5 s) nas três páginas; só aviso. Mede o frontend, não a API. O alvo de 300 ms no percentil 95 da API é do backend; repetir a medição quando a API real existir e, então, decidir se o orçamento vira bloqueante.
+- [cliente D8] **Formato e peso das imagens.** As imagens vêm do protótipo, em WebP e tamanho fixo. `srcset` e CDN de imagem ficam para o TI decidir.
+- [cliente D15] **Consentimento de cookies de terceiros.** Vídeo e mapa só carregam depois do toque, o que já evita o envio de dados antes da ação. Um consentimento por categoria (LGPD) não está no escopo; confirmar com o jurídico do cliente.
+- [cliente D1] **Autenticação da API (D1).** A prova da troca de backend usa cookie de sessão. Se a API real usar token, refazer a T-1312 depois de ajustar o cliente HTTP.
+- [cliente D8] **Hospedagem (P6).** O CI é GitHub Actions e a entrega é uma imagem no GHCR (ADR 0014). Onde essa imagem roda continua a confirmar com o TI; se a hospedagem não aceitar contêiner, a T-1318 muda de destino e a T-1317 continua valendo como prova do build.
+- [encerrada: roteiro no README; executar antes da publicação] **Teste manual com leitor de tela.** Fica como roteiro no README (NVDA e VoiceOver, nos fluxos da T-1307). Recomendado antes da publicação.
+- [task T-1422] **Aviso de cookies cobre o foco do teclado.** Fixo no pé da tela, encobre elementos focados até o aceite (achado na T-1307).
+- [task T-1424] **Regressão visual acima de 2% em todas as páginas.** A tolerância por página foi calibrada na medida atual (`tests/visual/_mascaras.ts`); aproximar do protótipo e baixar os limites.

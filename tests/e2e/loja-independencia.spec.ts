@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
+import { urlDaApi } from './_api'
 
 // T-1227 · REQ-12-08, REQ-12-09, REQ-12-21, REQ-12-24 (ADR 0009, CA-12-10): a página de loja é
 // independente do e-commerce, nas 5 lojas e na loja sem banners, no computador e no celular. A
@@ -6,7 +7,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test'
 // "Política de Privacidade" do rodapé e os links dentro do texto de apoio da liveSEO.
 
 async function osSlugs(request: APIRequestContext): Promise<string[]> {
-  const resposta = await request.get('/api/mock/lojas')
+  const resposta = await request.get(urlDaApi('/lojas'))
   expect(resposta.ok()).toBe(true)
   const { lojas } = (await resposta.json()) as { lojas: { slug: string }[] }
   expect(lojas).toHaveLength(5)

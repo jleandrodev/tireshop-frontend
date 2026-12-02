@@ -21,8 +21,10 @@ const props = withDefaults(
     produto: ProdutoResumo
     variante?: 'site' | 'loja'
     linkWhatsapp?: string
+    /** T-1308: card da primeira fileira da listagem (candidato a LCP): sem `lazy`. */
+    prioritario?: boolean
   }>(),
-  { variante: 'site', linkWhatsapp: undefined },
+  { variante: 'site', linkWhatsapp: undefined, prioritario: false },
 )
 
 const emit = defineEmits<{ comprar: [id: string] }>()
@@ -45,7 +47,8 @@ function caminhoSeloFrete(): string {
         :width="produto.imagem.largura"
         :height="produto.imagem.altura"
         :alt="produto.imagem.alt"
-        loading="lazy"
+        :loading="prioritario ? undefined : 'lazy'"
+        :fetchpriority="prioritario ? 'high' : undefined"
       />
     </div>
     <div class="ts-card__corpo">
@@ -54,7 +57,7 @@ function caminhoSeloFrete(): string {
         <a v-else :href="rotas.produto(produto)">{{ produto.nome }}</a>
       </h2>
       <div v-if="produto.nota !== undefined" class="ts-card__avaliacao">
-        <span class="ts-estrelas" :aria-label="textoDaAvaliacao(produto)">
+        <span class="ts-estrelas" role="img" :aria-label="textoDaAvaliacao(produto)">
           <Icone
             v-for="estrela in 5"
             :key="estrela"
@@ -115,7 +118,7 @@ function caminhoSeloFrete(): string {
           class="ts-btn ts-btn--whatsapp ts-btn--block"
           :href="linkWhatsapp"
           rel="noopener"
-          :aria-label="`Pedir ${produto.nome} pelo WhatsApp da loja`"
+          :aria-label="`Pedir no WhatsApp: ${produto.nome}`"
           >Pedir no WhatsApp</a
         >
       </div>

@@ -28,3 +28,5 @@ Um contexto delimitado por **Nuxt Layer** (`layers/catalogo`, `layers/lojas`…)
 ## Como verificar
 
 Regras ESLint de import por camada e entre layers (ver antipadrões A3 e A5); teste de arquitetura que falha se `domain/` importar `vue`, `#imports` ou `zod`.
+
+Testes (T-1315): [`tests/infra/arquitetura.spec.ts`](../../tests/infra/arquitetura.spec.ts).

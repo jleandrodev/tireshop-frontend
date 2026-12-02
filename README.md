@@ -5,25 +5,90 @@ O backend é do cliente. Este repositório entrega **só o frontend**, que conso
 [docs/api/](docs/api/README.md). Enquanto a API real não existe, um servidor de mocks responde no
 mesmo formato, e trocar um pelo outro é mudar uma variável de ambiente.
 
-> **Estado em 26/11/2026:** base documental pronta (arquitetura, ADRs, domínio, contratos, specs e
-> tasks), ambiente em contêiner e esqueleto do CI (`T-0000`). O projeto Nuxt nasceu na `T-0001`
-> (27/11/2026): sobe com SSR e tem o primeiro teste de ponta a ponta. As telas vêm nas tasks seguintes.
+> **Estado em 02/12/2026:** os módulos 00 a 13 estão implementados. O que depende do cliente ou do
+> backend real está em [docs/entrega.md](docs/entrega.md) e [docs/pendencias.md](docs/pendencias.md).
 
 ## Como rodar
 
-Só é preciso **Docker**. Node, pnpm, o navegador dos testes e o Python dos verificadores ficam nas
-imagens do projeto ([ADR 0014](docs/adr/0014-conteiner-ci-progressivo-e-main-protegida.md)).
+Só é preciso **Docker**. Node, pnpm e o navegador dos testes ficam nas imagens do projeto
+([ADR 0014](docs/adr/0014-conteiner-ci-progressivo-e-main-protegida.md)).
 
-```
-sh scripts/conferir-ambiente.sh                          # constrói a imagem e confere o ambiente
-docker compose --profile ferramentas run --rm handoff    # specs e contrato
-bin/pnpm install                                         # a partir da T-0001
-bin/pnpm dev                                             # http://localhost:3000
-bin/pnpm test          bin/pnpm test:e2e                 # os demais comandos estão em docs/testing.md
+```sh
+sh scripts/conferir-ambiente.sh    # constrói a imagem e confere o ambiente
+bin/pnpm install                   # instala as dependências
+bin/pnpm dev                       # http://localhost:3000, com o servidor de mocks
 ```
 
-`bin/pnpm x` roda `pnpm x` dentro do contêiner, com o seu usuário: os arquivos criados na pasta são
+`bin/pnpm <comando>` roda `pnpm <comando>` dentro do contêiner, com o seu usuário: os arquivos criados na pasta são
 seus. No VS Code, "Reopen in Container" usa o mesmo ambiente (`.devcontainer/`).
+
+### Variáveis de ambiente
+
+Todas têm padrão ([.env.example](.env.example)) e são lidas na partida, sem novo build.
+
+| Variável | Padrão | Para quê |
+|---|---|---|
+| `NUXT_PUBLIC_API_BASE` | `/api/mock` | Base da API. Externa = mock interno desligado |
+| `NUXT_PUBLIC_API_TEMPO_LIMITE_MS` | `8000` | Tempo limite do cliente HTTP, em milissegundos |
+| `NUXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Origem usada na canônica, no JSON-LD, no sitemap e no `robots.txt` |
+| `NUXT_PUBLIC_INDEXAVEL` | `false` | `true` só em produção: libera a indexação |
+| `NUXT_PUBLIC_URL_DO_CARRINHO` | `/carrinho` | Página do carrinho/checkout, que é do cliente |
+
+## Como testar
+
+```sh
+bin/pnpm format:check
+bin/pnpm lint
+bin/pnpm lint:marca
+bin/pnpm typecheck
+bin/pnpm test                      # unidade, adaptador, contrato, componente e specs
+bin/pnpm test:cobertura            # 90% em domínio e aplicação, por contexto
+bin/pnpm test:e2e                  # Playwright, 1440 px e 390 px, com o mock
+bin/pnpm test:e2e:producao         # o CLS das páginas-modelo, contra o build de produção
+bin/pnpm test:e2e:backend-externo  # a mesma suíte, com a API em outra porta
+bin/pnpm test:visual               # comparação com as capturas do protótipo
+bin/pnpm lighthouse                # Lighthouse em modo aviso (relatório em .lighthouseci/)
+bin/pnpm entrega:conferir          # CA-13-12: roda as provas e imprime o checklist da entrega
+```
+
+O que cada nível cobre está em [docs/testing.md](docs/testing.md).
+
+### Teste manual com leitor de tela (antes de publicar)
+
+Com NVDA + Firefox (Windows) e VoiceOver + Safari (iPhone ou Mac), sem usar o mouse:
+
+1. Home: o primeiro Tab lê "Pular para o conteúdo"; os títulos (tecla H) formam o índice da página.
+2. Mega menu de departamentos: abre, anuncia o estado aberto/fechado e fecha com Esc.
+3. Busca de pneu: cada campo tem rótulo; as guias anunciam a selecionada; buscar leva à listagem.
+4. Listagem: os filtros anunciam o que está marcado e o total de resultados.
+5. Produto: preço, disponibilidade e etiqueta do INMETRO são lidos; o CEP anuncia o resultado.
+6. Comprar: o minicart abre como diálogo, anuncia o item e devolve o foco ao botão ao fechar.
+7. Newsletter e Avise-me: o erro de campo e a confirmação são anunciados.
+8. Página de loja: telefone, horário e rota são lidos com o nome da loja.
+
+## Como implantar
+
+A cada commit aprovado na `main`, a imagem de produção é publicada no GHCR. Como puxar, rodar,
+conferir a saúde e voltar uma versão está em [docs/implantacao.md](docs/implantacao.md). Para ver o
+modo de produção na máquina (http://localhost:3001, em modo demonstração):
+
+```sh
+docker compose --profile prod up --build app-prod
+```
+
+## Como ligar o backend real
+
+1. Implemente o contrato de [docs/api/](docs/api/README.md) ([openapi.yaml](docs/api/openapi.yaml)).
+2. Suba a aplicação com `NUXT_PUBLIC_API_BASE=https://sua-api/v1`. Nenhum código muda.
+3. **CORS** (API em outro domínio): `Access-Control-Allow-Origin` com a origem exata do site (não
+   `*`), `Access-Control-Allow-Credentials: true`, métodos `GET, POST, PATCH, DELETE, OPTIONS` e
+   cabeçalhos `content-type, accept`. O carrinho usa cookie de sessão (`HttpOnly`, e
+   `SameSite=None; Secure` se os domínios forem de sites diferentes).
+4. **Cache:** mande `Cache-Control` e, se possível, `ETag`, com os tempos sugeridos em
+   [docs/api/README.md](docs/api/README.md).
+5. **Não vai para produção:** as rotas de mock (`/api/mock/**`) respondem 404 quando a API é externa;
+   os parâmetros `_falha` e `_atraso` e a variável `MOCK_CORS_ORIGENS` (CORS do mock, usada só nos
+   testes) não devem ser configurados.
 
 ## Como uma mudança chega à `main`
 
@@ -74,10 +139,10 @@ tireshop-frontend/
 ├── README.md            este arquivo
 ├── AGENTS.md            o agente: como achar a próxima task, ciclo de TDD, portões, proibições
 ├── CLAUDE.md            aponta para o AGENTS.md (carregado automaticamente pelo Claude Code)
-├── Dockerfile           imagens: dev (Node 22, pnpm, Chromium) e handoff (verificadores)
+├── Dockerfile           imagens: dev (Node 22, pnpm, Chromium), build e runtime (produção)
 ├── compose.yaml         o ambiente de desenvolvimento; compose.discovery.yaml monta as origens do protótipo
 ├── bin/pnpm             roda o pnpm dentro do contêiner
-├── scripts/             conferência do ambiente, aplicação do ruleset e verificadores das specs
+├── scripts/             conferência do ambiente, ruleset, mocks, lighthouse, fumaça e entrega
 ├── .github/             CI, título do PR, ruleset da main, Dependabot e modelo de PR
 ├── prompts/             esqueleto de kickoff (reutilizável) e as frases do dia a dia
 ├── docs/

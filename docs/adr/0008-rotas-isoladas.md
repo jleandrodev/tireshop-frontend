@@ -27,3 +27,5 @@ Toda URL interna é gerada por funções de `layers/shared/routing` (`rotas.prod
 ## Como verificar
 
 Lint: literal de caminho interno proibido em `ui/` (antipadrão A11); teste do módulo de rotas com os dois padrões.
+
+Testes (T-1315): [`layers/shared/routing/rotas.spec.ts`](../../layers/shared/routing/rotas.spec.ts).

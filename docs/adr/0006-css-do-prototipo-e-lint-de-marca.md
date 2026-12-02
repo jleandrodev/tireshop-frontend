@@ -28,3 +28,5 @@ As folhas do protótipo entram no projeto como estão (`tokens*.css`, `base.css`
 ## Como verificar
 
 Lint de marca no CI; teste e2e de regressão visual nas páginas-modelo (comparação com as capturas do protótipo, com tolerância).
+
+Testes (T-1315): [`tests/visual/paginas-modelo.spec.ts`](../../tests/visual/paginas-modelo.spec.ts).

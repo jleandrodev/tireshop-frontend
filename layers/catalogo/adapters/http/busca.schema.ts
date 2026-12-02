@@ -26,8 +26,9 @@ const VersaoDeVeiculoSchema = z.object({
 
 export const OpcoesDeVeiculoSchema = z.object({
   fabricantes: z.array(z.string()),
-  modelos: z.array(z.string()).optional(),
-  versoes: z.array(VersaoDeVeiculoSchema).optional(),
+  // T-1311: obrigatórios, como no OpenAPI (`[]` quando ainda não há fabricante ou modelo).
+  modelos: z.array(z.string()),
+  versoes: z.array(VersaoDeVeiculoSchema),
   aviso: z.string(),
   ilustrativo: z.boolean(),
 })

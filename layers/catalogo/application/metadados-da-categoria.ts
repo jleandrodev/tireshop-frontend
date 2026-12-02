@@ -18,6 +18,11 @@ export function metadadosDaCategoria(
 
   const query = criterio.paraQuery()
   query.delete('ordem')
+  // T-1304 · REQ-13-01 (spec 13, seção 6): nem parâmetro de teste (`_falha`, `_atraso`) nem de
+  // campanha (`utm_*`) entram na canônica — a auditoria achou os dois passando como faceta.
+  for (const chave of [...query.keys()]) {
+    if (chave.startsWith('_') || chave.startsWith('utm_')) query.delete(chave)
+  }
   const canonica = `${origem}${rotas.categoria(categoria.slug.valor)}${
     query.toString() ? `?${query}` : ''
   }`

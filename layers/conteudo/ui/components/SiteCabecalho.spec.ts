@@ -28,7 +28,7 @@ describe('SiteCabecalho', () => {
 
     const links = wrapper.get('.ts-topbar').findAll('a[href="https://wa.me/554133172251"]')
     expect(links).toHaveLength(1)
-    expect(links[0]!.attributes('aria-label')).toBe('Telefone e WhatsApp')
+    expect(links[0]!.attributes('aria-label')).toBe('Telefone e WhatsApp: (41) 3317-2251')
     expect(links[0]!.text()).toContain('(41) 3317-2251')
   })
 

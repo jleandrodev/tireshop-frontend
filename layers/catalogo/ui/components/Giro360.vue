@@ -65,6 +65,7 @@ onMounted(() => {
       :width="estado.largura"
       :height="estado.altura"
       alt=""
+      fetchpriority="high"
       draggable="false"
     />
     <span class="ts-galeria__dica"><Icone nome="rotate-3d" />Arraste para girar</span>

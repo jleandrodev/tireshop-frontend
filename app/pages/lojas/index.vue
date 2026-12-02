@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import '~/assets/css/institucional.css'
+import { useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import { metadadosDoHub, migalhasDoHub, useLojasDoSite } from '~~/layers/lojas'
 import { useResumoDaLoja } from '~~/layers/avaliacoes'
 
@@ -26,22 +27,10 @@ const perguntas = computed(() =>
 // O `Migalhas` do kernel já começa pela Home.
 const migalhas = migalhasDoHub().slice(1)
 
-const origem = useRequestURL().origin
+const origem = useOrigemDoSite()
 const metadados = computed(() => (hub.value ? metadadosDoHub(hub.value, origem) : null))
 
-useSeoMeta({
-  title: () => metadados.value?.titulo ?? 'Lojas físicas | TireShop',
-  description: () => metadados.value?.descricao,
-  robots: () => metadados.value?.robots ?? 'noindex, follow',
-})
-useHead({
-  link: () => (metadados.value ? [{ rel: 'canonical', href: metadados.value.canonica }] : []),
-  script: () =>
-    (metadados.value?.jsonLd ?? []).map((bloco) => ({
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(bloco),
-    })),
-})
+useMetadados(() => metadados.value, { tituloPadrao: 'Lojas físicas | TireShop' })
 </script>
 
 <template>

@@ -131,6 +131,14 @@ A entrega está pronta quando:
 | D5 | Comparar: quais linhas, INMETRO em notas A a G, regra do "Qual escolher"? | Módulo 08 |
 | D6 | Vitrine da loja física: de onde vêm os produtos e os preços de loja? | Contrato de loja |
 | D7 | UTV no menu: qual aro está errado? | Navegação |
+| D8 | Hospedagem: onde a imagem de produção roda (contêiner com Node 22?), se há CDN na frente e se ela deve guardar também o 404 das rotas com `cache-control` (`/ajuda/**`, `/sobre-nos`)? | Implantação, cache |
+| D9 | O carrossel de Marcas da Home deve girar sozinho a cada 5 s, com botão de pausa, como no protótipo? Hoje é manual, como pede `docs/testing.md`. | Home, `Carrossel` do kernel |
+| D10 | SEO, com a liveSEO: `noindex` da listagem filtrada e do Comparar com `?p`; preço do JSON-LD (à vista ou parcelado); `Organization` e `WebSite` na Home; `VideoObject` no Sobre nós? | Metadados e JSON-LD |
+| D11 | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` |
+| D12 | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (carrinho, oficina conveniada, blog, Meus Pedidos), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar |
+| D13 | Conteúdo e artes que faltam: banners para celular, fotos de fachada em alta, textos da liveSEO de três lojas, textos alternativos, vídeo do produto e selo de garantia, correções de texto na API? | Lojas, Sobre nós, produto, políticas |
+| D14 | Comportamentos que mudam o que foi validado (Home parcial na falha, índice `/ajuda`, vitrine com página de detalhe, 404 da loja, alvo de 44 px no telefone da loja…), listados em `docs/pendencias.md`? | Várias telas |
+| D15 | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite, já que vídeo e mapa só carregam depois do toque? | Aviso de cookies, terceiros |
 
 ## 11. Glossário
 

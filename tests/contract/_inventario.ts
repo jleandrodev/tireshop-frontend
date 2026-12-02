@@ -1,0 +1,533 @@
+// T-1311 · REQ-13-12, CA-13-11 (ADR 0004): o inventário do contrato. Liga cada uma das 24
+// operações do docs/api/openapi.yaml ao schema Zod do adaptador, às fixtures (de resposta e de
+// requisição) e à rota de mock — e diz como chamar a lógica pura da rota, sem Nitro e sem servidor.
+// `adaptadores.spec.ts` confere que nada fica de fora: operação nova no OpenAPI, schema novo em
+// `layers/*/adapters/http/` ou rota nova em `server/api/mock/` sem entrada aqui reprova.
+//
+// Os schemas e as rotas são importados por caminho relativo, como em server/api/mock/*.spec.ts.
+import type { z } from 'zod'
+import {
+  FatiaDeAvaliacoesSchema,
+  ResumoDeAvaliacoesSchema,
+} from '../../layers/avaliacoes/adapters/http/avaliacoes.schema'
+import { CarrinhoSchema } from '../../layers/carrinho/adapters/http/carrinho.schema'
+import {
+  OpcoesDeMedidaSchema,
+  OpcoesDeVeiculoSchema,
+} from '../../layers/catalogo/adapters/http/busca.schema'
+import { CategoriaSchema } from '../../layers/catalogo/adapters/http/categoria.schema'
+import { ListaDeProdutosSchema } from '../../layers/catalogo/adapters/http/lista-de-produtos.schema'
+import { ProdutoResumoSchema } from '../../layers/catalogo/adapters/http/produto-resumo.schema'
+import { ProdutoSchema } from '../../layers/catalogo/adapters/http/produto.schema'
+import { ProdutosParaCompararSchema } from '../../layers/catalogo/adapters/http/produtos-para-comparar.schema'
+import { RelacionadosSchema } from '../../layers/catalogo/adapters/http/relacionados.schema'
+import { BlocoDeTextoSchema } from '../../layers/conteudo/adapters/http/bloco-de-texto.schema'
+import { InstitucionalSchema } from '../../layers/conteudo/adapters/http/institucional.schema'
+import { NavegacaoSchema } from '../../layers/conteudo/adapters/http/navegacao.schema'
+import { PaginaInicialSchema } from '../../layers/conteudo/adapters/http/pagina-inicial.schema'
+import {
+  ListaDePoliticasSchema,
+  PoliticaSchema,
+} from '../../layers/conteudo/adapters/http/politica.schema'
+import {
+  PedidoDeSimulacaoSchema,
+  SimulacaoDeFreteSchema,
+} from '../../layers/entrega/adapters/http/frete.schema'
+import { HubDeLojasSchema } from '../../layers/lojas/adapters/http/hub-de-lojas.schema'
+import { LojaResumoSchema } from '../../layers/lojas/adapters/http/loja-resumo.schema'
+import { LojaSchema } from '../../layers/lojas/adapters/http/loja.schema'
+import { PedidoDeAvisoSchema } from '../../layers/relacionamento/adapters/http/avise-me.schema'
+import {
+  ConfirmacaoSchema,
+  InscricaoNewsletterSchema,
+} from '../../layers/relacionamento/adapters/http/newsletter.schema'
+import { ProblemaSchema } from '../../layers/shared/adapters/http/problema.schema'
+import { responderResumoDaLoja } from '../../server/api/mock/avaliacoes/resumo.get'
+import { responderMedidas } from '../../server/api/mock/busca/medidas.get'
+import { responderVeiculos } from '../../server/api/mock/busca/veiculos.get'
+import { responderObterCarrinho } from '../../server/api/mock/carrinho.get'
+import { responderAdicionarItem } from '../../server/api/mock/carrinho/itens.post'
+import { responderRemoverItem } from '../../server/api/mock/carrinho/itens/[id].delete'
+import { responderAlterarItem } from '../../server/api/mock/carrinho/itens/[id].patch'
+import { responderCategoria } from '../../server/api/mock/categorias/[slug].get'
+import { responderSimulacao } from '../../server/api/mock/frete/simulacoes.post'
+import { responderHome } from '../../server/api/mock/home.get'
+import { responderInstitucional } from '../../server/api/mock/institucional.get'
+import { responderHubDeLojas } from '../../server/api/mock/lojas.get'
+import { responderLoja } from '../../server/api/mock/lojas/[slug].get'
+import { responderNavegacao } from '../../server/api/mock/navegacao.get'
+import { responderNewsletter } from '../../server/api/mock/newsletter.post'
+import {
+  lerPoliticasBase,
+  responderPolitica,
+  responderPoliticas,
+} from '../../server/api/mock/politicas.get'
+import { responderProdutos } from '../../server/api/mock/produtos.get'
+import { responderProduto } from '../../server/api/mock/produtos/[id].get'
+import { responderAvaliacoesDoProduto } from '../../server/api/mock/produtos/[id]/avaliacoes/index.get'
+import { responderResumoDoProduto } from '../../server/api/mock/produtos/[id]/avaliacoes/resumo.get'
+import { responderAviso } from '../../server/api/mock/produtos/[id]/avise-me.post'
+import { responderRelacionados } from '../../server/api/mock/produtos/[id]/relacionados.get'
+import { responderComparar } from '../../server/api/mock/produtos/comparar.get'
+import { lerFixture } from './_validador'
+
+/** O que toda lógica pura de rota devolve: `tipo: 'ok'` é a resposta 2xx. */
+export type RespostaDoMock = { tipo: string; corpo?: unknown }
+
+export type SchemaDoAdaptador = {
+  /** Caminho a partir da raiz, `layers/<contexto>/adapters/http/<nome>.schema.ts`. */
+  arquivo: string
+  schema: z.ZodType
+}
+
+export type EntradaDoInventario = {
+  operationId: string
+  /** `METODO /caminho`, como no OpenAPI. */
+  operacao: string
+  resposta: SchemaDoAdaptador
+  /** Schema Zod do corpo enviado, quando o adaptador declara um. */
+  requisicao?: SchemaDoAdaptador
+  /** Fixtures das respostas 2xx (as de erro ficam em `FIXTURES_DE_ERRO`). */
+  fixturesDeResposta: readonly string[]
+  /** Fixtures `*.requisicao.json` do corpo. */
+  fixturesDeRequisicao: readonly string[]
+  /** Caminho a partir da raiz, `server/api/mock/...`. */
+  rotaDeMock: string
+  /** Chama a lógica pura exportada pela rota, com o caminho feliz. */
+  chamarMock: () => Promise<RespostaDoMock>
+}
+
+const BASE = '/api/mock'
+
+const conteudo = (nome: string) => `layers/conteudo/adapters/http/${nome}.schema.ts`
+const catalogo = (nome: string) => `layers/catalogo/adapters/http/${nome}.schema.ts`
+const avaliacoes = 'layers/avaliacoes/adapters/http/avaliacoes.schema.ts'
+const lojas = (nome: string) => `layers/lojas/adapters/http/${nome}.schema.ts`
+const carrinho = 'layers/carrinho/adapters/http/carrinho.schema.ts'
+const newsletter = 'layers/relacionamento/adapters/http/newsletter.schema.ts'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dados do mock, tipados pela rota
+type Json = any
+
+function base(nome: string): Json {
+  return lerFixture(`_base/${nome}.json`)
+}
+
+/** Cria uma sessão do carrinho com o produto 3084 e devolve o id dela. */
+async function sessaoComItem(): Promise<string> {
+  const resultado = await responderAdicionarItem({
+    query: {},
+    instancia: `${BASE}/carrinho/itens`,
+    sessaoId: undefined,
+    corpo: lerFixture('carrinho-item.requisicao.json'),
+    produtos: base('produtos'),
+  })
+  if (resultado.tipo !== 'ok') throw new Error(`não consegui montar o carrinho: ${resultado.tipo}`)
+  return resultado.sessaoId
+}
+
+async function avaliacoesDoMock() {
+  return {
+    produtos: base('produtos'),
+    resumoDo3084: lerFixture('produto-3084-avaliacoes-resumo.json'),
+    listaDo3084: lerFixture('produto-3084-avaliacoes.json'),
+  }
+}
+
+export const INVENTARIO: readonly EntradaDoInventario[] = [
+  // ------------------------------------------------------------------ Conteúdo
+  {
+    operationId: 'obterNavegacao',
+    operacao: 'GET /navegacao',
+    resposta: { arquivo: conteudo('navegacao'), schema: NavegacaoSchema },
+    fixturesDeResposta: ['navegacao.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/navegacao.get.ts',
+    chamarMock: () => responderNavegacao({ query: {}, instancia: `${BASE}/navegacao` }),
+  },
+  {
+    operationId: 'obterPaginaInicial',
+    operacao: 'GET /home',
+    resposta: { arquivo: conteudo('pagina-inicial'), schema: PaginaInicialSchema },
+    fixturesDeResposta: ['home.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/home.get.ts',
+    chamarMock: () => responderHome({ query: {}, instancia: `${BASE}/home` }),
+  },
+  {
+    operationId: 'listarPoliticas',
+    operacao: 'GET /politicas',
+    resposta: { arquivo: conteudo('politica'), schema: ListaDePoliticasSchema },
+    fixturesDeResposta: ['politicas.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/politicas.get.ts',
+    chamarMock: async () =>
+      responderPoliticas({
+        query: {},
+        instancia: `${BASE}/politicas`,
+        politicas: await lerPoliticasBase(),
+      }),
+  },
+  {
+    operationId: 'obterPolitica',
+    operacao: 'GET /politicas/{slug}',
+    resposta: { arquivo: conteudo('politica'), schema: PoliticaSchema },
+    fixturesDeResposta: ['politica-trocas-e-devolucoes.json', 'politica-perguntas-frequentes.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/politicas/[slug].get.ts',
+    chamarMock: async () =>
+      responderPolitica({
+        query: {},
+        instancia: `${BASE}/politicas/trocas-e-devolucoes`,
+        slug: 'trocas-e-devolucoes',
+        politicas: await lerPoliticasBase(),
+      }),
+  },
+  {
+    operationId: 'obterInstitucional',
+    operacao: 'GET /institucional',
+    resposta: { arquivo: conteudo('institucional'), schema: InstitucionalSchema },
+    fixturesDeResposta: ['institucional.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/institucional.get.ts',
+    chamarMock: () => responderInstitucional({ query: {}, instancia: `${BASE}/institucional` }),
+  },
+
+  // ------------------------------------------------------------------ Catálogo
+  {
+    operationId: 'obterCategoria',
+    operacao: 'GET /categorias/{slug}',
+    resposta: { arquivo: catalogo('categoria'), schema: CategoriaSchema },
+    fixturesDeResposta: [
+      'categoria-pneus-para-carros.json',
+      'categoria-carros-aro-17.json',
+      'categoria-225-45-r17.json',
+      'categoria-hankook.json',
+    ],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/categorias/[slug].get.ts',
+    chamarMock: () =>
+      responderCategoria({
+        query: {},
+        instancia: `${BASE}/categorias/carros-aro-17`,
+        slug: 'carros-aro-17',
+        categorias: base('categorias'),
+      }),
+  },
+  {
+    operationId: 'listarProdutos',
+    operacao: 'GET /produtos',
+    resposta: { arquivo: catalogo('lista-de-produtos'), schema: ListaDeProdutosSchema },
+    fixturesDeResposta: [
+      'produtos-lista.json',
+      'produtos-lista-pagina-3.json',
+      'produtos-lista-medida-225-45-r17.json',
+      'produtos-lista-vazia.json',
+      'produtos-vitrine-ofertas.json',
+    ],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/produtos.get.ts',
+    chamarMock: () =>
+      responderProdutos({
+        query: { categoria: 'pneus-para-carros' },
+        instancia: `${BASE}/produtos`,
+        produtos: base('produtos'),
+        categorias: base('categorias'),
+      }),
+  },
+  {
+    operationId: 'compararProdutos',
+    operacao: 'GET /produtos/comparar',
+    resposta: { arquivo: catalogo('produtos-para-comparar'), schema: ProdutosParaCompararSchema },
+    fixturesDeResposta: ['produtos-comparar.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/produtos/comparar.get.ts',
+    chamarMock: () =>
+      responderComparar({
+        query: { ids: '3084,3016' },
+        instancia: `${BASE}/produtos/comparar`,
+        produtos: base('produtos'),
+      }),
+  },
+  {
+    operationId: 'obterProduto',
+    operacao: 'GET /produtos/{id}',
+    resposta: { arquivo: catalogo('produto'), schema: ProdutoSchema },
+    fixturesDeResposta: [
+      'produto-3084.json',
+      'produto-3016-com-360.json',
+      'produto-4360-sem-estoque.json',
+    ],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/produtos/[id].get.ts',
+    chamarMock: () =>
+      responderProduto({
+        query: {},
+        instancia: `${BASE}/produtos/3084`,
+        id: '3084',
+        produtos: base('produtos'),
+      }),
+  },
+  {
+    operationId: 'listarRelacionados',
+    operacao: 'GET /produtos/{id}/relacionados',
+    resposta: { arquivo: catalogo('relacionados'), schema: RelacionadosSchema },
+    fixturesDeResposta: ['produto-3084-relacionados.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/produtos/[id]/relacionados.get.ts',
+    chamarMock: () =>
+      responderRelacionados({
+        query: {},
+        instancia: `${BASE}/produtos/3084/relacionados`,
+        id: '3084',
+        produtos: base('produtos'),
+      }),
+  },
+  {
+    operationId: 'listarOpcoesDeMedida',
+    operacao: 'GET /busca/medidas',
+    resposta: { arquivo: catalogo('busca'), schema: OpcoesDeMedidaSchema },
+    fixturesDeResposta: ['busca-medidas.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/busca/medidas.get.ts',
+    chamarMock: () => responderMedidas({ query: {}, instancia: `${BASE}/busca/medidas` }),
+  },
+  {
+    operationId: 'listarVeiculos',
+    operacao: 'GET /busca/veiculos',
+    resposta: { arquivo: catalogo('busca'), schema: OpcoesDeVeiculoSchema },
+    fixturesDeResposta: ['busca-veiculos.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/busca/veiculos.get.ts',
+    chamarMock: () => responderVeiculos({ query: {}, instancia: `${BASE}/busca/veiculos` }),
+  },
+
+  // ------------------------------------------------------------------ Entrega
+  {
+    operationId: 'simularFrete',
+    operacao: 'POST /frete/simulacoes',
+    resposta: {
+      arquivo: 'layers/entrega/adapters/http/frete.schema.ts',
+      schema: SimulacaoDeFreteSchema,
+    },
+    requisicao: {
+      arquivo: 'layers/entrega/adapters/http/frete.schema.ts',
+      schema: PedidoDeSimulacaoSchema,
+    },
+    fixturesDeResposta: ['frete-simulacao.json'],
+    fixturesDeRequisicao: ['frete-simulacao.requisicao.json'],
+    rotaDeMock: 'server/api/mock/frete/simulacoes.post.ts',
+    chamarMock: () =>
+      responderSimulacao({
+        query: {},
+        instancia: `${BASE}/frete/simulacoes`,
+        corpo: lerFixture('frete-simulacao.requisicao.json'),
+        produtos: base('produtos'),
+      }),
+  },
+
+  // ------------------------------------------------------------------ Avaliações
+  {
+    operationId: 'obterResumoDaLoja',
+    operacao: 'GET /avaliacoes/resumo',
+    resposta: { arquivo: avaliacoes, schema: ResumoDeAvaliacoesSchema },
+    fixturesDeResposta: ['avaliacoes-resumo.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/avaliacoes/resumo.get.ts',
+    chamarMock: () => responderResumoDaLoja({ query: {}, instancia: `${BASE}/avaliacoes/resumo` }),
+  },
+  {
+    operationId: 'obterResumoDoProduto',
+    operacao: 'GET /produtos/{id}/avaliacoes/resumo',
+    resposta: { arquivo: avaliacoes, schema: ResumoDeAvaliacoesSchema },
+    fixturesDeResposta: ['produto-3084-avaliacoes-resumo.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/produtos/[id]/avaliacoes/resumo.get.ts',
+    chamarMock: async () =>
+      responderResumoDoProduto({
+        query: {},
+        instancia: `${BASE}/produtos/3084/avaliacoes/resumo`,
+        id: '3084',
+        ...(await avaliacoesDoMock()),
+      }),
+  },
+  {
+    operationId: 'listarAvaliacoesDoProduto',
+    operacao: 'GET /produtos/{id}/avaliacoes',
+    resposta: { arquivo: avaliacoes, schema: FatiaDeAvaliacoesSchema },
+    fixturesDeResposta: ['produto-3084-avaliacoes.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/produtos/[id]/avaliacoes/index.get.ts',
+    chamarMock: async () =>
+      responderAvaliacoesDoProduto({
+        query: {},
+        instancia: `${BASE}/produtos/3084/avaliacoes`,
+        id: '3084',
+        ...(await avaliacoesDoMock()),
+      }),
+  },
+
+  // ------------------------------------------------------------------ Lojas
+  {
+    operationId: 'listarLojas',
+    operacao: 'GET /lojas',
+    resposta: { arquivo: lojas('hub-de-lojas'), schema: HubDeLojasSchema },
+    fixturesDeResposta: ['lojas.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/lojas.get.ts',
+    chamarMock: () => responderHubDeLojas({ query: {}, instancia: `${BASE}/lojas` }),
+  },
+  {
+    operationId: 'obterLoja',
+    operacao: 'GET /lojas/{slug}',
+    resposta: { arquivo: lojas('loja'), schema: LojaSchema },
+    fixturesDeResposta: [
+      'loja-curitiba.json',
+      'loja-novo-hamburgo.json',
+      'loja-curitiba-sem-banners.json',
+    ],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/lojas/[slug].get.ts',
+    chamarMock: () =>
+      responderLoja({
+        query: {},
+        instancia: `${BASE}/lojas/curitiba`,
+        slug: 'curitiba',
+        lojas: base('lojas'),
+        lojaSemBanners: async () => lerFixture('loja-curitiba-sem-banners.json'),
+      }),
+  },
+
+  // ------------------------------------------------------------------ Carrinho
+  {
+    operationId: 'obterCarrinho',
+    operacao: 'GET /carrinho',
+    resposta: { arquivo: carrinho, schema: CarrinhoSchema },
+    fixturesDeResposta: ['carrinho.json', 'carrinho-vazio.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/carrinho.get.ts',
+    chamarMock: async () =>
+      responderObterCarrinho({
+        query: {},
+        instancia: `${BASE}/carrinho`,
+        sessaoId: await sessaoComItem(),
+        produtos: base('produtos'),
+      }),
+  },
+  {
+    operationId: 'adicionarAoCarrinho',
+    operacao: 'POST /carrinho/itens',
+    resposta: { arquivo: carrinho, schema: CarrinhoSchema },
+    fixturesDeResposta: ['carrinho.json'],
+    fixturesDeRequisicao: ['carrinho-item.requisicao.json'],
+    rotaDeMock: 'server/api/mock/carrinho/itens.post.ts',
+    chamarMock: () =>
+      responderAdicionarItem({
+        query: {},
+        instancia: `${BASE}/carrinho/itens`,
+        sessaoId: undefined,
+        corpo: lerFixture('carrinho-item.requisicao.json'),
+        produtos: base('produtos'),
+      }),
+  },
+  {
+    operationId: 'alterarQuantidade',
+    operacao: 'PATCH /carrinho/itens/{id}',
+    resposta: { arquivo: carrinho, schema: CarrinhoSchema },
+    fixturesDeResposta: [],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/carrinho/itens/[id].patch.ts',
+    chamarMock: async () =>
+      responderAlterarItem({
+        query: {},
+        instancia: `${BASE}/carrinho/itens/3084`,
+        sessaoId: await sessaoComItem(),
+        produtoId: '3084',
+        corpo: { quantidade: 3 },
+        produtos: base('produtos'),
+      }),
+  },
+  {
+    operationId: 'removerDoCarrinho',
+    operacao: 'DELETE /carrinho/itens/{id}',
+    resposta: { arquivo: carrinho, schema: CarrinhoSchema },
+    fixturesDeResposta: ['carrinho-vazio.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/carrinho/itens/[id].delete.ts',
+    chamarMock: async () =>
+      responderRemoverItem({
+        query: {},
+        instancia: `${BASE}/carrinho/itens/3084`,
+        sessaoId: await sessaoComItem(),
+        produtoId: '3084',
+        produtos: base('produtos'),
+      }),
+  },
+
+  // ------------------------------------------------------------------ Relacionamento
+  {
+    operationId: 'assinarNewsletter',
+    operacao: 'POST /newsletter',
+    resposta: { arquivo: newsletter, schema: ConfirmacaoSchema },
+    requisicao: { arquivo: newsletter, schema: InscricaoNewsletterSchema },
+    fixturesDeResposta: [],
+    fixturesDeRequisicao: ['newsletter.requisicao.json'],
+    rotaDeMock: 'server/api/mock/newsletter.post.ts',
+    chamarMock: () =>
+      responderNewsletter({
+        query: {},
+        instancia: `${BASE}/newsletter`,
+        corpo: lerFixture('newsletter.requisicao.json'),
+      }),
+  },
+  {
+    operationId: 'pedirAviso',
+    operacao: 'POST /produtos/{id}/avise-me',
+    resposta: { arquivo: newsletter, schema: ConfirmacaoSchema },
+    requisicao: {
+      arquivo: 'layers/relacionamento/adapters/http/avise-me.schema.ts',
+      schema: PedidoDeAvisoSchema,
+    },
+    fixturesDeResposta: ['confirmacao.json'],
+    fixturesDeRequisicao: ['avise-me.requisicao.json'],
+    rotaDeMock: 'server/api/mock/produtos/[id]/avise-me.post.ts',
+    chamarMock: () =>
+      responderAviso({
+        query: {},
+        instancia: `${BASE}/produtos/4360/avise-me`,
+        id: '4360',
+        corpo: lerFixture('avise-me.requisicao.json'),
+        produtos: base('produtos'),
+      }),
+  },
+]
+
+/** O corpo `application/problem+json`, comum a toda operação (404, 422 e `default`). */
+export const PROBLEMA: SchemaDoAdaptador = {
+  arquivo: 'layers/shared/adapters/http/problema.schema.ts',
+  schema: ProblemaSchema,
+}
+
+export const FIXTURES_DE_ERRO: readonly string[] = ['erro-404.json', 'erro-422.json']
+
+/**
+ * Schemas de adaptador que não são o corpo de uma operação, e sim uma parte reaproveitada por
+ * outro schema do inventário. Cada um diz quem o usa.
+ */
+export const SCHEMAS_DE_APOIO: ReadonlyArray<SchemaDoAdaptador & { usadoPor: string }> = [
+  {
+    arquivo: catalogo('produto-resumo'),
+    schema: ProdutoResumoSchema,
+    usadoPor: 'produto, lista-de-produtos, relacionados, produtos-para-comparar',
+  },
+  {
+    arquivo: lojas('loja-resumo'),
+    schema: LojaResumoSchema,
+    usadoPor: 'hub-de-lojas, loja',
+  },
+  {
+    arquivo: conteudo('bloco-de-texto'),
+    schema: BlocoDeTextoSchema,
+    usadoPor: 'politica, institucional',
+  },
+]

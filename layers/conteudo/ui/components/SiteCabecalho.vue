@@ -57,7 +57,7 @@ function rotuloDoCarrinho(quantidade: number): string {
       </NuxtLink>
       <BuscaPorMedida :mensagem-de-erro="mensagemDeErroDaBusca" @buscar="emit('buscar', $event)" />
       <div class="ts-header__acoes">
-        <button type="button" class="ts-header__acao">
+        <button type="button" class="ts-header__acao" aria-label="Entrar">
           <Icone nome="user" />
           <span>Entrar</span>
         </button>

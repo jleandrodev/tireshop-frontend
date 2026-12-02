@@ -276,7 +276,10 @@ test('metadados: migalhas, filtro compacto, título, canônica sem ?p e noindex 
 
   await expect(page).toHaveTitle('Comparar pneus | TireShop')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/comparar$/)
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow')
+  // T-1302 (REQ-13-02): o e2e roda fora de produção (NUXT_PUBLIC_INDEXAVEL não é `true`), então
+  // toda página leva `noindex, nofollow`; o `noindex, follow`/`index, follow` que o Comparar pede
+  // continua conferido em metadados-do-comparar.spec.ts e cabeca.spec.ts.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
   await expect(page.locator('.ts-migalhas')).toContainText('Comparar pneus')
   await expect(page.locator('.ts-filtro-compacto')).toHaveCount(1)
   await expect(page.locator('.ts-banner')).toHaveCount(0)
@@ -285,6 +288,6 @@ test('metadados: migalhas, filtro compacto, título, canônica sem ?p e noindex 
   // Sem `?p` e sem sessão (a sessão traria a escolha de volta para a URL).
   await page.evaluate(() => sessionStorage.clear())
   await abrirComparar(page)
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/comparar$/)
 })

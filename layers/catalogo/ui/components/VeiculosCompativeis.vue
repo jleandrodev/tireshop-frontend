@@ -23,7 +23,13 @@ const veiculos = computed(() => props.produto.veiculosCom(termo.value))
       </label>
     </div>
     <template v-if="produto.veiculos.length > 0">
-      <div v-if="veiculos.length > 0" class="ts-veiculos">
+      <div
+        v-if="veiculos.length > 0"
+        class="ts-veiculos"
+        role="region"
+        aria-label="Lista de veículos compatíveis"
+        tabindex="0"
+      >
         <table class="ts-tabela ts-tabela--veiculos">
           <thead>
             <tr>

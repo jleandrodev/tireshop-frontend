@@ -27,3 +27,5 @@ Dado do servidor é lido com `useAsyncData`, com chave derivada dos parâmetros,
 ## Como verificar
 
 Revisão; regra na spec: nenhuma store com dado vindo de `GET` de catálogo, conteúdo ou lojas.
+
+Testes (T-1315): [`layers/carrinho/ui/stores/carrinho.spec.ts`](../../layers/carrinho/ui/stores/carrinho.spec.ts), [`tests/e2e/auditoria-privacidade.spec.ts`](../../tests/e2e/auditoria-privacidade.spec.ts).

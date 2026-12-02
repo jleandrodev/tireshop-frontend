@@ -1,3 +1,11 @@
 # Só estes pacotes podem rodar script de build na instalação (o pnpm barra os demais).
 allowBuilds:
   esbuild: true
+
+# 02/12/2026: o `tar` que vem com o nitropack (via @mapbox/node-pre-gyp, só no build) recebeu
+# alertas altos sem correção na linha 7; fica na 8 até a cadeia atualizar (job Segurança).
+minimumReleaseAgeExclude:
+  - tar@8.0.5
+
+overrides:
+  tar: ^8.0.5

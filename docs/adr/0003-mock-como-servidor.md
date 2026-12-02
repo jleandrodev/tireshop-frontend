@@ -28,3 +28,5 @@ O frontend **sempre** faz HTTP para `NUXT_PUBLIC_API_BASE`. Em desenvolvimento, 
 ## Como verificar
 
 Teste e2e sobe um segundo servidor falso em outra porta, aponta a variável para ele e roda a mesma suíte (critério 5 do PRD). Busca por `mocks/` fora de `server/` e `tests/` no lint.
+
+Testes (T-1315): [`tests/e2e/troca-de-backend.spec.ts`](../../tests/e2e/troca-de-backend.spec.ts).

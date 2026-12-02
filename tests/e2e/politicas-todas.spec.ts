@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { conferirInvariantes } from './_invariantes'
+import { urlDaApi } from './_api'
 
 // T-1013 · REQ-10-01, REQ-10-02, REQ-10-03, REQ-10-06, REQ-10-12: as 8 políticas no computador
 // (1440 px) e no celular (390 px). A lista de slugs vem de `GET /politicas` (o mock), nunca de uma
@@ -8,7 +9,7 @@ import { conferirInvariantes } from './_invariantes'
 type Resumo = { slug: string; rotuloMenu: string }
 
 async function osResumos(request: APIRequestContext): Promise<Resumo[]> {
-  const resposta = await request.get('/api/mock/politicas')
+  const resposta = await request.get(urlDaApi('/politicas'))
   expect(resposta.ok()).toBe(true)
   const { itens } = (await resposta.json()) as { itens: Resumo[] }
   expect(itens.length).toBeGreaterThan(0)

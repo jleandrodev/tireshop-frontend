@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import '~/assets/css/institucional.css'
-import { formatarData } from '~~/layers/shared'
+import { formatarData, useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import {
   menuDePoliticas,
   metadadosDaPolitica,
@@ -74,22 +74,10 @@ const textoDoContato = computed(() =>
   politica.value ? textoDeContato(politica.value, contato.value) : null,
 )
 
-const origem = useRequestURL().origin
+const origem = useOrigemDoSite()
 const seo = computed(() => (politica.value ? metadadosDaPolitica(politica.value, origem) : null))
 
-useSeoMeta({
-  title: () => seo.value?.metadados.titulo ?? 'Políticas e ajuda | TireShop',
-  description: () => seo.value?.metadados.descricao,
-  robots: () => seo.value?.metadados.robots ?? 'noindex, follow',
-})
-useHead({
-  link: () => (seo.value ? [{ rel: 'canonical', href: seo.value.metadados.canonica }] : []),
-  script: () =>
-    (seo.value?.metadados.jsonLd ?? []).map((bloco) => ({
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(bloco),
-    })),
-})
+useMetadados(() => seo.value?.metadados, { tituloPadrao: 'Políticas e ajuda | TireShop' })
 </script>
 
 <template>

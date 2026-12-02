@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import '~/assets/css/home.css'
-import { Imagem, rotas } from '~~/layers/shared'
+import { Imagem, rotas, useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import {
   linkDoWhatsapp,
   metadadosDaHome,
@@ -96,22 +96,9 @@ const perguntas = computed(() =>
 )
 
 // T-0914 · REQ-09-17: título, descrição, canônica `/` e `FAQPage`, no HTML do servidor.
-const origem = useRequestURL().origin
-const metadados = computed(() => metadadosDaHome(pagina.value, origem))
-
-useSeoMeta({
-  title: () => metadados.value.titulo,
-  description: () => metadados.value.descricao,
-  robots: () => metadados.value.robots,
-})
-useHead({
-  link: [{ rel: 'canonical', href: () => metadados.value.canonica }],
-  script: () =>
-    metadados.value.jsonLd.map((bloco) => ({
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(bloco),
-    })),
-})
+// T-1302: aplicados por `useMetadados` (robots do ambiente); origem de `NUXT_PUBLIC_SITE_URL`.
+const origem = useOrigemDoSite()
+useMetadados(() => metadadosDaHome(pagina.value, origem))
 </script>
 
 <template>

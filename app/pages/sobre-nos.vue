@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import '~/assets/css/institucional.css'
+import { useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import {
   abertura,
   estoqueEmColunas,
@@ -57,24 +58,12 @@ const busca = await useAsyncData<Dados>('institucional', async () => {
 const institucional = computed(() => busca.data.value?.institucional ?? null)
 const erro = computed(() => busca.data.value?.erro ?? null)
 
-const origem = useRequestURL().origin
+const origem = useOrigemDoSite()
 const seo = computed(() =>
   institucional.value ? metadadosDoInstitucional(institucional.value, origem) : null,
 )
 
-useSeoMeta({
-  title: () => seo.value?.metadados.titulo ?? 'Sobre nós | TireShop',
-  description: () => seo.value?.metadados.descricao,
-  robots: () => seo.value?.metadados.robots ?? 'noindex, follow',
-})
-useHead({
-  link: () => (seo.value ? [{ rel: 'canonical', href: seo.value.metadados.canonica }] : []),
-  script: () =>
-    (seo.value?.metadados.jsonLd ?? []).map((bloco) => ({
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(bloco),
-    })),
-})
+useMetadados(() => seo.value?.metadados, { tituloPadrao: 'Sobre nós | TireShop' })
 </script>
 
 <template>

@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { carregarImagensPreguicosas, conferirInvariantes } from './_invariantes'
+import { urlDaApi } from './_api'
 
 // T-1228 · REQ-12-10, REQ-12-11, REQ-12-13, REQ-12-14, REQ-12-15, REQ-12-16, REQ-12-23: as 5
 // lojas (os slugs de `GET /lojas`) e a loja sem banners, no computador (1440 px) e no celular
@@ -8,7 +9,7 @@ import { carregarImagensPreguicosas, conferirInvariantes } from './_invariantes'
 type Resumo = { slug: string; cidade: string; agendamentoUrl: string | null }
 
 async function asLojas(request: APIRequestContext): Promise<Resumo[]> {
-  const resposta = await request.get('/api/mock/lojas')
+  const resposta = await request.get(urlDaApi('/lojas'))
   expect(resposta.ok()).toBe(true)
   const { lojas } = (await resposta.json()) as { lojas: Resumo[] }
   expect(lojas).toHaveLength(5)

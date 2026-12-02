@@ -13,7 +13,7 @@ defineProps<{ telefone: string; whatsapp: string }>()
       <a
         :href="linkDoWhatsapp(whatsapp)"
         class="ts-topbar__contato"
-        aria-label="Telefone e WhatsApp"
+        :aria-label="`Telefone e WhatsApp: ${telefone}`"
       >
         <span class="ts-topbar__icones">
           <Icone nome="phone" />

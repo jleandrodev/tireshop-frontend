@@ -28,3 +28,5 @@ Cada adaptador HTTP declara o DTO em um schema **Zod** (`*.schema.ts`). Os tipos
 ## Como verificar
 
 `tests/contract/`: para cada endpoint, fixture × schema Zod e fixture × OpenAPI. CI falha se um endpoint do OpenAPI não tiver fixture ou schema.
+
+Testes (T-1315): [`tests/contract/adaptadores.spec.ts`](../../tests/contract/adaptadores.spec.ts).
