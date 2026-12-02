@@ -344,3 +344,78 @@ describe('Nenhum workflow pede permissão de escrita, além de security-events: 
     expect(escritas).toEqual([['security-events', 'write']])
   })
 })
+
+describe('ci.yml: job Imagem (T-1317)', () => {
+  const entrada = () => Object.entries(ci.jobs).find(([, j]) => j.name === 'Imagem')
+
+  test('constrói o runtime com o Node do .nvmrc, cache gha de escopo próprio, e roda a fumaça', () => {
+    const job = entrada()?.[1]
+    const passos = job?.steps ?? []
+    const build = passos.find((p) => p.uses?.includes('docker/build-push-action'))
+
+    expect(job, 'não existe um job chamado "Imagem"').toBeTruthy()
+    expect(passos.find((p) => p.id === 'node')?.run).toMatch(/\.nvmrc/)
+    expect(build?.with?.target).toBe('runtime')
+    expect(String(build?.with?.['build-args'])).toMatch(
+      /NODE_VERSION=\$\{\{\s*steps\.node\.outputs\.versao\s*\}\}/,
+    )
+    expect(build?.with?.['cache-from']).toMatch(/type=gha,scope=runtime/)
+    expect(build?.with?.['cache-to']).toMatch(/type=gha,scope=runtime/)
+    expect(passos.map((p) => p.run ?? '').join('\n')).toMatch(/sh scripts\/fumaca-imagem\.sh/)
+  })
+
+  test('está no needs do CI ok', () => {
+    const needs = Array.isArray(ci.jobs['ci-ok']?.needs) ? ci.jobs['ci-ok']!.needs : []
+    expect(needs).toContain(entrada()?.[0])
+  })
+})
+
+describe('T-1309: job Lighthouse (modo aviso)', () => {
+  test('existe, roda pnpm run lighthouse e está no needs do CI ok', () => {
+    const job = ci.jobs.lighthouse
+    const run = job?.steps?.map((p) => p.run ?? '').join('\n') ?? ''
+    const needs = Array.isArray(ci.jobs['ci-ok']?.needs) ? ci.jobs['ci-ok']!.needs : []
+
+    expect(job?.name).toBe('Lighthouse')
+    expect(scriptsChamados(run)).toContain('lighthouse')
+    expect(needs).toContain('lighthouse')
+  })
+})
+
+describe('T-1312: job E2E backend externo', () => {
+  test('roda pnpm run test:e2e:backend-externo na imagem do projeto e está no needs do CI ok', () => {
+    const job = Object.values(ci.jobs).find((j) => j.name === 'E2E backend externo')
+    const run = job?.steps?.map((p) => p.run ?? '').join('\n') ?? ''
+    const constroiImagem = job?.steps?.some(
+      (p) => p.uses?.includes('docker/build-push-action') && p.with?.target === 'dev',
+    )
+    const needs = Array.isArray(ci.jobs['ci-ok']?.needs) ? ci.jobs['ci-ok']!.needs : []
+
+    expect(job, 'não existe um job chamado "E2E backend externo"').toBeTruthy()
+    expect(scriptsChamados(run)).toContain('test:e2e:backend-externo')
+    expect(constroiImagem).toBe(true)
+    expect(needs).toContain('e2e-backend-externo')
+  })
+
+  test('o script sobe o build antes do Playwright, no modo backend externo', () => {
+    expect(pacote.scripts['test:e2e:backend-externo']).toMatch(
+      /nuxt build && E2E_BACKEND_EXTERNO=1 playwright test/,
+    )
+  })
+})
+
+describe('T-1310: job Visual', () => {
+  test('roda pnpm run test:visual na imagem dev, guarda as diferenças na falha e está no CI ok', () => {
+    const job = ci.jobs.visual
+    const run = job?.steps?.map((p) => p.run ?? '').join('\n') ?? ''
+    const needs = Array.isArray(ci.jobs['ci-ok']?.needs) ? ci.jobs['ci-ok']!.needs : []
+
+    expect(job?.name).toBe('Visual')
+    expect(scriptsChamados(run)).toContain('test:visual')
+    expect(job?.steps?.some((p) => p.uses?.startsWith('actions/upload-artifact'))).toBe(true)
+    expect(needs).toContain('visual')
+    expect(pacote.scripts['test:visual']).toBe(
+      'nuxt build && VISUAL=1 E2E_PRODUCAO=1 playwright test',
+    )
+  })
+})

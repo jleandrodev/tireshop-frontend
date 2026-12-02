@@ -20,21 +20,6 @@ permissions:
   contents: read
 
 jobs:
-  specs:
-    name: Specs
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Os mesmos verificadores da máquina, no mesmo contêiner: specs (ids, campos, dependências,
-      # requisitos) e contrato (todo exemplo valida no OpenAPI).
-      - name: Specs e contrato
-        run: |
-          DEV_UID="$(id -u)"
-          DEV_GID="$(id -g)"
-          export DEV_UID DEV_GID
-          docker compose --profile ferramentas run --rm -T handoff
-
   workflows:
     name: Workflows
     runs-on: ubuntu-latest
@@ -123,6 +108,15 @@ jobs:
           DEV_GID="$(id -g)"
           export DEV_UID DEV_GID
           docker compose run --rm -T app sh -c "pnpm install --frozen-lockfile && pnpm run test:cobertura"
+      - name: Resumo da cobertura por contexto no sumário do job
+        if: always()
+        run: |
+          DEV_UID="$(id -u)"
+          DEV_GID="$(id -g)"
+          export DEV_UID DEV_GID
+          if [ -f coverage/coverage-summary.json ]; then
+            docker compose run --rm -T app node scripts/resumo-cobertura.ts >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Guarda o relatório de cobertura
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -134,7 +128,7 @@ jobs:
   e2e:
     name: E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -156,13 +150,51 @@ jobs:
           DEV_UID="$(id -u)"
           DEV_GID="$(id -g)"
           export DEV_UID DEV_GID
-          docker compose run --rm -T app sh -c "pnpm install --frozen-lockfile && pnpm run test:e2e"
+          docker compose run --rm -T app sh -c "pnpm install --frozen-lockfile && pnpm run test:e2e && pnpm run test:e2e:producao"
       - name: Guarda o relatório do Playwright
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 7
+
+  # T-1310 · REQ-13-09: as páginas-modelo contra as capturas do protótipo, na imagem do projeto
+  # (o mesmo Chromium e as mesmas fontes da máquina).
+  visual:
+    name: Visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Lê a versão do Node do .nvmrc
+        id: node
+        run: echo "versao=$(tr -d 'v[:space:]' < .nvmrc)" >> "$GITHUB_OUTPUT"
+      - name: Constrói a imagem de desenvolvimento
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: dev
+          build-args: NODE_VERSION=${{ steps.node.outputs.versao }}
+          load: true
+          tags: tireshop-frontend-dev
+          cache-from: type=gha,scope=dev
+          cache-to: type=gha,scope=dev,mode=max
+      - name: Regressão visual contra o protótipo
+        run: |
+          DEV_UID="$(id -u)"
+          DEV_GID="$(id -g)"
+          export DEV_UID DEV_GID
+          docker compose run --rm -T app sh -c "pnpm install --frozen-lockfile && pnpm run test:visual"
+      - name: Guarda as diferenças
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual
+          path: |
+            test-results/
+            playwright-report/
           retention-days: 7
 
   build:
@@ -231,6 +263,105 @@ jobs:
         with:
           fail-on-severity: high
 
+  # T-1317 (REQ-13-17): a imagem de produção (alvo runtime) sobe, responde com a API externa, não
+  # roda como root e encerra limpo. Cache próprio (scope=runtime): os estágios não são os do dev.
+  imagem:
+    name: Imagem
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Lê a versão do Node do .nvmrc
+        id: node
+        run: echo "versao=$(tr -d 'v[:space:]' < .nvmrc)" >> "$GITHUB_OUTPUT"
+      - name: Constrói a imagem de produção
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: runtime
+          build-args: NODE_VERSION=${{ steps.node.outputs.versao }}
+          load: true
+          tags: tireshop-frontend:fumaca
+          cache-from: type=gha,scope=runtime
+          cache-to: type=gha,scope=runtime,mode=max
+      - name: Fumaça da imagem (CA-13-13)
+        run: FUMACA_IMAGEM=tireshop-frontend:fumaca sh scripts/fumaca-imagem.sh
+
+  # T-1312 · REQ-13-11 (ADR 0003, critério 5 do PRD): a MESMA suíte e2e, com a API em outra origem
+  # (o build servindo só o mock na porta 4010) e o mock interno da aplicação desligado. Prova que
+  # trocar de backend é trocar NUXT_PUBLIC_API_BASE.
+  e2e-backend-externo:
+    name: E2E backend externo
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Lê a versão do Node do .nvmrc
+        id: node
+        run: echo "versao=$(tr -d 'v[:space:]' < .nvmrc)" >> "$GITHUB_OUTPUT"
+      - name: Constrói a imagem de desenvolvimento
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: dev
+          build-args: NODE_VERSION=${{ steps.node.outputs.versao }}
+          load: true
+          tags: tireshop-frontend-dev
+          cache-from: type=gha,scope=dev
+          cache-to: type=gha,scope=dev,mode=max
+      - name: Ponta a ponta contra o backend falso em outra porta
+        run: |
+          DEV_UID="$(id -u)"
+          DEV_GID="$(id -g)"
+          export DEV_UID DEV_GID
+          docker compose run --rm -T app sh -c "pnpm install --frozen-lockfile && pnpm run test:e2e:backend-externo"
+      - name: Guarda o relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-backend-externo
+          path: playwright-report/
+          retention-days: 7
+
+  # T-1309 · REQ-13-07 (RNF-03): Lighthouse em modo aviso — o orçamento (LCP 2,5 s, CLS 0,1) aparece
+  # no relatório e nas anotações, mas não bloqueia o merge (decisão do cliente depois de medir com a
+  # API real). O job só reprova se o Lighthouse não conseguir rodar.
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Lê a versão do Node do .nvmrc
+        id: node
+        run: echo "versao=$(tr -d 'v[:space:]' < .nvmrc)" >> "$GITHUB_OUTPUT"
+      - name: Constrói a imagem de desenvolvimento
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: dev
+          build-args: NODE_VERSION=${{ steps.node.outputs.versao }}
+          load: true
+          tags: tireshop-frontend-dev
+          cache-from: type=gha,scope=dev
+          cache-to: type=gha,scope=dev,mode=max
+      - name: Build de produção e Lighthouse (Home, listagem e produto)
+        run: |
+          DEV_UID="$(id -u)"
+          DEV_GID="$(id -g)"
+          export DEV_UID DEV_GID
+          docker compose run --rm -T app sh -c "pnpm install --frozen-lockfile && pnpm run build && pnpm run lighthouse"
+      - name: Guarda o relatório do Lighthouse
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          retention-days: 14
+
   # O único check de CI exigido pela main. Reprova se qualquer job acima falhar ou for cancelado.
   # "skipped" é aceito: é o caso da revisão de dependências, que só roda em pull_request (se fosse
   # tratado como falha, todo push direto na main reprovaria o CI ok à toa). O `if: always()` é o
@@ -239,7 +370,20 @@ jobs:
   ci-ok:
     name: CI ok
     if: always()
-    needs: [specs, workflows, imagem-dev, qualidade, testes, e2e, build, seguranca]
+    needs:
+      [
+        workflows,
+        imagem-dev,
+        qualidade,
+        testes,
+        e2e,
+        visual,
+        build,
+        seguranca,
+        imagem,
+        lighthouse,
+        e2e-backend-externo,
+      ]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

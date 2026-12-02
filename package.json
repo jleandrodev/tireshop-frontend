@@ -12,6 +12,8 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "test:e2e": "playwright test",
+    "test:e2e:producao": "nuxt build && E2E_PRODUCAO=1 playwright test auditoria-carga.spec.ts -g CLS",
+    "test:e2e:backend-externo": "nuxt build && E2E_BACKEND_EXTERNO=1 playwright test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "nuxt typecheck",
@@ -22,10 +24,15 @@
     "test:cobertura": "vitest run --coverage",
     "test:mutacao": "stryker run",
     "lint:marca": "node scripts/lint-marca.ts",
-    "mocks:sincronizar": "node scripts/sincronizar-mocks.ts"
+    "mocks:sincronizar": "node scripts/sincronizar-mocks.ts",
+    "lighthouse": "sh scripts/lighthouse.sh",
+    "entrega:conferir": "node scripts/conferir-entrega.ts",
+    "test:visual": "nuxt build && VISUAL=1 E2E_PRODUCAO=1 playwright test",
+    "visual:referencias": "node scripts/copiar-referencias-visuais.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.16.1",
     "@nuxt/test-utils": "4.4.0",
     "@playwright/test": "1.65.1",
     "@stryker-mutator/core": "^10.1.1",
