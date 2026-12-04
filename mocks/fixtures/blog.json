@@ -1,0 +1,132 @@
+{
+  "titulo": "Blog TireShop: tudo sobre pneus, manutenção e automobilismo",
+  "introducaoHtml": "<p>Aqui no Blog da TireShop você acessa os melhores conteúdos sobre automobilismo e conhece tudo desse universo. Acesse para conferir!</p>",
+  "destaque": {
+    "slug": "pneu-ressecado",
+    "titulo": "Pneu ressecado: causas, riscos e como identificar",
+    "resumo": "Pneu ressecado: como identificar, riscos e o que fazer",
+    "categoria": {
+      "slug": "pneus",
+      "nome": "Pneus"
+    },
+    "autor": {
+      "slug": "tireshop",
+      "nome": "TireShop",
+      "tipo": "organizacao",
+      "foto": null
+    },
+    "publicadoEm": "2026-10-13",
+    "imagem": {
+      "src": "/img/blog/pneu-ressecado.webp",
+      "largura": 695,
+      "altura": 467,
+      "alt": ""
+    }
+  },
+  "maisLidos": [
+    {
+      "slug": "como-ler-as-medidas-do-pneu",
+      "titulo": "Entenda como ler as medidas do pneu de forma prática",
+      "resumo": "O que significa cada código presente nos pneus?",
+      "categoria": {
+        "slug": "informacoes-tecnicas",
+        "nome": "Informações técnicas"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2021-09-16",
+      "imagem": {
+        "src": "/img/blog/como-ler-as-medidas-do-pneu.webp",
+        "largura": 960,
+        "altura": 672,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "rodizio-de-pneus",
+      "titulo": "Rodízio de pneus: o que é, para que serve e quando fazer",
+      "resumo": "Aprenda como o rodízio de pneus ajuda a economizar combustível, evita o desgaste irregular!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-07-30",
+      "imagem": {
+        "src": "/img/blog/rodizio-de-pneus.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "bolha-no-pneu-o-que-e-causas-dicas-para-evitar-e-mais",
+      "titulo": "Bolha no pneu",
+      "resumo": "O que é, causas, dicas para evitar e mais",
+      "categoria": {
+        "slug": "dicas",
+        "nome": "Dicas"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2024-08-16",
+      "imagem": {
+        "src": "/img/blog/bolha-no-pneu-o-que-e-causas-dicas-para.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    }
+  ],
+  "categorias": [
+    {
+      "slug": "automobilismo",
+      "nome": "Automobilismo"
+    },
+    {
+      "slug": "automotivo",
+      "nome": "Automotivo"
+    },
+    {
+      "slug": "curiosidades",
+      "nome": "Curiosidades"
+    },
+    {
+      "slug": "dicas",
+      "nome": "Dicas"
+    },
+    {
+      "slug": "informacoes-tecnicas",
+      "nome": "Informações técnicas"
+    },
+    {
+      "slug": "pneus",
+      "nome": "Pneus"
+    }
+  ],
+  "autores": [
+    {
+      "slug": "tireshop",
+      "nome": "TireShop",
+      "tipo": "organizacao",
+      "foto": null
+    }
+  ],
+  "seo": {
+    "titulo": "Tudo sobre Automobilismo | Blog TireShop",
+    "descricao": "Aqui no Blog da TireShop você acessa os melhores conteúdos sobre automobilismo e conhece tudo desse universo. Acesse para conferir!"
+  }
+}

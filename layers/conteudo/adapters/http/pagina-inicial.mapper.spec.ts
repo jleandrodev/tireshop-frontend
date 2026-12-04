@@ -53,9 +53,9 @@ describe('PaginaInicialSchema', () => {
     expect(resultado.error.issues[0]?.path).toEqual(['textoApoio'])
   })
 
-  test('o href do artigo precisa ser URL absoluta', () => {
+  test('o href do artigo é um caminho do site ou uma URL http: o resto é recusado', () => {
     const home = fixture()
-    home.blog[0]!.href = '/Blog/pneu-ressecado'
+    home.blog[0]!.href = 'blog/pneu-ressecado'
 
     const resultado = PaginaInicialSchema.safeParse(home)
 
@@ -146,11 +146,11 @@ describe('paraPaginaInicial', () => {
     })
   })
 
-  test('a data do artigo ("2026-09-08") fica como data, e o href é o do blog atual', () => {
+  test('a data do artigo ("2026-09-08") fica como data, e o href é o do blog do site', () => {
     const [artigo] = mapear().blog
 
     expect(artigo?.data).toBe('2026-09-08')
-    expect(artigo?.href).toBe('https://www.tireshop.com.br/Blog/pneu-ressecado')
+    expect(artigo?.href).toBe('/blog/pneu-ressecado')
     expect(artigo?.imagem.alt).toBe('')
   })
 })

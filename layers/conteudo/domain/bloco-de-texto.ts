@@ -37,8 +37,22 @@ export type Video = {
 
 export type BlocoVideo = { readonly tipo: 'video'; readonly video: Video }
 
+// T-1603 · REQ-16-03: a ilustração no meio de um artigo do blog, com legenda opcional.
+export type BlocoImagem = {
+  readonly tipo: 'imagem'
+  readonly imagem: Imagem
+  readonly legenda: string | null
+}
+
 export type BlocoDeTexto =
-  BlocoParagrafo | BlocoTitulo | BlocoLista | BlocoPassos | BlocoAviso | BlocoFaq | BlocoVideo
+  | BlocoParagrafo
+  | BlocoTitulo
+  | BlocoLista
+  | BlocoPassos
+  | BlocoAviso
+  | BlocoFaq
+  | BlocoVideo
+  | BlocoImagem
 
 export type TipoDeBloco = BlocoDeTexto['tipo']
 

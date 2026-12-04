@@ -1,0 +1,496 @@
+{
+  "slug": "pneu-ressecado",
+  "titulo": "Pneu ressecado: causas, riscos e como identificar",
+  "resumo": "Pneu ressecado: como identificar, riscos e o que fazer",
+  "categoria": {
+    "slug": "pneus",
+    "nome": "Pneus"
+  },
+  "autor": {
+    "slug": "tireshop",
+    "nome": "TireShop",
+    "tipo": "organizacao",
+    "foto": null,
+    "credencial": null,
+    "bio": "Conteúdo publicado pela equipe da TireShop.",
+    "totalDeArtigos": 8
+  },
+  "publicadoEm": "2026-10-13",
+  "imagem": {
+    "src": "/img/blog/pneu-ressecado.webp",
+    "largura": 695,
+    "altura": 467,
+    "alt": ""
+  },
+  "linhaDeApoio": "Pneu ressecado: como identificar, riscos e o que fazer",
+  "atualizadoEm": "2026-10-13",
+  "blocos": [
+    {
+      "tipo": "paragrafo",
+      "html": "Resumo do conteúdo:"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Entenda o que é o pneu ressecado, como a degradação da borracha afeta a segurança e os principais fatores que aceleram o problema, como sol e tempo parado. Veja como identificar rachaduras, confira a tabela comparativa e saiba por que a troca por pneus novos é a única solução segura. Aproveite dicas práticas de prevenção e garanta a melhor escolha."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Pneu ressecado: como identificar, riscos e o que fazer"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "A segurança no trânsito começa pela atenção aos detalhes do veículo. Entre eles, o estado dos pneus é fundamental para a estabilidade e proteção dos ocupantes. O ressecamento da borracha é um problema que pode passar despercebido, mas representa riscos sérios."
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Entender como identificar pneu ressecado, os perigos de rodar com ele e o que fazer garante viagens tranquilas e evita acidentes. Confira neste guia TireShop tudo o que você precisa saber sobre esse tema essencial para motoristas de carros de passeio, SUVs, utilitários, frotistas e quem usa veículo no campo ou no transporte de passageiros."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "O que é pneu ressecado e quais são as principais causas"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Pneu ressecado ocorre quando a borracha perde elasticidade devido à ação do tempo e fatores ambientais. Isso acontece tanto em pneus usados quanto naqueles que passam longos períodos parados. Além disso, a resistência ao ressecamento pode variar bastante entre os diferentes tipos de pneu e suas características, já que cada modelo conta com compostos específicos. Os principais motivos para o ressecamento incluem:"
+    },
+    {
+      "tipo": "lista",
+      "itens": [
+        "Exposição constante à radiação solar e à chuva;",
+        "Longos períodos de inatividade do veículo, principalmente em garagens abertas;",
+        "Uso de produtos químicos inadequados na limpeza das rodas ou pneus;",
+        "Prazo de validade do pneu ultrapassado, mesmo com pouca rodagem."
+      ]
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Compreender esses fatores é essencial para agir de forma preventiva, aumentando a vida útil do pneu e evitando problemas na estrada. Pequenos descuidos, como estacionar sempre ao sol ou usar solventes na limpeza, aceleram o desgaste e aumentam o risco de ressecamento."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Sinais típicos: como identificar um pneu ressecado"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Detectar o ressecamento a tempo faz toda a diferença para evitar falhas graves. Fique atento aos seguintes sinais:"
+    },
+    {
+      "tipo": "lista",
+      "itens": [
+        "Rachaduras visíveis nos sulcos ou laterais do pneu (microfissuras);",
+        "Borracha esbranquiçada, seca ao toque e sem brilho;",
+        "Endurecimento da superfície, dificultando o retorno à forma quando pressionada;",
+        "Sulcos superficiais quebradiços, flancos craquelados;",
+        "Pneus aparentemente novos, mas fora do prazo de validade ou sem elasticidade."
+      ]
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Avalie sempre todos os pneus, inclusive o estepe. O surgimento de mais de um sintoma indica que é hora de trocar o conjunto para manter a segurança."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Envelhecimento da borracha: por que o ressecamento acontece"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "A borracha do pneu é composta por óleos, resinas e aditivos que garantem flexibilidade e aderência. Com o tempo e a exposição contínua ao calor, luz solar e ozônio, esses componentes degradam-se. O pneu torna-se rígido, perde a capacidade de absorver impactos e fica mais vulnerável a rachaduras. No entanto, marcas que investem em compostos avançados conseguem retardar esse desgaste — como observado nos pneus com maior durabilidade do mercado."
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Ficar muito tempo com o carro parado também acelera esse processo. Mesmo um veículo pouco usado pode apresentar pneus ressecados antes do esperado. Essa perda de elasticidade compromete o conforto e, principalmente, a segurança em qualquer tipo de piso."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Tabela comparativa: diferenças entre pneu saudável e ressecado"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Compare, nesta tabela, as características que distinguem um pneu em perfeitas condições de outro já comprometido pelo ressecamento:"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Característica"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Pneu saudável"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Pneu ressecado"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Visual"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Preta uniforme"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Esbranquiçada, rachada"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Toque"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Flexível"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Rígido, áspero"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Sulcos"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Profundos"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Craquelados ou partidos"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Aderência"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Máxima"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Reduzida"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Vida útil"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Normal"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Reduzida, perigosa"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Essa comparação mostra o quanto é importante reconhecer o pneu ressecado antes de usar o veículo na estrada."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "O que fazer com pneu ressecado: consertar ou trocar?"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Ao notar sinais de ressecamento, surge a dúvida: existe solução ou só resta substituir? Produtos \"revitalizadores\" melhoram apenas o aspecto superficial e não restauram a estrutura interna da borracha. Nenhum tratamento devolve a segurança original, já que o risco de falha estrutural permanece."
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Para garantir estabilidade e aderência, a troca por pneus novos é sempre recomendada. Mesmo se o pneu aparentar pouca rodagem, o tempo pode comprometer a segurança. Trocar todos os pneus afetados é mais seguro do que tentar aproveitar um item desgastado. Investir em prevenção é o melhor caminho para proteger quem está no veículo e evitar surpresas desagradáveis."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Quais são os riscos de circular com pneu ressecado"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Rodar com pneu ressecado representa riscos evitáveis e sérios para motoristas e passageiros. O principal perigo é a perda de aderência ao solo, comprometendo frenagens e curvas. Esse quadro de insegurança é tão grave quanto os riscos e multas por rodar com pneu careca, já que ambos comprometem a estabilidade do veículo. Além disso, o risco de estouro aumenta consideravelmente, especialmente em pistas quentes ou em alta velocidade."
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "O desgaste invisível ainda eleva a chance de aquaplanagem, já que sulcos deformados não escoam a água corretamente. Pneus ressecados reduzem a capacidade de resposta em situações de emergência. Adiar a substituição coloca todos no veículo em risco e pode gerar prejuízos maiores."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Dicas práticas para evitar o ressecamento e prolongar a vida do pneu"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Alguns cuidados simples ajudam a prolongar a vida útil do pneu e evitam o ressecamento:"
+    },
+    {
+      "tipo": "lista",
+      "itens": [
+        "Estacione na sombra sempre que possível, protegendo da luz solar direta;",
+        "Calibre os pneus de acordo com a indicação do fabricante semanalmente;",
+        "Mantenha o veículo em circulação, evitando longos períodos parado;",
+        "Use apenas produtos recomendados para limpeza; evite solventes e \"pretinhos\" à base de álcool;",
+        "Realize o rodízio de pneus para igualar o desgaste;",
+        "Confira o DOT para monitorar a idade e evitar ultrapassar o prazo recomendado."
+      ]
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Essas medidas reduzem as chances de encontrar um pneu ressecado, mesmo com vários anos de uso. A manutenção preventiva é o segredo para garantir <strong>segurança no trânsito</strong>."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Por que escolher a TireShop ao trocar pneus ressecados"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Na TireShop, você encontra estoque próprio, variedade de medidas e marcas reconhecidas. O parcelamento em até 12x sem juros facilita a troca, e todos os pneus têm procedência garantida e estão armazenados corretamente. O envio é rápido para todas as regiões do país, com frete grátis para Sul e Sudeste."
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "O catálogo oferece opções para carros, SUVs e utilitários, sempre com orientação especializada. Desde 2001, a equipe TireShop promove qualidade, segurança e transparência, apoiando quem busca o melhor em pneus online."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Como encontrar o pneu certo para seu veículo com segurança"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Utilize o filtro de medidas no site TireShop para encontrar rapidamente os pneus corretos para seu carro, SUV, pickup ou utilitário. Aproveite para conferir as ofertas do nosso catálogo de promoção especial de pneus com até 12x sem juros e suporte técnico especializado para tirar dúvidas sobre medidas, aplicação e modelos disponíveis. Isso garante uma experiência segura, com orientação durante toda a compra."
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Sempre escolha pneus novos de marcas reconhecidas, adequados ao uso diário. Assim, você roda com tranquilidade e prolonga a vida útil do seu veículo."
+    },
+    {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Não arrisque, troque o pneu ressecado e viaje com segurança"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Identificar o pneu ressecado a tempo faz toda a diferença para evitar acidentes e prejuízos. Se você encontrou sinais de ressecamento, não hesite: a substituição é a única solução segura. Use o filtro de pneus por veículo no site da TireShop para encontrar a medida certa e aproveite o suporte da equipe para garantir a melhor escolha. Cuide da sua segurança e da sua família, optando sempre por pneus novos, de procedência comprovada, para rodar com confiança em qualquer trajeto."
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Autor: Tireshop"
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Fundada em 2001, a TireShop se consolidou como uma referência na venda de pneus e acessórios automotivos pela internet, com foco em qualidade, segurança e atendimento transparente. Com um amplo estoque próprio, oferecemos uma grande variedade de produtos, garantindo pronta entrega e agilidade nas operações. Entregamos em todo o Brasil e trabalhamos com as melhores marcas de pneus do mercado, como Fortune, Continental, Firestone, Hankook, Prinx e Yokohama, garantindo que nossos clientes recebam apenas produtos de alto desempenho."
+    },
+    {
+      "tipo": "paragrafo",
+      "html": "Nosso compromisso é facilitar a comunicação com os clientes por meio de múltiplos canais, oferecendo suporte completo para que cada compra seja feita com confiança e segurança. A TireShop valoriza a transparência e a confiança, buscando entregar soluções que fazem a diferença no dia a dia de nossos clientes, com condições de pagamento facilitadas, atendimento dedicado e um time preparado para oferecer a melhor orientação técnica."
+    }
+  ],
+  "produtosRelacionados": [
+    {
+      "id": "2648",
+      "slug": "pneu-bridgestone-dueler-a-t-revo-2-225-65-r17-102t",
+      "nome": "Pneu Bridgestone Dueler A/T Revo 2 225/65 R17 102T",
+      "marca": {
+        "slug": "bridgestone",
+        "nome": "Bridgestone"
+      },
+      "medida": {
+        "largura": 225,
+        "altura": 65,
+        "aro": "17",
+        "rotulo": "225/65 R17"
+      },
+      "departamento": {
+        "slug": "pneus-pick-ups-e-suvs",
+        "nome": "Pneus para pick-ups e SUVs"
+      },
+      "imagem": {
+        "src": "/img/produtos/2648-320.webp",
+        "largura": 320,
+        "altura": 284,
+        "alt": "Pneu Bridgestone Dueler A/T Revo 2 225/65 R17 102T"
+      },
+      "preco": {
+        "de": {
+          "centavos": 145000,
+          "moeda": "BRL"
+        },
+        "parcelado": {
+          "total": {
+            "centavos": 100900,
+            "moeda": "BRL"
+          },
+          "parcelas": 12,
+          "valorParcela": {
+            "centavos": 8408,
+            "moeda": "BRL"
+          }
+        },
+        "aVista": {
+          "valor": {
+            "centavos": 95855,
+            "moeda": "BRL"
+          },
+          "descontoPercentual": 5
+        }
+      },
+      "promocao": true,
+      "freteGratis": {
+        "regiao": "Sul e Sudeste",
+        "valorMinimo": {
+          "centavos": 100000,
+          "moeda": "BRL"
+        }
+      },
+      "tem360": false,
+      "avaliacao": {
+        "nota": 4.9,
+        "total": 44
+      },
+      "disponibilidade": "em_estoque",
+      "runFlat": false,
+      "terreno": "A/T",
+      "desenho": "Simétrico"
+    },
+    {
+      "id": "4368",
+      "slug": "pneu-prinx-xnex-sport-ev-235-45-r20-96v",
+      "nome": "Pneu Prinx XNEX SPORT EV 235/45 R20 96V",
+      "marca": {
+        "slug": "prinx",
+        "nome": "Prinx"
+      },
+      "medida": {
+        "largura": 235,
+        "altura": 45,
+        "aro": "20",
+        "rotulo": "235/45 R20"
+      },
+      "departamento": {
+        "slug": "pneus-para-carros",
+        "nome": "Pneus para carros"
+      },
+      "imagem": {
+        "src": "/img/produtos/4368-320.webp",
+        "largura": 320,
+        "altura": 284,
+        "alt": "Pneu Prinx XNEX SPORT EV 235/45 R20 96V"
+      },
+      "preco": {
+        "de": {
+          "centavos": 90000,
+          "moeda": "BRL"
+        },
+        "parcelado": {
+          "total": {
+            "centavos": 78200,
+            "moeda": "BRL"
+          },
+          "parcelas": 12,
+          "valorParcela": {
+            "centavos": 6517,
+            "moeda": "BRL"
+          }
+        },
+        "aVista": {
+          "valor": {
+            "centavos": 74290,
+            "moeda": "BRL"
+          },
+          "descontoPercentual": 5
+        }
+      },
+      "promocao": true,
+      "freteGratis": {
+        "regiao": "todo o Brasil",
+        "valorMinimo": {
+          "centavos": 100000,
+          "moeda": "BRL"
+        }
+      },
+      "tem360": true,
+      "avaliacao": {
+        "nota": 4.6,
+        "total": 9
+      },
+      "disponibilidade": "em_estoque",
+      "runFlat": false,
+      "terreno": "Asfalto",
+      "desenho": "Assimétrico"
+    }
+  ],
+  "relacionados": [
+    {
+      "slug": "pneus-at-ht-e-mt-diferencas-para-suv-ou-pick-up",
+      "titulo": "Pneus A/T, H/T e M/T: diferenças para SUV ou Pick-up",
+      "resumo": "Pneus A/T, H/T e M/T: guia completo para SUVs e picapes",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-08-14",
+      "imagem": {
+        "src": "/img/blog/pneus-at-ht-e-mt-diferencas-para-suv-ou.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "rodizio-de-pneus",
+      "titulo": "Rodízio de pneus: o que é, para que serve e quando fazer",
+      "resumo": "Aprenda como o rodízio de pneus ajuda a economizar combustível, evita o desgaste irregular!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-07-30",
+      "imagem": {
+        "src": "/img/blog/rodizio-de-pneus.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "conheca-30-carros-de-corrida-mais-famosos-da-historia",
+      "titulo": "Conheça 30 carros de corrida mais famosos da história!",
+      "resumo": "30 carros de corris mais famosos da história!",
+      "categoria": {
+        "slug": "automobilismo",
+        "nome": "Automobilismo"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-03-23",
+      "imagem": {
+        "src": "/img/blog/conheca-30-carros-de-corrida-mais-famoso.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    }
+  ],
+  "seo": {
+    "titulo": "Pneu ressecado: causas, riscos e como identificar | Blog TireShop",
+    "descricao": "Pneu ressecado: como identificar, riscos e o que fazer"
+  }
+}

@@ -27,6 +27,7 @@ export const BlocoDeTextoSchema = z.discriminatedUnion('tipo', [
   z.object({ tipo: z.literal('passos'), itens: z.array(z.string()) }),
   z.object({ tipo: z.literal('aviso'), html: z.string() }),
   z.object({ tipo: z.literal('faq'), itens: z.array(ItemDeFaqSchema) }),
+  z.object({ tipo: z.literal('imagem'), imagem: ImagemSchema, legenda: z.string().nullable() }),
   z.object({
     tipo: z.literal('video'),
     video: z.object({

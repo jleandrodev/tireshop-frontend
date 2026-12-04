@@ -5,7 +5,15 @@ import { PAGINAS_MODELO, type PaginaModelo } from './_paginas-modelo'
 // T-1305 · REQ-13-03 (RNF-01, ADR 0011): CA-13-03 — cada tipo de página emite o JSON-LD da tabela
 // da seção 4 da spec (escrita como dado em _paginas-modelo.ts), válido, no HTML do servidor.
 
-const TIPOS_DE_PAGINA = ['Product', 'BreadcrumbList', 'FAQPage', 'AutomotiveBusiness']
+const TIPOS_DE_PAGINA = [
+  'Product',
+  'BreadcrumbList',
+  'FAQPage',
+  'AutomotiveBusiness',
+  'BlogPosting',
+  'CollectionPage',
+  'ProfilePage',
+]
 
 async function blocosDe(request: APIRequestContext, caminho: string) {
   const html = await (await request.get(caminho)).text()

@@ -20,7 +20,7 @@ function resumo(coluna: Coluna): string {
 describe('BlocoDeTexto (video)', () => {
   test('ganha o tipo video, com id, provedor, titulo, canal (ou nada) e capa', () => {
     expectTypeOf<TipoDeBloco>().toEqualTypeOf<
-      'paragrafo' | 'titulo' | 'lista' | 'passos' | 'aviso' | 'faq' | 'video'
+      'paragrafo' | 'titulo' | 'lista' | 'passos' | 'aviso' | 'faq' | 'video' | 'imagem'
     >()
     expectTypeOf<BlocoVideo['video']['provedor']>().toEqualTypeOf<'youtube'>()
     expectTypeOf<BlocoVideo['video']['canal']>().toEqualTypeOf<string | null>()

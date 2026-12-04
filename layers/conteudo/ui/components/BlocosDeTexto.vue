@@ -10,6 +10,8 @@ const props = defineProps<{
   blocos: readonly BlocoDeTexto[]
   /** Prefixo dos ids das respostas do acordeão (único na página). */
   prefixoId?: string
+  /** T-1616: `id` de cada título, pela posição do bloco (o sumário do artigo aponta para ele). */
+  ancoras?: Readonly<Record<number, string>>
 }>()
 
 function nivel(indice: number) {
@@ -29,9 +31,12 @@ function perguntasDoBloco(bloco: Extract<BlocoDeTexto, { tipo: 'faq' }>) {
   <div v-if="blocos.length" class="ts-politica__texto">
     <template v-for="(bloco, indice) in blocos" :key="indice">
       <p v-if="bloco.tipo === 'paragrafo'" v-html="bloco.html.html" />
-      <component :is="`h${bloco.nivel}`" v-else-if="bloco.tipo === 'titulo'">{{
-        bloco.texto
-      }}</component>
+      <component
+        :is="`h${bloco.nivel}`"
+        v-else-if="bloco.tipo === 'titulo'"
+        :id="ancoras?.[indice]"
+        >{{ bloco.texto }}</component
+      >
       <ul v-else-if="bloco.tipo === 'lista'">
         <li v-for="(item, i) in bloco.itens" :key="i" v-html="item.html" />
       </ul>
@@ -52,6 +57,16 @@ function perguntasDoBloco(bloco: Extract<BlocoDeTexto, { tipo: 'faq' }>) {
         :nivel-titulo="nivel(indice)"
       />
       <VideoInstitucional v-else-if="bloco.tipo === 'video'" :video="bloco.video" />
+      <figure v-else-if="bloco.tipo === 'imagem'" class="ts-politica__figura">
+        <img
+          :src="bloco.imagem.src"
+          :width="bloco.imagem.largura"
+          :height="bloco.imagem.altura"
+          :alt="bloco.imagem.alt"
+          loading="lazy"
+        />
+        <figcaption v-if="bloco.legenda">{{ bloco.legenda }}</figcaption>
+      </figure>
     </template>
   </div>
 </template>

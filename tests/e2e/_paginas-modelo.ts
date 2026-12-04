@@ -16,6 +16,11 @@ export type TipoDePagina =
   | 'contato'
   | 'hub'
   | 'loja'
+  | 'blog'
+  | 'blog-categoria'
+  | 'artigo'
+  | 'autores'
+  | 'autor'
   | 'nao-encontrada'
 
 export type PaginaModelo = {
@@ -175,6 +180,52 @@ export const PAGINAS_MODELO: readonly PaginaModelo[] = [
     status: 200,
     textoPrincipal: 'TireShop Autocenter Curitiba',
     jsonLd: { obrigatorios: ['AutomotiveBusiness'], permitidos: ['FAQPage'] },
+  },
+  {
+    nome: 'Blog',
+    caminho: '/blog',
+    tipo: 'blog',
+    layout: 'site',
+    status: 200,
+    textoPrincipal: 'Blog TireShop: tudo sobre pneus, manutenção e automobilismo',
+    jsonLd: { obrigatorios: ['CollectionPage', 'BreadcrumbList'], permitidos: [] },
+  },
+  {
+    nome: 'Categoria do blog',
+    caminho: '/blog/categoria/pneus',
+    tipo: 'blog-categoria',
+    layout: 'site',
+    status: 200,
+    textoPrincipal: 'Como escolher, usar e cuidar do pneu.',
+    jsonLd: { obrigatorios: ['CollectionPage', 'BreadcrumbList'], permitidos: [] },
+  },
+  {
+    nome: 'Artigo do blog',
+    caminho: '/blog/pneu-ressecado',
+    tipo: 'artigo',
+    layout: 'site',
+    status: 200,
+    textoPrincipal: 'A segurança no trânsito começa pela atenção aos detalhes do veículo',
+    jsonLd: { obrigatorios: ['BlogPosting', 'BreadcrumbList'], permitidos: [] },
+    lcp: true,
+  },
+  {
+    nome: 'Autores do blog',
+    caminho: '/blog/autores',
+    tipo: 'autores',
+    layout: 'site',
+    status: 200,
+    textoPrincipal: 'Conteúdo publicado pela equipe da TireShop.',
+    jsonLd: { obrigatorios: ['CollectionPage', 'BreadcrumbList'], permitidos: [] },
+  },
+  {
+    nome: 'Autor do blog',
+    caminho: '/blog/autor/tireshop',
+    tipo: 'autor',
+    layout: 'site',
+    status: 200,
+    textoPrincipal: 'Conteúdo publicado pela equipe da TireShop.',
+    jsonLd: { obrigatorios: ['ProfilePage', 'BreadcrumbList'], permitidos: [] },
   },
   {
     nome: 'Não encontrada',

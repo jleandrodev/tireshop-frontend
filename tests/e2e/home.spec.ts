@@ -136,7 +136,7 @@ test.describe('T-0913 · composição da Home', () => {
     )
   })
 
-  test('CA-09-07: "Guia do Pneu" com 3 artigos; o primeiro leva ao blog atual', async ({
+  test('CA-09-07: "Guia do Pneu" com 3 artigos; o primeiro leva ao artigo no blog do site', async ({
     page,
   }) => {
     await abrirHome(page)
@@ -146,7 +146,7 @@ test.describe('T-0913 · composição da Home', () => {
     await expect(artigos).toHaveCount(3)
     const link = artigos.first().locator('h3 a')
     await expect(link).toHaveText('Pneu ressecado: causas, riscos e como identificar')
-    await expect(link).toHaveAttribute('href', 'https://www.tireshop.com.br/Blog/pneu-ressecado')
+    await expect(link).toHaveAttribute('href', '/blog/pneu-ressecado')
   })
 
   test('CA-09-08: a ordem das seções é a do protótipo, e a faixa de avaliações aparece uma vez', async ({

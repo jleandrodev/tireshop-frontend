@@ -13,7 +13,11 @@ Toda URL interna é gerada por funções de `layers/shared/routing` (`rotas.prod
 
 As URLs do site atual que já têm destino respondem **301** em
 `server/middleware/redirecionamentos.ts`, com o mapa em `layers/shared/routing/legado.ts`. Hoje: as
-marcas (`/3/<id>/<Nome>` → `/c/<slug>`, pelo id; T-1502).
+marcas (`/3/<id>/<Nome>` → `/c/<slug>`, pelo id; T-1502) e o blog (`/Blog` → `/blog`,
+`/Blog/<slug>` → `/blog/<slug>`, `/Blog/Categoria/<slug>` → `/blog/categoria/<slug>`,
+`/autor/<slug>` → `/blog/autor/<slug>`, com `?pg=N` virando `?pagina=N`; T-1623). O blog diferencia
+maiúsculas de minúsculas, para `/blog` não redirecionar para si; slug com `_` ou `--` passa ao formato
+de `Slug` (D18).
 
 ## Alternativas consideradas
 

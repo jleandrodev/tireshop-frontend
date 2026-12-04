@@ -37,3 +37,4 @@ export type { LojaDoSobre } from './ui/components/SobreCartaoLoja.vue'
 export * from './ui/composables/use-pagina-inicial'
 // T-1432: o ícone de cada departamento, para o H1 da categoria (a página compõe os contextos).
 export { iconeDoDepartamento } from './ui/icone-do-departamento'
+export * from './adapters/http/ler-blocos-de-texto'

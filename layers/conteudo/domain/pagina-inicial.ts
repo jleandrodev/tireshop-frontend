@@ -45,7 +45,7 @@ export type ArtigoDoBlog = {
   readonly categoria: string
   /** "AAAA-MM-DD" (data válida, conferida na borda); a tela formata com `shared/formatacao`. */
   readonly data: string
-  /** URL absoluta do artigo no blog atual (fora deste site). */
+  /** O endereço do artigo: interno (`/blog/<slug>`) ou http(s). */
   readonly href: string
   readonly imagem: Imagem
 }

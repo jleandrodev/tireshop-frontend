@@ -44,7 +44,7 @@
     },
     {
       "rotulo": "Blog",
-      "href": "https://www.tireshop.com.br/Blog"
+      "href": "/blog"
     },
     {
       "rotulo": "Contato",
@@ -626,7 +626,7 @@
           },
           {
             "rotulo": "Blog",
-            "href": "https://www.tireshop.com.br/Blog"
+            "href": "/blog"
           },
           {
             "rotulo": "Perguntas frequentes",

@@ -40,6 +40,20 @@ describe('Paginacao', () => {
     ])
   })
 
+  test.each([
+    [1, ['1', '2', '3', '4', '5', '…', '14']],
+    [4, ['1', '2', '3', '4', '5', '…', '14']],
+    [7, ['1', '…', '6', '7', '8', '…', '14']],
+    [11, ['1', '…', '10', '11', '12', '13', '14']],
+    [14, ['1', '…', '10', '11', '12', '13', '14']],
+  ])('com 14 páginas e a atual %i, encurta com reticências', async (paginaAtual, esperado) => {
+    const wrapper = await mountSuspended(Paginacao, {
+      props: { paginaAtual, totalPaginas: 14, href },
+    })
+
+    expect(wrapper.findAll('li').map((item) => item.text())).toEqual(esperado)
+  })
+
   test('na última página não há "Próxima página"', async () => {
     const wrapper = await mountSuspended(Paginacao, {
       props: { paginaAtual: 3, totalPaginas: 3, href },

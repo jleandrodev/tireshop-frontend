@@ -57,6 +57,25 @@ describe('ListaDePoliticasSchema', () => {
 })
 
 describe('PoliticaSchema e paraPolitica', () => {
+  // T-1603 · REQ-16-03
+  test('o bloco imagem vira Imagem com legenda; dimensão inválida é recusada', () => {
+    const bloco = {
+      tipo: 'imagem',
+      imagem: { src: '/img/x.webp', largura: 800, altura: 450, alt: 'Pneu' },
+      legenda: null,
+    }
+
+    const [mapeado] = mapearComSucesso({ ...trocas(), blocos: [bloco] }).blocos
+
+    expect(mapeado).toMatchObject({ tipo: 'imagem', legenda: null, imagem: { largura: 800 } })
+    expect(
+      PoliticaSchema.safeParse({
+        ...trocas(),
+        blocos: [{ ...bloco, imagem: { ...bloco.imagem, largura: 0 } }],
+      }).success,
+    ).toBe(false)
+  })
+
   test('trocas-e-devolucoes vira 9 blocos: 3 parágrafos, 2 avisos, 3 títulos H2 e 4 passos', () => {
     const politica = mapearComSucesso(trocas())
 

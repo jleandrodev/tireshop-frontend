@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # T-1309 · REQ-13-07 (RNF-03): o Lighthouse em modo aviso, contra o build de produção com o mock
-# interno (lighthouserc.json: Home, listagem e produto; celular, 4G simulado, 3 execuções). Roda
+# interno (lighthouserc.json: Home, listagem, produto, blog e artigo; celular, 4G simulado, 3 execuções). Roda
 # dentro do contêiner do projeto (bin/pnpm lighthouse), com o Chromium do Playwright da imagem.
 # Os relatórios ficam em .lighthouseci/. O orçamento é `warn`: só reprova se não conseguir rodar.
 set -eu

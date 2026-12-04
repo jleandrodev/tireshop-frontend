@@ -68,13 +68,8 @@ const contato = computed(() => navegacao.value?.contato ?? null)
 const hrefWhatsapp = computed(() => (contato.value ? linkDoWhatsapp(contato.value) : null))
 
 // Destinos que o contrato de `/home` não traz (Pendências do módulo 09): "Ver todas as promoções"
-// leva aos pneus para carros, como no protótipo; "Ver todos os artigos", ao índice do blog atual,
-// tirado do link do primeiro artigo.
+// leva aos pneus para carros, como no protótipo.
 const hrefTodasAsPromocoes = rotas.categoria('pneus-para-carros')
-const hrefDoBlog = computed(() => {
-  const primeiro = pagina.value.blog[0]
-  return primeiro ? new URL('.', primeiro.href).toString() : null
-})
 
 // A imagem ao lado do texto de apoio é um arquivo fixo (não vem da API; ver Pendências).
 const imagemDoTextoDeApoio = (() => {
@@ -167,7 +162,7 @@ useMetadados(() => metadadosDaHome(pagina.value, origem))
 
     <BlocoSeguranca :itens="pagina.seguranca" :href-whatsapp="hrefWhatsapp" />
 
-    <BlogDaHome :artigos="pagina.blog" :href-todos="hrefDoBlog" />
+    <BlogDaHome :artigos="pagina.blog" />
 
     <section class="ts-secao ts-secao--cinza" aria-label="Sobre a TireShop">
       <div class="ts-container">

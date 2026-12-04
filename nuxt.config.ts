@@ -57,6 +57,9 @@ export default defineNuxtConfig({
     '/sobre-nos': {
       headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate' },
     },
+    // T-1613 (spec 16): o blog é editorial e revalida a cada hora.
+    '/blog': { headers: { 'cache-control': 'public, s-maxage=3600, stale-while-revalidate' } },
+    '/blog/**': { headers: { 'cache-control': 'public, s-maxage=3600, stale-while-revalidate' } },
     // T-1449: contato é conteúdo editorial, como o Sobre nós.
     '/contato': {
       headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate' },
@@ -92,6 +95,7 @@ export default defineNuxtConfig({
     './layers/avaliacoes',
     './layers/relacionamento',
     './layers/conta',
+    './layers/blog',
   ],
   // T-0120 (REQ-01-10...REQ-01-20): a página de prova dos componentes do kernel, só fora de
   // produção — não é conteúdo de verdade, é onde o e2e exercita cada componente de `shared/ui`.

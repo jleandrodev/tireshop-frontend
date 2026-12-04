@@ -38,6 +38,9 @@
 .ts-politica__texto ul { display: grid; gap: var(--ts-s-2); margin: 0; padding-left: var(--ts-s-5); }
 .ts-politica__texto a { color: var(--ts-ink); text-decoration-color: var(--ts-brand); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .ts-politica__texto strong { color: var(--ts-ink); }
+.ts-politica__figura { display: grid; gap: var(--ts-s-2); margin: 0; }
+.ts-politica__figura img { max-width: 100%; height: auto; }
+.ts-politica__figura figcaption { font-size: var(--ts-fs-sm); color: var(--ts-text); }
 .ts-politica__aviso {
   display: grid; grid-template-columns: auto 1fr; gap: var(--ts-s-3); align-items: start;
   padding: var(--ts-s-4) var(--ts-s-5); border-left: 4px solid var(--ts-brand); border-radius: var(--ts-r-sm); background: var(--ts-surface);

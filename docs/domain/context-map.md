@@ -1,6 +1,6 @@
 # Mapa de contextos
 
-O negócio foi dividido em oito contextos delimitados e um núcleo compartilhado. Cada contexto é uma
+O negócio foi dividido em nove contextos delimitados e um núcleo compartilhado. Cada contexto é uma
 Nuxt Layer (`layers/<contexto>`), com modelo e linguagem próprios, e fala com os outros só pela API
 pública (ADR 0002). Os termos estão em [ubiquitous-language.md](ubiquitous-language.md).
 
@@ -15,6 +15,7 @@ pública (ADR 0002). Os termos estão em [ubiquitous-language.md](ubiquitous-lan
 | **Avaliações** | Suporte | Mostrar o que os clientes dizem da loja e de cada produto. | [avaliacoes.md](avaliacoes.md) |
 | **Relacionamento** | Suporte | Captar contatos: newsletter, "Avise-me" e formulário de contato. | [relacionamento.md](relacionamento.md) |
 | **Conta** | Suporte | Identificar o cliente e mostrar pedidos, dados e endereços. | [conta.md](conta.md) |
+| **Blog** | Suporte | Publicar artigos, apresentar autores e colher a avaliação dos leitores. | [blog.md](blog.md) |
 | **Conteúdo** | Genérico | Servir o que é editorial: navegação, Home, políticas, Sobre nós, SEO e FAQ. | [conteudo.md](conteudo.md) |
 | **Shared kernel** | Compartilhado | Tipos que todos usam: `Dinheiro`, `Result`, `Slug`, `Imagem`, erros, HTTP, rotas. | [shared-kernel.md](shared-kernel.md) |
 
@@ -50,6 +51,10 @@ raso de propósito: Conteúdo é quase só leitura e exibição, e ali entidades
 | Avaliações | Catálogo | `ProdutoId` | Só o identificador |
 | Relacionamento | Catálogo | `ProdutoId` | Só o identificador |
 | Lojas | Catálogo | `ProdutoResumo`, o leitor `lerProdutoResumo` (schema + mapper) e o componente `CardProduto` na variante de loja, para a vitrine | Conformista, só leitura, pela API pública do Catálogo. Lojas **não** usa casos de uso do Catálogo nem o Carrinho |
+| Blog | Conteúdo | `BlocoDeTexto`, o leitor dos blocos e o componente que os desenha; `TextoDeApoio` | Conformista, pela API pública |
+| Blog | Catálogo | `ProdutoResumo`, `lerProdutoResumo` e o card (os pneus citados no artigo) | Conformista, só leitura |
+| Blog | Avaliações | `Nota` e as estrelas | Reaproveita o value object |
+| Blog | Relacionamento | `Email` | Reaproveita o value object |
 | Conta | — | Só o shared kernel: o item do pedido traz nome, medida, imagem e link prontos da API | Não importa Catálogo nem Carrinho |
 | Todos | Shared kernel | Tipos e utilidades | Núcleo compartilhado, mudado com cuidado |
 
@@ -81,6 +86,7 @@ uma coisa e o frontend de outra é resolvido no mapper, nunca na tela.
 | Avaliações | `AvaliacoesGateway` | `/avaliacoes/resumo`, `/produtos/{id}/avaliacoes/resumo`, `/produtos/{id}/avaliacoes` |
 | Lojas | `LojaRepository` | `/lojas`, `/lojas/{slug}` |
 | Conteúdo | `NavegacaoRepository`, `ConteudoRepository` | `/navegacao`, `/home`, `/politicas`, `/politicas/{slug}`, `/institucional` |
+| Blog | `BlogRepository`, `AvaliacoesDoArtigoGateway` | `/blog/**` (proposta) |
 | Relacionamento | `LeadsGateway` | `POST /newsletter`, `POST /produtos/{id}/avise-me`, `POST /contato` (proposta) |
 | Conta | `ContaGateway` | `/conta/**` (proposta, ADR 0015) |
 

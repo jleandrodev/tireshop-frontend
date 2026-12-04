@@ -128,7 +128,7 @@ function artigo(
     resumo,
     categoria: 'Pneus',
     data,
-    href: `https://www.tireshop.com.br/Blog/${slug}`,
+    href: `/blog/${slug}`,
     imagem: imagem(`/img/blog/${arquivo}-640.webp`, 640, 385, ''),
   }
 }

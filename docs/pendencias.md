@@ -12,11 +12,11 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 | Destino | Pendências |
 |---|---|
-| Dúvida do cliente | 84 |
-| Task do backlog pós-entrega | 32 |
-| Resolvida por task já existente | 17 |
+| Dúvida do cliente | 91 |
+| Task do backlog pós-entrega | 31 |
+| Resolvida por task já existente | 19 |
 | Encerrada | 65 |
-| **Total (módulos 00 a 13)** | **198** |
+| **Total** | **206** |
 
 ## Dúvidas do cliente
 
@@ -32,11 +32,15 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 | [D8](#d8) | Hospedagem: onde a imagem de produção roda (contêiner com Node 22?), se há CDN na frente e se ela deve guardar também o 404 das rotas com `cache-control` (`/ajuda/**`, `/sobre-nos`)? | Implantação, cache | 5 |
 | [D9](#d9) | O carrossel de Marcas da Home deve girar sozinho a cada 5 s, com botão de pausa, como no protótipo? Hoje é manual, como pede `docs/testing.md`. | Home, `Carrossel` do kernel | 3 |
 | [D10](#d10) | SEO, com a liveSEO: `noindex` da listagem filtrada e do Comparar com `?p`; preço do JSON-LD (à vista ou parcelado); `Organization` e `WebSite` na Home; `VideoObject` no Sobre nós? | Metadados e JSON-LD | 5 |
-| [D11](#d11) | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` | 23 |
-| [D12](#d12) | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (checkout, oficina conveniada, blog), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar | 11 |
+| [D11](#d11) | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` | 24 |
+| [D12](#d12) | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (checkout, oficina conveniada), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar | 10 |
 | [D13](#d13) | Conteúdo e artes que faltam: banners para celular, fotos de fachada em alta, textos da liveSEO de três lojas, textos alternativos, vídeo do produto e selo de garantia, correções de texto na API? | Lojas, Sobre nós, produto, políticas | 8 |
 | [D14](#d14) | Comportamentos que mudam o que foi validado (Home parcial na falha, índice `/ajuda`, vitrine com página de detalhe, 404 da loja, alvo de 44 px no telefone da loja…), listados em `docs/pendencias.md`? | Várias telas | 11 |
 | [D15](#d15) | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite? | Aviso de cookies | 1 |
+| [D16](#d16) | Marcas: a Constellation continua sendo vendida? Há textos e perguntas por marca? O link "Entrega em oficina conveniada" do rodapé também sai? | Páginas de marca, rodapé | 3 |
+| [D17](#d17) | Blog: fica o H1 do site atual ("Blog TireShop: tudo sobre pneus, manutenção e automobilismo") ou o nome "Guia do Pneu" dos wireframes? Quem são os autores, com foto, credencial e bio? | Páginas do blog | 1 |
+| [D18](#d18) | Blog, com o TI: o corpo do artigo vem em blocos (como as políticas) ou em HTML? Como e quando os cerca de 150 artigos atuais migram para a API, e o que fazer com os slugs repetidos ou digitados errado no sitemap de hoje? | Contrato do blog, redirecionamentos | 2 |
+| [D19](#d19) | Blog: quem modera as avaliações e em que prazo; qual anti-spam (reCAPTCHA?); por quanto tempo o e-mail do visitante é guardado e qual o texto de privacidade? | Avaliações do blog, LGPD | 1 |
 
 ### D1
 
@@ -100,6 +104,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 ### D11
 
+- [16-blog](../specs/16-blog/tasks.md) · **Contrato do blog é proposta.** `/blog/**` ([blog.md](api/endpoints/blog.md)) espera o TI.
 - [01-shared-kernel](../specs/01-shared-kernel/tasks.md) · **Tempo limite padrão de 8 s** é premissa nossa; validar com o TI.
 - [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · **Como saber qual item do menu é mega menu.** O protótipo decide pelo rótulo ("Lojas Físicas", "Marcas"). Aqui a decisão é pelo destino (`tipoDoItemDeMenu`). Proposta ao TI: um campo `tipo` (`link`, `lojas`, `marcas`) em `menu[]`; seria mudança de contrato (a seção 5 do `AGENTS.md`).
 - [04-catalogo-produto](../specs/04-catalogo-produto/tasks.md) · **Relacionados no mock completam com outros departamentos.** A regra do contrato é "mesmo aro e departamento; se faltar, completa com o departamento". Pick-ups e SUVs só tem 3 produtos no mock, então o 3016 recebe também pneus de carro para chegar aos 4 cards do protótipo. Confirmar com o TI o que a API faz quando o departamento não tem 4.
@@ -136,7 +141,6 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 - [06-carrinho](../specs/06-carrinho/tasks.md) · **Comprar com 8 unidades já no carrinho.** O protótipo trava em 8 em silêncio e ainda diz "Adicionado". Aqui o minicart abre com o erro de quantidade máxima. Confirmar o texto com o cliente.
 - [08-comparar](../specs/08-comparar/tasks.md) · **Texto do estado vazio.** O protótipo dizia 'ou use "Comparar" nos pneus da listagem', o que contradiz o pedido de 23/11 (não há caixa nos cards). O texto ficou só "Marque os pneus na lista acima."; confirmar com o cliente.
 - [09-home](../specs/09-home/tasks.md) · **Títulos e links fixos.** Os títulos das seções ("Ofertas da semana", "Cinco lojas físicas, do Rio Grande do Sul a São Paulo", "Guia do Pneu"…), o destino de "Ver todas as promoções", de "Ver todos os artigos" e de "Ver oficinas conveniadas" não estão no contrato de `/home`. Hoje são texto do frontend; os dois últimos não têm destino no protótipo (`#`). Decidir se viram campos da API (premissa P5 do PRD: conteúdo editável).
-- [09-home](../specs/09-home/tasks.md) · **"Ver todos os artigos".** Sem destino no contrato; a página usa o índice do blog tirado do link do primeiro artigo (`https://www.tireshop.com.br/Blog/`). Confirmar a URL com o cliente (ou virar campo da API, junto com os outros títulos e links fixos).
 - [10-politicas](../specs/10-politicas/tasks.md) · **Linha da data.** O protótipo mostra "Texto do site no ar, capturado em 29/10/2026", que só faz sentido no protótipo. Aqui a linha vira "Atualizado em {data}", a partir de `atualizadoEm`. Confirmar o texto com o cliente.
 - [10-politicas](../specs/10-politicas/tasks.md) · **Rodapé do menu.** O texto do protótipo ("A equipe atende de segunda a sexta, das 8h às 17h45") virou "Atendimento: {horário da navegação}", para não fixar o horário duas vezes no frontend. Confirmar com o cliente.
 
@@ -174,6 +178,19 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 - [15-marcas](../specs/15-marcas/tasks.md) · **Constellation.** O site atual tem `/3/47/Constellation`; a marca não está no menu e a URL fica em 404.
 - [15-marcas](../specs/15-marcas/tasks.md) · **Textos das marcas.** As 16 páginas novas não têm texto de apoio nem perguntas frequentes.
 - [15-marcas](../specs/15-marcas/tasks.md) · **Oficina conveniada no rodapé.** O link "Entrega em oficina conveniada" continua no rodapé.
+
+### D17
+
+- [16-blog](../specs/16-blog/tasks.md) · **Nome e textos do blog.** H1 de produção; introduções de categoria provisórias; autor único "TireShop".
+
+### D18
+
+- [16-blog](../specs/16-blog/tasks.md) · **Migração dos artigos.** Cerca de 150 artigos precisam estar na API antes da virada: sem eles, o 301 cai em 404.
+- [16-blog](../specs/16-blog/tasks.md) · **Slugs fora do formato.** Três artigos de produção têm `_` ou `--`; são redirecionados para a forma com um hífen, e a API precisa publicá-los assim.
+
+### D19
+
+- [16-blog](../specs/16-blog/tasks.md) · **Moderação, anti-spam e LGPD.** Fila de moderação, anti-spam além do campo-isca e prazo de guarda do e-mail.
 
 ## Backlog pós-entrega
 
@@ -224,11 +241,6 @@ Tasks que nasceram da triagem. Não estão em `specs/` porque a entrega exige to
 
 - **Origem:** [04-catalogo-produto](../specs/04-catalogo-produto/tasks.md) · `statusMessage` do 404
 - **Pronto quando:** nenhum `createError` do app usa `statusMessage`; os e2e de 404 e 500 continuam passando.
-
-### T-1410 · A `Paginacao` encurta com reticências quando há mais de 7 páginas
-
-- **Origem:** [01-shared-kernel](../specs/01-shared-kernel/tasks.md) · `Paginacao` sem reticências
-- **Pronto quando:** com 20 páginas a linha cabe em 390 px, mantém a primeira, a última e as vizinhas da atual, e o teste do kernel cobre o caso.
 
 ### T-1411 · A mutação mata os sobreviventes do `html-seguro.ts` e o limite sobe para 90%
 
@@ -315,6 +327,8 @@ Tasks que nasceram da triagem. Não estão em `specs/` porque a entrega exige to
 | [06-carrinho](../specs/06-carrinho/tasks.md) | Subtotal por linha | T-0609 |
 | [06-carrinho](../specs/06-carrinho/tasks.md) | Leitor de `ProdutoResumo` publicado pelo Catálogo. Resolvida na T-0604: `lerProdutoResumo` | T-0604 |
 | [06-carrinho](../specs/06-carrinho/tasks.md) | O contrato ganhou `itens[].subtotalAVista` (26/11), calculado pelo backend: o minicart pode voltar a… | T-0609 |
+| [01-shared-kernel](../specs/01-shared-kernel/tasks.md) | `Paginacao` sem reticências (era a T-1410 do backlog) | T-1614 |
+| [09-home](../specs/09-home/tasks.md) | "Ver todos os artigos" leva a `/blog` | T-1624 |
 | [08-comparar](../specs/08-comparar/tasks.md) | Mock de `/produtos` com `porPagina=48` | T-0806 |
 | [08-comparar](../specs/08-comparar/tasks.md) | Regressão visual (T-0815) | T-1310 |
 | [09-home](../specs/09-home/tasks.md) | Contexto Lojas antes da Home | T-0911 |

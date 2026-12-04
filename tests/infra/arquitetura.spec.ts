@@ -70,6 +70,14 @@ describe('arquitetura: a regra de dependência entre camadas e contextos é veri
     expect(lintPassa()).toBe(false)
   }, 30_000)
 
+  // T-1602 · REQ-16-01: o Blog é um contexto como os outros.
+  test('o contexto blog só é importado pela API pública', () => {
+    const caminho = 'layers/catalogo/application/_prova-blog.ts'
+    prova(caminho, "import { x } from '../../blog/domain/artigo'\nexport const resultado = x\n")
+
+    expect(lintDoArquivoPassa(caminho)).toBe(false)
+  }, 30_000)
+
   test('application/ reprova importar adapters/ ou ui/', () => {
     prova(
       'layers/catalogo/application/_prova-adapters.ts',

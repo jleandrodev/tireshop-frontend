@@ -1,0 +1,74 @@
+{
+  "itens": [
+    {
+      "slug": "pneu-ressecado",
+      "titulo": "Pneu ressecado: causas, riscos e como identificar",
+      "resumo": "Pneu ressecado: como identificar, riscos e o que fazer",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-10-13",
+      "imagem": {
+        "src": "/img/blog/pneu-ressecado.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "pneus-at-ht-e-mt-diferencas-para-suv-ou-pick-up",
+      "titulo": "Pneus A/T, H/T e M/T: diferenças para SUV ou Pick-up",
+      "resumo": "Pneus A/T, H/T e M/T: guia completo para SUVs e picapes",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-08-14",
+      "imagem": {
+        "src": "/img/blog/pneus-at-ht-e-mt-diferencas-para-suv-ou.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "rodizio-de-pneus",
+      "titulo": "Rodízio de pneus: o que é, para que serve e quando fazer",
+      "resumo": "Aprenda como o rodízio de pneus ajuda a economizar combustível, evita o desgaste irregular!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-07-30",
+      "imagem": {
+        "src": "/img/blog/rodizio-de-pneus.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    }
+  ],
+  "pagina": 1,
+  "porPagina": 3,
+  "total": 8,
+  "totalPaginas": 3
+}

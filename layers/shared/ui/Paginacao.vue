@@ -16,6 +16,26 @@ const emit = defineEmits<{ ir: [pagina: number] }>()
 const paginaAtual = computed(() => props.dados?.pagina ?? props.paginaAtual ?? 1)
 const totalPaginas = computed(() => props.dados?.totalPaginas ?? props.totalPaginas ?? 1)
 
+// T-1614 · REQ-16-01, REQ-16-02 (T-1410): até 7 páginas, todas; acima disso, a primeira, a última,
+// a atual com as vizinhas e reticências no que foi pulado. `null` é uma reticência.
+const numeros = computed<readonly (number | null)[]>(() => {
+  const total = totalPaginas.value
+  const todas = Array.from({ length: total }, (_, i) => i + 1)
+  if (total <= 7) return todas
+  const atual = paginaAtual.value
+  const inicio = Math.max(2, Math.min(atual - 1, total - 4))
+  const fim = Math.min(total - 1, Math.max(atual + 1, 5))
+  const meio = todas.slice(inicio - 1, fim)
+  return [
+    1,
+    // Uma página só escondida aparece: a reticência ocuparia o mesmo lugar.
+    ...(inicio > 3 ? [null] : inicio === 3 ? [2] : []),
+    ...meio,
+    ...(fim < total - 2 ? [null] : fim === total - 2 ? [total - 1] : []),
+    total,
+  ]
+})
+
 function aoClicar(evento: MouseEvent, pagina: number): void {
   evento.preventDefault()
   emit('ir', pagina)
@@ -25,8 +45,9 @@ function aoClicar(evento: MouseEvent, pagina: number): void {
 <template>
   <nav v-if="totalPaginas > 1" class="ts-paginacao" aria-label="Páginas">
     <ol>
-      <li v-for="n in totalPaginas" :key="n">
-        <span v-if="n === paginaAtual" aria-current="page">{{ n }}</span>
+      <li v-for="(n, indice) in numeros" :key="n ?? `salto-${indice}`">
+        <span v-if="n === null" aria-hidden="true">…</span>
+        <span v-else-if="n === paginaAtual" aria-current="page">{{ n }}</span>
         <a v-else :href="href(n)" @click="aoClicar($event, n)">{{ n }}</a>
       </li>
     </ol>

@@ -36,7 +36,8 @@ const ArtigoDoBlogSchema = z.object({
   resumo: z.string(),
   categoria: z.string(),
   data: z.iso.date(),
-  href: z.url({ protocol: /^https?$/ }),
+  // T-1624: o artigo do blog é uma página do site (`/blog/<slug>`); URL http(s) continua aceita.
+  href: z.union([z.string().regex(/^\/(?!\/)/), z.url({ protocol: /^https?$/ })]),
   imagem: ImagemSchema,
 })
 

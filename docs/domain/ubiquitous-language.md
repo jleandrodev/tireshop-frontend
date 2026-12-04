@@ -84,6 +84,16 @@ O frontend **não calcula** preço. Parcelado, parcela e à vista vêm da API.
 | **Avise-me** | Pedido de aviso por e-mail quando um produto sem estoque voltar. | `PedidoAviso` |
 | **Newsletter** | Inscrição com e-mail e WhatsApp. | `InscricaoNewsletter` |
 
+## Blog
+
+| Termo | Definição | No código |
+|---|---|---|
+| **Artigo** | Texto publicado no blog, com autor e categoria. | `Artigo` |
+| **Autor** | Quem assina o artigo: uma pessoa ou a própria TireShop. | `Autor` |
+| **Categoria do blog** | Tema que agrupa artigos. Não é a categoria do catálogo. | `CategoriaDoBlog` |
+| **Sumário** | Lista de seções do artigo, com link para cada uma. | `sumarioDe` |
+| **Avaliação do artigo** | Nota de 1 a 5 e comentário de um leitor, publicados depois da moderação. | `AvaliacaoDoArtigo` |
+
 ## Termos de marca e de interface que viram regra
 
 | Termo | Regra |
