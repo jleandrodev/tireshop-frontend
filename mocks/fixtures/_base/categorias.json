@@ -275,5 +275,757 @@
       "descricao": "Pneus Hankook com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
     },
     "ilustrativo": true
+  },
+  {
+    "slug": "alliance",
+    "tipo": "marca",
+    "titulo": "Pneus Alliance",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Alliance"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Alliance",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Alliance | TireShop",
+      "descricao": "Pneus Alliance com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "apollo",
+    "tipo": "marca",
+    "titulo": "Pneus Apollo",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Apollo"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Apollo",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Apollo | TireShop",
+      "descricao": "Pneus Apollo com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "barum",
+    "tipo": "marca",
+    "titulo": "Pneus Barum",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Barum"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Barum",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Barum | TireShop",
+      "descricao": "Pneus Barum com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "bridgestone",
+    "tipo": "marca",
+    "titulo": "Pneus Bridgestone",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Bridgestone"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Bridgestone",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Bridgestone | TireShop",
+      "descricao": "Pneus Bridgestone com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "continental",
+    "tipo": "marca",
+    "titulo": "Pneus Continental",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Continental"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Continental",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Continental | TireShop",
+      "descricao": "Pneus Continental com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "cooper",
+    "tipo": "marca",
+    "titulo": "Pneus Cooper",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Cooper"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Cooper",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Cooper | TireShop",
+      "descricao": "Pneus Cooper com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "firestone",
+    "tipo": "marca",
+    "titulo": "Pneus Firestone",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Firestone"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Firestone",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Firestone | TireShop",
+      "descricao": "Pneus Firestone com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "fortune",
+    "tipo": "marca",
+    "titulo": "Pneus Fortune",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Fortune"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Fortune",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Fortune | TireShop",
+      "descricao": "Pneus Fortune com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "galaxy",
+    "tipo": "marca",
+    "titulo": "Pneus Galaxy",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Galaxy"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Galaxy",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Galaxy | TireShop",
+      "descricao": "Pneus Galaxy com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "general-tire",
+    "tipo": "marca",
+    "titulo": "Pneus General Tire",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "General Tire"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "General Tire",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus General Tire | TireShop",
+      "descricao": "Pneus General Tire com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "goodyear",
+    "tipo": "marca",
+    "titulo": "Pneus Goodyear",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Goodyear"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Goodyear",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Goodyear | TireShop",
+      "descricao": "Pneus Goodyear com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "nexen",
+    "tipo": "marca",
+    "titulo": "Pneus Nexen",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Nexen"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Nexen",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Nexen | TireShop",
+      "descricao": "Pneus Nexen com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "pirelli",
+    "tipo": "marca",
+    "titulo": "Pneus Pirelli",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Pirelli"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Pirelli",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Pirelli | TireShop",
+      "descricao": "Pneus Pirelli com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "prinx",
+    "tipo": "marca",
+    "titulo": "Pneus Prinx",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Prinx"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Prinx",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Prinx | TireShop",
+      "descricao": "Pneus Prinx com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "vredestein",
+    "tipo": "marca",
+    "titulo": "Pneus Vredestein",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Vredestein"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Vredestein",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Vredestein | TireShop",
+      "descricao": "Pneus Vredestein com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
+  },
+  {
+    "slug": "yokohama",
+    "tipo": "marca",
+    "titulo": "Pneus Yokohama",
+    "departamento": null,
+    "arte": {
+      "computador": {
+        "src": "/img/banners/seo-l@2x.webp",
+        "largura": 720,
+        "altura": 420,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "celular": {
+        "src": "/img/banners/seo-m@2x.webp",
+        "largura": 390,
+        "altura": 290,
+        "alt": "Dois pneus novos sobre fundo amarelo"
+      },
+      "href": null
+    },
+    "busca": {
+      "aba": "medida",
+      "largura": null,
+      "altura": null,
+      "aro": null
+    },
+    "selecao": {
+      "marca": "Yokohama"
+    },
+    "migalhas": [
+      {
+        "rotulo": "Marcas",
+        "href": "/#marcas"
+      },
+      {
+        "rotulo": "Yokohama",
+        "href": null
+      }
+    ],
+    "textoApoio": null,
+    "faq": [],
+    "seo": {
+      "titulo": "Pneus Yokohama | TireShop",
+      "descricao": "Pneus Yokohama com 5% de desconto à vista ou 12x sem juros e frete grátis para o Sul e o Sudeste acima de R$ 1.000."
+    },
+    "ilustrativo": true
   }
 ]
