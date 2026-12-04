@@ -6,14 +6,16 @@ function comAncora(caminho: string, opcoes?: { ancora?: string }): string {
   return opcoes?.ancora ? `${caminho}#${opcoes.ancora}` : caminho
 }
 
+function comPagina(base: string, opcoes?: { pagina?: number }): string {
+  const pagina = opcoes?.pagina ?? 1
+  return pagina > 1 ? `${base}?pagina=${pagina}` : base
+}
+
 export const rotas = {
   home: (opcoes?: { ancora?: string }): string => comAncora('/', opcoes),
 
-  categoria: (slug: string, opcoes?: { pagina?: number }): string => {
-    const base = `/c/${slug}`
-    const pagina = opcoes?.pagina ?? 1
-    return pagina > 1 ? `${base}?pagina=${pagina}` : base
-  },
+  categoria: (slug: string, opcoes?: { pagina?: number }): string =>
+    comPagina(`/c/${slug}`, opcoes),
 
   produto: ({ id, slug }: { id: string; slug: string }): string => `/p/${id}/${slug}`,
 
@@ -31,6 +33,19 @@ export const rotas = {
   carrinho: (): string => '/cart',
 
   contato: (): string => '/contato',
+
+  blog: (opcoes?: { pagina?: number }): string => comPagina('/blog', opcoes),
+
+  blogCategoria: (slug: string, opcoes?: { pagina?: number }): string =>
+    comPagina(`/blog/categoria/${slug}`, opcoes),
+
+  blogArtigo: (slug: string, opcoes?: { ancora?: string }): string =>
+    comAncora(`/blog/${slug}`, opcoes),
+
+  blogAutores: (): string => '/blog/autores',
+
+  blogAutor: (slug: string, opcoes?: { pagina?: number }): string =>
+    comPagina(`/blog/autor/${slug}`, opcoes),
 
   entrar: (opcoes?: { voltar?: string; aba?: 'cadastro' }): string => {
     const consulta = new URLSearchParams()
@@ -71,6 +86,11 @@ export type RotaResolvida =
   | { tipo: 'pedido'; numero: string }
   | { tipo: 'meusDados' }
   | { tipo: 'meusEnderecos' }
+  | { tipo: 'blog'; pagina: number }
+  | { tipo: 'blogCategoria'; slug: string; pagina: number }
+  | { tipo: 'blogArtigo'; slug: string }
+  | { tipo: 'blogAutores' }
+  | { tipo: 'blogAutor'; slug: string; pagina: number }
   | { tipo: 'legado'; caminho: string }
   | { tipo: 'desconhecida' }
 
@@ -94,6 +114,27 @@ export function caminhoDeVolta(valor: unknown, padrao: string = rotas.minhaConta
 
 const REGEX_LEGADO = /^\/\d+\/\d+\/[A-Za-z0-9_-]+$/
 
+function paginaDa(consulta: URLSearchParams): number {
+  const pagina = Number(consulta.get('pagina') ?? '1')
+  return Number.isFinite(pagina) ? pagina : 1
+}
+
+/** T-1613: `/blog` e o que está abaixo; `autores`, `autor` e `categoria` nunca são artigo. */
+function resolverBlog(pathname: string, consulta: URLSearchParams): RotaResolvida | undefined {
+  if (pathname === '/blog') return { tipo: 'blog', pagina: paginaDa(consulta) }
+  if (pathname === '/blog/autores') return { tipo: 'blogAutores' }
+  const partes = pathname.match(/^\/blog\/(categoria|autor)\/([^/]+)$/)
+  if (partes) {
+    const tipo = partes[1] === 'categoria' ? 'blogCategoria' : 'blogAutor'
+    return { tipo, slug: partes[2]!, pagina: paginaDa(consulta) }
+  }
+  const artigo = pathname.match(/^\/blog\/([^/]+)$/)
+  if (artigo && artigo[1] !== 'categoria' && artigo[1] !== 'autor') {
+    return { tipo: 'blogArtigo', slug: artigo[1]! }
+  }
+  return undefined
+}
+
 /** `caminho` pode trazer `?consulta` e `#ancora`; só o `pathname` entra no reconhecimento de rota. */
 export function resolverRota(caminho: string): RotaResolvida {
   const url = new URL(caminho, 'http://localhost')
@@ -107,6 +148,9 @@ export function resolverRota(caminho: string): RotaResolvida {
     return { tipo: 'comparar', ids: ids ? ids.split(',') : [] }
   }
 
+  const blog = resolverBlog(pathname, url.searchParams)
+  if (blog) return blog
+
   const fixa = PAGINAS_FIXAS[pathname as keyof typeof PAGINAS_FIXAS]
   if (fixa) return { tipo: fixa }
 
@@ -115,8 +159,7 @@ export function resolverRota(caminho: string): RotaResolvida {
 
   const categoria = pathname.match(/^\/c\/([^/]+)$/)
   if (categoria) {
-    const pagina = Number(url.searchParams.get('pagina') ?? '1')
-    return { tipo: 'categoria', slug: categoria[1]!, pagina: Number.isFinite(pagina) ? pagina : 1 }
+    return { tipo: 'categoria', slug: categoria[1]!, pagina: paginaDa(url.searchParams) }
   }
 
   const produto = pathname.match(/^\/p\/([^/]+)\/([^/]+)$/)

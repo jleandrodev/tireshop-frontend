@@ -118,3 +118,35 @@ describe('as rotas das áreas novas (T-1439, T-1443, T-1449)', () => {
     expect(caminhoDeVolta(entrada)).toBe(saida)
   })
 })
+
+// T-1613 · REQ-16-01: as rotas do blog e o caminho de volta.
+describe('rotas do blog', () => {
+  test.each([
+    [rotas.blog(), '/blog', { tipo: 'blog', pagina: 1 }],
+    [rotas.blog({ pagina: 3 }), '/blog?pagina=3', { tipo: 'blog', pagina: 3 }],
+    [
+      rotas.blogCategoria('pneus', { pagina: 2 }),
+      '/blog/categoria/pneus?pagina=2',
+      { tipo: 'blogCategoria', slug: 'pneus', pagina: 2 },
+    ],
+    [
+      rotas.blogArtigo('pneu-careca'),
+      '/blog/pneu-careca',
+      { tipo: 'blogArtigo', slug: 'pneu-careca' },
+    ],
+    [rotas.blogAutores(), '/blog/autores', { tipo: 'blogAutores' }],
+    [
+      rotas.blogAutor('tireshop'),
+      '/blog/autor/tireshop',
+      { tipo: 'blogAutor', slug: 'tireshop', pagina: 1 },
+    ],
+  ])('%s', (gerada, esperada, resolvida) => {
+    expect(gerada).toBe(esperada)
+    expect(resolverRota(gerada)).toEqual(resolvida)
+  })
+
+  test('as palavras reservadas não viram artigo', () => {
+    expect(resolverRota('/blog/categoria')).toEqual({ tipo: 'desconhecida' })
+    expect(resolverRota('/blog/autor')).toEqual({ tipo: 'desconhecida' })
+  })
+})
