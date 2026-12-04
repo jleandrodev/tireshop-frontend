@@ -102,6 +102,8 @@ Ficam fora desta entrega. Onde existe um contrato previsto, ele está indicado e
 | RF-25 | Ver os autores do blog e a página de cada um; todo artigo mostra o card do autor. | Pedido de 04/12 |
 | RF-26 | Avaliar um artigo com nota de 1 a 5 e comentário, sem conta, com moderação antes de publicar. | Pedido de 04/12, LS11 |
 | RF-27 | O blog é achado: metadados, dados estruturados, sitemap e as URLs do blog atual redirecionadas. | Pedido de 04/12 |
+| RF-28 | O visitante aceita ou recusa a medição e os anúncios, e pode mudar de ideia. | Pedido de 04/12 |
+| RF-29 | O uso do site é medido pelo Google Tag Manager, com os eventos de comércio do GA4, sem dado pessoal. | Pedido de 04/12 |
 
 ## 7. Requisitos não funcionais
 
@@ -161,6 +163,9 @@ A entrega está pronta quando:
 | D17 | Blog: fica o H1 do site atual ("Blog TireShop: tudo sobre pneus, manutenção e automobilismo") ou o nome "Guia do Pneu" dos wireframes? Quem são os autores, com foto, credencial e bio? | Páginas do blog |
 | D18 | Blog, com o TI: o corpo do artigo vem em blocos (como as políticas) ou em HTML? Como e quando os cerca de 150 artigos atuais migram para a API, e o que fazer com os slugs repetidos ou digitados errado no sitemap de hoje? | Contrato do blog, redirecionamentos |
 | D19 | Blog: quem modera as avaliações e em que prazo; qual anti-spam (reCAPTCHA?); por quanto tempo o e-mail do visitante é guardado e qual o texto de privacidade? | Avaliações do blog, LGPD |
+| D20 | Medição, com o jurídico: o texto do aviso e da política de privacidade cobre Analytics, anúncios e gravação de sessão? | Aviso de cookies, política |
+| D21 | Checkout: em que domínio fica, quem implementa o `purchase` e como recebe o consentimento? | Conversão de compra |
+| D22 | Quais terceiros continuam: Criteo, remarketing `1050722567`, Clarity? Quem administra o contêiner do GTM? | Contêiner do GTM |
 
 ## 11. Glossário
 
