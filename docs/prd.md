@@ -95,6 +95,7 @@ Ficam fora desta entrega. Onde existe um contrato previsto, ele está indicado e
 | RF-20 | Na conta, ver os pedidos com situação, caminho, rastreio, documentos e valores; manter dados, senha e endereços. | P11 a P14, QA de 02/12 |
 | RF-21 | Ver o carrinho em página própria, alterar quantidades, simular o frete de todos os itens pelo CEP e seguir para finalizar. | P07, QA de 02/12 |
 | RF-22 | Falar com a TireShop numa página de contato: WhatsApp, telefone, e-mail, formulário, lojas e perguntas. | P25, QA de 02/12 |
+| RF-23 | Ver os pneus de cada marca em página própria, pelo menu e pela Home, com as URLs de marca do site atual redirecionadas. | Pedido de 04/12 |
 
 ## 7. Requisitos não funcionais
 
@@ -150,6 +151,7 @@ A entrega está pronta quando:
 | D13 | Conteúdo e artes que faltam: banners para celular, fotos de fachada em alta, textos da liveSEO de três lojas, textos alternativos, vídeo do produto e selo de garantia, correções de texto na API? | Lojas, Sobre nós, produto, políticas |
 | D14 | Comportamentos que mudam o que foi validado (Home parcial na falha, índice `/ajuda`, vitrine com página de detalhe, 404 da loja, alvo de 44 px no telefone da loja…), listados em `docs/pendencias.md`? | Várias telas |
 | D15 | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite, já que o mapa das lojas contata o Google ao carregar a página (o vídeo, só depois do toque)? | Aviso de cookies, terceiros |
+| D16 | Marcas: a Constellation continua sendo vendida? Há textos e perguntas por marca? O link "Entrega em oficina conveniada" do rodapé também sai? | Páginas de marca, rodapé |
 
 ## 11. Glossário
 
