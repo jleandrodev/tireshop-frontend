@@ -6,9 +6,10 @@
 # Constrói o alvo `runtime` e sobe dois contêineres dele numa rede só deles:
 #   api  a própria imagem no modo demonstração (mock interno ligado), fazendo o papel do backend
 #   app  a imagem com NUXT_PUBLIC_API_BASE apontando para a api, isto é, para outra origem
-# e confere no app: `/` responde 200; `/api/mock/navegacao` responde 404 (mock desligado); o
-# processo não é root; o PID 1 é o Node; e, depois do `docker stop` (SIGTERM), o código de saída
-# é 0. As requisições saem de dentro do contêiner: nenhuma porta é publicada na máquina.
+# e confere na api que `/` responde 200 mesmo com um Host/porta que o contêiner não alcança; e no
+# app: `/` responde 200; `/api/mock/navegacao` responde 404 (mock desligado); o processo não é
+# root; o PID 1 é o Node; e, depois do `docker stop` (SIGTERM), o código de saída é 0. As
+# requisições saem de dentro do contêiner: nenhuma porta é publicada na máquina.
 #
 # Com FUMACA_IMAGEM=<tag>, usa uma imagem já construída (é o que o CI e o CD fazem, depois do
 # build com cache) em vez de construir.
@@ -78,6 +79,26 @@ passo "/ responde 200 com a API externa"
 codigo="$(status "$app" http://127.0.0.1:3000/)"
 [ "$codigo" = 200 ] || falha "/ respondeu $codigo, esperado 200"
 echo "ok: 200"
+
+# T-1437 · REQ-14-07: no modo demonstração (mock interno, base relativa), o servidor renderiza a
+# Home mesmo quando o endereço pedido não é alcançável de dentro do contêiner (porta publicada
+# diferente da interna, como no `compose --profile prod`). Pedido com `node:http`, que deixa
+# escolher o Host.
+passo "/ responde 200 com o mock interno, pedido por um Host que o contêiner não alcança"
+codigo="$(docker exec "$api" node -e "require('node:http').get({ host: '127.0.0.1', port: 3000, path: '/', headers: { host: 'loja.invalid:3001' } }, (r) => { console.log(r.statusCode); r.resume() }).on('error', () => console.log(0))")"
+[ "$codigo" = 200 ] || falha "/ com Host loja.invalid:3001 respondeu $codigo, esperado 200"
+echo "ok: 200"
+
+# T-1444, T-1449, T-1439 · REQ-14-13, REQ-14-18, REQ-14-09: as áreas novas sobem na imagem; a conta
+# sem sessão redireciona ao login.
+for caso in /cart:200 /contato:200 /entrar:200 /minha-conta:302; do
+  caminho="${caso%:*}"
+  esperado="${caso#*:}"
+  passo "$caminho responde $esperado com a API externa"
+  codigo="$(status "$app" "http://127.0.0.1:3000$caminho")"
+  [ "$codigo" = "$esperado" ] || falha "$caminho respondeu $codigo, esperado $esperado"
+  echo "ok: $esperado"
+done
 
 passo "/api/mock/navegacao responde 404 (o mock desliga com a API externa)"
 codigo="$(status "$app" http://127.0.0.1:3000/api/mock/navegacao)"

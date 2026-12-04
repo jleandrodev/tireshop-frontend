@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { resolverRota } from '~~/layers/shared'
+import { resolverRota, rotas } from '~~/layers/shared'
 import { useBuscaPneu } from '~~/layers/catalogo'
 import { useCarrinho } from '~~/layers/carrinho'
+import { primeiroNome, useSessao } from '~~/layers/conta'
+import { useResumoDaLoja } from '~~/layers/avaliacoes'
 import { useLojasDoSite, type LojaResumo } from '~~/layers/lojas'
 import type { LojaDoMenu } from '~~/layers/conteudo'
 
@@ -31,6 +33,23 @@ const mensagemDeErroDaBusca = ref<string>()
 
 function aoBuscar(texto: string): void {
   mensagemDeErroDaBusca.value = buscarPorTexto(texto)
+}
+
+// T-1439 · REQ-14-09 (ADR 0015): o cabeçalho reflete quem está na conta. A pergunta é feita no
+// navegador, depois de montar, para o HTML das páginas com cache ser sempre o de visitante (nas
+// rotas da conta, o middleware já a respondeu no servidor).
+const conta = useSessao()
+const nomeNoCabecalho = computed(() =>
+  conta.cliente.value ? primeiroNome(conta.cliente.value.nome) : undefined,
+)
+onMounted(() => {
+  if (!conta.sessao.value) void conta.carregar()
+})
+const route = useRoute()
+const router = useRouter()
+async function sairDaConta(): Promise<void> {
+  const resultado = await conta.sair()
+  if (resultado.ok && route.path.startsWith(rotas.minhaConta())) await router.push(rotas.entrar())
 }
 
 // T-0611 · REQ-06-11, REQ-06-12, REQ-06-14, REQ-06-15: o carrinho entra só neste layout (o layout
@@ -66,6 +85,11 @@ function paraOMenu(loja: LojaResumo): LojaDoMenu {
 
 const { lojas } = useLojasDoSite()
 const lojasDoMenu = computed(() => lojas.value.map(paraOMenu))
+
+// T-1434: a nota do selo "Loja confiável" do rodapé. Mesma busca da faixa de avaliações (chave
+// fixa, só no navegador): não segura a página nem pede duas vezes.
+const { resumo: resumoDaLoja } = useResumoDaLoja()
+const notaDaLoja = computed(() => resumoDaLoja.value?.nota?.formatada)
 </script>
 
 <template>
@@ -74,6 +98,8 @@ const lojasDoMenu = computed(() => lojas.value.map(paraOMenu))
     :quantidade-no-carrinho="carrinho.quantidade.value"
     :lojas="lojasDoMenu"
     :mensagem-de-erro-da-busca="mensagemDeErroDaBusca"
+    :primeiro-nome-do-cliente="nomeNoCabecalho"
+    @sair="sairDaConta"
     @buscar="aoBuscar"
     @abrir-carrinho="carrinho.abrir()"
   />
@@ -81,7 +107,7 @@ const lojasDoMenu = computed(() => lojas.value.map(paraOMenu))
     <slot />
   </main>
   <slot name="faixa" />
-  <SiteRodape>
+  <SiteRodape :nota="notaDaLoja">
     <template #newsletter>
       <FormularioNewsletter />
     </template>

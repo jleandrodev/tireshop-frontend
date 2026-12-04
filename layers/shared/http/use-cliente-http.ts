@@ -15,14 +15,35 @@ export function useClienteHttp(): ClienteHttp {
   return cliente
 }
 
-// T-0205: uma `apiBase` relativa ("/api/mock") só funciona com `fetch` no navegador, que resolve
-// contra a própria origem — o `fetch` do servidor (SSR) não tem essa noção e falha como
-// `ErroDeRede` (achado só ao renderizar uma página de verdade: nenhum teste de unidade usava
-// fetch relativo dentro de um H3Event de prova). No servidor, prefixa com a origem da requisição
-// atual; uma `apiBase` já absoluta (a API de produção, fora do mock) nunca é tocada.
-function comOrigemNoServidor(apiBase: string, evento?: H3Event): string {
-  if (!evento || !apiBase.startsWith('/')) return apiBase
-  return `${getRequestURL(evento).origin}${apiBase}`
+// T-0205/T-1437: uma `apiBase` relativa ("/api/mock") só funciona com `fetch` no navegador, que
+// resolve contra a própria origem. No servidor (SSR), ela é atendida por dentro do Nitro
+// (`event.fetch`, que leva os cabeçalhos da requisição, o cookie inclusive): prefixar a origem
+// pedida quebrava quando ela não é alcançável de dentro do contêiner (porta publicada diferente,
+// proxy na frente), e a Home respondia 500. Uma `apiBase` absoluta (a API de verdade) usa o
+// `fetch` recebido, sem mudança. Sem `event.fetch` (fora do Nitro), vale o prefixo da origem.
+type EventoComFetch = H3Event & {
+  fetch?: (caminho: string, opcoes?: RequestInit) => Promise<Response>
+}
+
+function destinoDasChamadas(
+  apiBase: string,
+  fetchRecebido: typeof fetch,
+  evento?: EventoComFetch,
+): Pick<ConfiguracaoClienteHttp, 'apiBase' | 'fetch'> {
+  if (!evento || !apiBase.startsWith('/')) return { apiBase, fetch: fetchRecebido }
+  const interno = evento.fetch
+  if (!interno)
+    return { apiBase: `${getRequestURL(evento).origin}${apiBase}`, fetch: fetchRecebido }
+  return {
+    apiBase,
+    // Os cabeçalhos vão como objeto simples: o Nitro os junta aos da requisição por espalhamento,
+    // e um `Headers` se perderia nele.
+    fetch: (caminho, opcoes) =>
+      interno(String(caminho), {
+        ...opcoes,
+        headers: Object.fromEntries(new Headers(opcoes?.headers)),
+      }),
+  }
 }
 
 /** Extraído do plugin pra testar sem precisar simular SSR de verdade (o ambiente de teste do
@@ -35,9 +56,8 @@ export function montarConfiguracaoDoClienteHttp(opcoes: {
 }): ConfiguracaoClienteHttp {
   const cookie = opcoes.evento ? getRequestHeader(opcoes.evento, 'cookie') : undefined
   return {
-    apiBase: comOrigemNoServidor(opcoes.apiBase, opcoes.evento),
+    ...destinoDasChamadas(opcoes.apiBase, opcoes.fetch, opcoes.evento),
     tempoLimiteMs: opcoes.tempoLimiteMs,
     cabecalhos: cookie ? { cookie } : undefined,
-    fetch: opcoes.fetch,
   }
 }

@@ -2,11 +2,10 @@
 import type { LojaResumo } from '../../domain/loja-resumo'
 
 // T-1214 · REQ-12-04 (RNF-03, ADR 0012): "Onde estamos" no hub — os endereços das lojas, cada um
-// com "Abrir no Google Maps", e o mapa como capa (`CapaDeMapa` do kernel): nenhum `iframe` antes do
-// toque. `HubDeLojas` não tem campo de mapa: a busca "TireShop Autocenter" no Google Maps fica fixa
+// com "Abrir no Google Maps", e o mapa (`CapaDeMapa` do kernel): `iframe` com `loading="lazy"`
+// (T-1431). `HubDeLojas` não tem campo de mapa: a busca "TireShop Autocenter" no Google Maps fica fixa
 // aqui, como no protótipo (Pendências, "Mapa do hub").
 const MAPA_DO_HUB = 'https://www.google.com/maps?q=TireShop+Autocenter&output=embed'
-const BUSCA_NO_GOOGLE_MAPS = 'https://www.google.com/maps/search/TireShop+Autocenter'
 
 defineProps<{ lojas: readonly LojaResumo[] }>()
 </script>
@@ -26,7 +25,6 @@ defineProps<{ lojas: readonly LojaResumo[] }>()
       </div>
       <CapaDeMapa
         :url-de-incorporacao="MAPA_DO_HUB"
-        :url-do-google-maps="BUSCA_NO_GOOGLE_MAPS"
         titulo="Mapa das lojas TireShop no Google Maps"
       />
     </div>

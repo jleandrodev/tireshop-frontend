@@ -1,0 +1,40 @@
+/* ============================================================================
+   contato.css — a página /contato (T-1449, P25). Só var(--...).
+   ============================================================================ */
+.ts-fale__cabeca { display: grid; gap: var(--ts-s-2); margin-top: var(--ts-s-6); }
+.ts-fale__sobre { font-size: var(--ts-fs-xs); font-weight: var(--w-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ts-text-soft); }
+.ts-fale__cabeca h1 { max-width: 18ch; font-size: var(--ts-fs-3xl); font-weight: var(--w-black); letter-spacing: -0.03em; }
+
+.ts-fale__canais { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: var(--ts-s-4); margin-top: var(--ts-s-8); }
+.ts-canal { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; gap: var(--ts-s-2); padding: var(--ts-s-6); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-lg); }
+.ts-canal h2 { font-size: var(--ts-fs-sm); font-weight: var(--w-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ts-text-soft); }
+.ts-canal p { font-size: var(--ts-fs-sm); color: var(--ts-text); }
+.ts-canal .ts-canal__dado { font-size: var(--ts-fs-xl); font-weight: var(--w-black); color: var(--ts-ink); overflow-wrap: anywhere; }
+.ts-canal .ts-canal__dado--email { font-size: var(--ts-fs-md); }
+.ts-canal .ts-btn { margin-top: var(--ts-s-3); }
+.ts-canal--principal { border-color: var(--ts-ink); background: var(--ts-ink); border-bottom: 8px solid var(--ts-brand); }
+.ts-canal--principal h2 { color: var(--ts-brand); /* sobre preto */ }
+.ts-canal--principal p { color: var(--ts-on-ink-soft); }
+.ts-canal--principal .ts-canal__dado { font-size: var(--ts-fs-3xl); color: var(--ts-paper); }
+
+.ts-fale__grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: var(--ts-s-10); align-items: start; margin-top: var(--ts-s-10); }
+.ts-fale__formulario, .ts-fale__atalhos { display: grid; gap: var(--ts-s-5); }
+.ts-fale__formulario h2 { font-size: var(--ts-fs-2xl); }
+.ts-fale__atalhos h2 { font-size: var(--ts-fs-xl); }
+.ts-fale__atalhos ul { display: grid; gap: var(--ts-s-3); margin: 0; padding: 0; list-style: none; }
+.ts-fale__atalhos a { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--ts-s-4); align-items: center; padding: var(--ts-s-4); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-md); text-decoration: none; color: var(--ts-ink); }
+.ts-fale__atalhos a:hover { border-color: var(--ts-ink); background: var(--ts-surface); }
+.ts-fale__atalhos svg { grid-row: span 2; width: 28px; height: 28px; }
+.ts-fale__atalhos span { font-size: var(--ts-fs-sm); color: var(--ts-text-soft); }
+
+.ts-fale__lojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: var(--ts-s-4); margin: var(--ts-s-6) 0 var(--ts-s-5); padding: 0; list-style: none; }
+.ts-fale__lojas li { display: grid; }
+.ts-fale__lojas .ts-loja { background: var(--ts-paper); }
+.ts-fale__lojas + p .ts-link { display: inline-flex; align-items: center; min-height: var(--ts-tap); }
+.ts-fale__fim { margin-bottom: var(--ts-s-12); }
+
+@media (max-width: 899px) {
+  .ts-fale__canais, .ts-fale__grade { grid-template-columns: minmax(0, 1fr); }
+  .ts-fale__grade { gap: var(--ts-s-8); }
+  .ts-fale__lojas { grid-template-columns: minmax(0, 1fr); }
+}

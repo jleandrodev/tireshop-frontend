@@ -27,11 +27,11 @@ Este módulo não cria tela nova: a página de não encontrado e a de erro nasce
 | REQ-13-03 | Cada tipo de página emite o JSON-LD esperado, válido: `Product`, `BreadcrumbList`, `FAQPage` e `AutomotiveBusiness`, conforme a tabela da seção 4. | RNF-01 |
 | REQ-13-04 | Existe `sitemap.xml` com as páginas indexáveis conhecidas pelos contratos, gerado com `rotas.*`, e o `robots.txt` aponta para ele. | RNF-01 |
 | REQ-13-05 | Nenhuma página-modelo tem violação de WCAG 2.2 AA detectável pelo axe, em 1440 px e em 390 px. | RNF-02 |
-| REQ-13-06 | Todo componente interativo funciona só com o teclado, com foco visível e ordem lógica: link de pular, mega menu, menu do celular, busca, minicart, filtro de pneus, facetas e painel de filtros, galeria e giro 360°, guias, carrossel, acordeão, capa de vídeo e de mapa. | RNF-02 |
+| REQ-13-06 | Todo componente interativo funciona só com o teclado, com foco visível e ordem lógica: link de pular, mega menu, menu do celular, busca, minicart, filtro de pneus, facetas e painel de filtros, galeria e giro 360°, guias, carrossel, acordeão, capa de vídeo. | RNF-02 |
 | REQ-13-07 | O Lighthouse roda no CI em **modo aviso** para a Home, a listagem e o produto, com o orçamento de LCP até 2,5 s e CLS até 0,1. | RNF-03 |
-| REQ-13-08 | Em toda página-modelo: toda imagem tem `width`, `height` e `alt`; fora da primeira dobra, `loading="lazy"`; e não existe `iframe` antes de uma ação do usuário. | RNF-03, ADR 0012 |
+| REQ-13-08 | Em toda página-modelo: toda imagem tem `width`, `height` e `alt`; fora da primeira dobra, `loading="lazy"`; e não existe `iframe` antes de uma ação do usuário, fora o mapa das páginas de loja e do hub, que vem com `loading="lazy"` (revisto em 02/12/2026). | RNF-03, ADR 0012 |
 | REQ-13-09 | As páginas-modelo ficam dentro da tolerância na comparação visual com as capturas do protótipo, em 1440 px e em 390 px. | RNF-04, ADR 0006 |
-| REQ-13-10 | Endereço que não existe responde 404 com a página de não encontrado; erro inesperado responde 500 com a página de erro e "Tentar de novo". As duas têm um H1 e caminhos de saída. | RNF-06, ADR 0010 |
+| REQ-13-10 | Endereço que não existe responde 404 com a página de não encontrado (com o filtro de pneus e o blog desde a T-1436); erro inesperado responde 500 com a página de erro e "Tentar de novo". As duas têm um H1 e caminhos de saída. | RNF-06, ADR 0010 |
 | REQ-13-11 | Com um segundo servidor falso em outra porta e `NUXT_PUBLIC_API_BASE` apontando para ele, a **mesma** suíte e2e passa, sem alterar código, e o mock interno fica desligado. | RNF-05, ADR 0003, critério 5 do PRD |
 | REQ-13-12 | O teste de contrato cobre todos os adaptadores: cada fixture valida no schema Zod do adaptador e no `openapi.yaml`, e toda operação do OpenAPI tem fixture, schema Zod e rota de mock. | RNF-05, ADR 0004, critério 4 do PRD |
 | REQ-13-13 | A cobertura é de 90% ou mais em `domain/` e em `application/` de cada contexto, e o CI falha abaixo disso. | RNF-07 |
@@ -78,9 +78,9 @@ no checklist (REQ-13-15 e REQ-13-16).
 - **Então** cada passo acontece só com Tab, Enter, Espaço, setas e Esc, o foco está sempre visível, e ao fechar o minicart o foco volta ao botão Comprar
 
 **CA-13-07 · Nada de terceiros antes do toque**
-- **Dado** qualquer página-modelo recém-aberta
+- **Dado** qualquer página-modelo sem mapa, recém-aberta
 - **Quando** conto os `iframe` e os pedidos de rede para `youtube` e `google.com/maps`
-- **Então** os dois são zero
+- **Então** os dois são zero; nas páginas de loja e no hub, o único `iframe` é o do mapa, lazy
 
 **CA-13-08 · Fiel ao protótipo**
 - **Dado** a captura `loja-curitiba-computador.png` do protótipo
@@ -166,7 +166,7 @@ módulo em [docs/testing.md](../../docs/testing.md)).
 - O axe roda com as regras `wcag2a`, `wcag2aa`, `wcag21aa` e `wcag22aa`. Exceção só com regra, seletor e motivo escritos no arquivo do teste.
 - Alvos de toque de 44 px (24 px nos pontos de carrossel e nos links do mega menu no computador), como no `tools/hifi/verify.py`.
 - Lighthouse em modo aviso: o resultado aparece no CI e não bloqueia o merge. Bloquear é decisão do cliente, depois de medir contra o backend real.
-- Regressão visual compara com as capturas do protótipo (`entregaveis/alta-fidelidade/` do repositório de discovery), copiadas para `tests/visual/referencia/`. Diferenças de propósito ficam mascaradas e listadas: mapa (capa em vez de `iframe`), linha da data nas políticas, aviso de cookies.
+- Regressão visual compara com as capturas do protótipo (`entregaveis/alta-fidelidade/` do repositório de discovery), copiadas para `tests/visual/referencia/`. Diferenças de propósito ficam mascaradas e listadas: mapa (o protótipo foi capturado sem rede), linha da data nas políticas, aviso de cookies.
 - As páginas de não encontrado e de erro usam o layout do e-commerce. Quando o erro acontece em `/lojas/<slug>` com a loja carregada, vale o estado de erro do layout `loja`, sem cabeçalho do site.
 - Nenhuma página emite cor literal, e o verde de ação continua só em seguir, comprar e confirmar (lint de marca no projeto inteiro).
 

@@ -22,4 +22,5 @@ seção 10 do [PRD](prd.md)):
 - sitemap sem as páginas de produto (falta um endpoint para listá-las);
 - Lighthouse contra a API real e a decisão de tornar o orçamento bloqueante;
 - teste manual com leitor de tela (roteiro no [README](../README.md));
-- carrinho/checkout, conteúdo e artes que faltam (D12, D13).
+- URL do checkout, conteúdo e artes que faltam (D12, D13);
+- os contratos propostos de conta e contato (`/conta/**`, `POST /contato`, ADR 0015).

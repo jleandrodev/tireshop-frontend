@@ -1,25 +1,34 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { Cep } from '../../domain/cep'
-import type { TipoDeEntrega } from '../../domain/simulacao-de-frete'
+import type { ItemDaSimulacao } from '../../domain/portas'
+import type { SimulacaoDeFrete, TipoDeEntrega } from '../../domain/simulacao-de-frete'
 import { useEntrega } from '../composables/use-entrega'
 
-// T-0422 · REQ-04-09 (RNF-08, RT68): prazo e frete pelo CEP, para o produto e a quantidade que a
-// página escolheu. O campo mascara enquanto o cliente digita (`Cep.mascarar`); CEP incompleto
+// T-0422 · REQ-04-09 (RNF-08, RT68): prazo e frete pelo CEP, para os pneus que a página mandar —
+// um produto (página de produto) ou o carrinho inteiro (T-1443). O campo mascara enquanto o cliente digita (`Cep.mascarar`); CEP incompleto
 // mostra o erro, devolve o foco ao campo e não chama o caso de uso. O resultado é anunciado
 // (`role="status"`). O CEP só vive neste componente: nada vai para `localStorage`,
-// `sessionStorage` nem cookie. Mudar a quantidade depois de calcular limpa o resultado (o frete
-// era de outra quantidade). "Calcular" é o botão escuro (`ts-btn--ink`), não o verde de ação.
+// `sessionStorage` nem cookie. Mudar os itens depois de calcular limpa o resultado (o frete era
+// de outro pedido). "Calcular" é o botão escuro (`ts-btn--ink`), não o verde de ação.
 const props = withDefaults(
   defineProps<{
-    produtoId: string
-    quantidade: number
+    itens: readonly ItemDaSimulacao[]
+    /** Dito quando a API responde "a calcular" (no carrinho, "no carrinho" não faz sentido). */
+    textoACalcular?: string
     textoFreteGratis?: string
     hrefComoFunciona?: string
     hrefPrazoDeEntrega?: string
   }>(),
-  { textoFreteGratis: undefined, hrefComoFunciona: undefined, hrefPrazoDeEntrega: undefined },
+  {
+    textoACalcular: undefined,
+    textoFreteGratis: undefined,
+    hrefComoFunciona: undefined,
+    hrefPrazoDeEntrega: undefined,
+  },
 )
+
+const emit = defineEmits<{ calculado: [simulacao: SimulacaoDeFrete | null] }>()
 
 const { simularFrete } = useEntrega()
 
@@ -42,10 +51,11 @@ function limpar(): void {
   resultado.value = ''
   erroDoCampo.value = ''
   erroGeral.value = ''
+  emit('calculado', null)
 }
 
 watch(
-  () => props.quantidade,
+  () => props.itens.map((item) => `${item.produtoId}:${item.quantidade}`).join(),
   () => limpar(),
 )
 watch(tipo, () => limpar())
@@ -58,12 +68,12 @@ async function calcular(): Promise<void> {
   try {
     const simulacao = await simularFrete({
       cep: cep.value,
-      produtoId: props.produtoId,
-      quantidade: props.quantidade,
+      itens: props.itens,
       tipo: tipo.value,
     })
     if (simulacao.ok) {
-      resultado.value = simulacao.valor.resumo()
+      resultado.value = simulacao.valor.resumo(props.textoACalcular)
+      emit('calculado', simulacao.valor)
       return
     }
     const erro = simulacao.erro

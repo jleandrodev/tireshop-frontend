@@ -28,10 +28,11 @@ defineEmits<{ fechar: [] }>()
       </li>
     </ul>
     <div class="ts-mega__rodape">
-      <div class="ts-mega__grupo">
+      <p class="ts-mega__grupo">
+        <span>{{ lojas.length }} lojas, do Rio Grande do Sul a São Paulo</span>
         <NuxtLink :to="rotas.lojas()" @click="fechar">Ver todas as lojas</NuxtLink>
-        <a :href="linkDoWhatsapp(whatsapp)" @click="fechar">{{ telefone }}</a>
-      </div>
+        <a :href="linkDoWhatsapp(whatsapp)" @click="fechar">WhatsApp {{ telefone }}</a>
+      </p>
     </div>
   </MegaMenu>
 </template>

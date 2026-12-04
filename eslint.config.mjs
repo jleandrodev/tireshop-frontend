@@ -19,6 +19,7 @@ const CONTEXTOS = [
   'conteudo',
   'avaliacoes',
   'relacionamento',
+  'conta',
 ]
 
 // T-1212 · REQ-12-24 (ADR 0009, docs/domain/context-map.md): contexto que não pode depender de

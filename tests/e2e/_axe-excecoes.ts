@@ -22,6 +22,6 @@ export const FRAMES_DE_TERCEIROS: readonly { seletor: string; motivo: string }[]
   },
   {
     seletor: 'iframe[src*="google.com/maps"]',
-    motivo: 'mapa do Google (página de loja e hub), carregado só depois do toque',
+    motivo: 'mapa do Google (página de loja e hub), iframe lazy; conteúdo do Google',
   },
 ]

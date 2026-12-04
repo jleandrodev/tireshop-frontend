@@ -1,0 +1,17 @@
+// API pública do contexto "conta" (ADR 0002): o único caminho de import permitido de fora desta
+// layer (tests/infra/arquitetura.spec.ts reprova import de caminho interno).
+export * from './domain/cliente'
+export * from './domain/cpf'
+export * from './domain/endereco'
+export * from './domain/formularios'
+export * from './domain/pedido'
+export * from './domain/portas'
+export * from './application/autenticacao'
+export * from './application/meus-dados'
+export * from './application/meus-pedidos'
+export * from './application/__falsos__/conta-gateway-falso'
+export * from './adapters/http/conta.schema'
+export * from './adapters/http/conta.mapper'
+export * from './adapters/http/http-conta-gateway'
+export * from './ui/composables/use-conta'
+export * from './ui/composables/use-sessao'

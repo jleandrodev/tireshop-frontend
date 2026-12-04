@@ -6,8 +6,11 @@ import { PAGINAS_MODELO } from './_paginas-modelo'
 // dimensões e `alt`, `lazy` fora da primeira dobra, a imagem do LCP com prioridade, nada de
 // terceiros (iframe, YouTube, Google Maps) antes de uma ação, CLS até 0,1 e nenhum carrossel
 // andando sozinho.
+// T-1431 (ADR 0012, revisão): a exceção é o mapa — nas páginas de loja e no hub ele aparece
+// direto, como no protótipo, num `iframe` com `loading="lazy"`. Vídeo e o resto, como antes.
 
 const TERCEIROS = /youtube|ytimg|google\.com\/maps|gstatic/
+const PAGINAS_COM_MAPA = /^\/lojas(\/|$)/
 // Só pedidos que saem do próprio site contam (o ícone local `youtube.svg` não é terceiro).
 const ehDeTerceiro = (url: string) =>
   !['localhost', '127.0.0.1'].includes(new URL(url).hostname) && TERCEIROS.test(url)
@@ -111,19 +114,35 @@ for (const pagina of PAGINAS_MODELO) {
       }
     })
 
-    test('CA-13-07: nenhum iframe e nenhum pedido a terceiros ao abrir, nem depois de rolar até o fim', async ({
-      page,
-    }) => {
-      test.slow()
-      const pedidos = await abrirMedindo(page, pagina.caminho)
+    if (PAGINAS_COM_MAPA.test(pagina.caminho)) {
+      test('CA-13-07: o único iframe é o do mapa, lazy; nada do YouTube antes de uma ação', async ({
+        page,
+      }) => {
+        test.slow()
+        const pedidos = await abrirMedindo(page, pagina.caminho)
+        await carregarImagensPreguicosas(page)
 
-      await expect(page.locator('iframe')).toHaveCount(0)
-      await carregarImagensPreguicosas(page)
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-      await page.waitForTimeout(300)
-      await expect(page.locator('iframe')).toHaveCount(0)
-      expect(pedidos).toEqual([])
-    })
+        const iframes = page.locator('iframe')
+        await expect(iframes).toHaveCount(1)
+        await expect(iframes).toHaveAttribute('src', /^https:\/\/www\.google\.com\/maps/)
+        await expect(iframes).toHaveAttribute('loading', 'lazy')
+        expect(pedidos.filter((url) => /youtube|ytimg/.test(url))).toEqual([])
+      })
+    } else {
+      test('CA-13-07: nenhum iframe e nenhum pedido a terceiros ao abrir, nem depois de rolar até o fim', async ({
+        page,
+      }) => {
+        test.slow()
+        const pedidos = await abrirMedindo(page, pagina.caminho)
+
+        await expect(page.locator('iframe')).toHaveCount(0)
+        await carregarImagensPreguicosas(page)
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+        await page.waitForTimeout(300)
+        await expect(page.locator('iframe')).toHaveCount(0)
+        expect(pedidos).toEqual([])
+      })
+    }
 
     test('CLS da carga em até 0,1', async ({ page }) => {
       // Só contra o build (`pnpm test:e2e:producao`): no servidor de desenvolvimento o Vite troca

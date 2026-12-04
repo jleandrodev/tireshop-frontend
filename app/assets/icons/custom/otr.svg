@@ -1,0 +1,9 @@
+<!-- OTR: pá-carregadeira sobre pneus. Desenho próprio, preenchido, no grid dos departamentos. N1.AG para TireShop. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3.0 17a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0zM5.6 17a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"/>
+  <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M14.6 17a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0zM17.2 17a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"/>
+  <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M0 6.500H1.800L5.200 10.500Q5.600 11.100 5 11.600L3.800 12.600H0Z"/>
+  <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3.400 8.100L12 9.600V11.600L3.600 10.200Z"/>
+  <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M11.500 2.500H18.500V11H11.500ZM13.100 4.200V8.200H16.900V4.200Z"/>
+  <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M18.500 7H23Q23.800 7 23.800 7.800V14.200Q22.200 11.800 18.800 11.800Q15 11.800 13.900 15.500H12.100Q11.700 13.200 10.200 12.200V10H18.500Z"/>
+</svg>

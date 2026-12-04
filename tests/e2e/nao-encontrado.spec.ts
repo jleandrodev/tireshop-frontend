@@ -32,6 +32,56 @@ test.describe('página de não encontrado e de erro', () => {
     await expect(page.locator('a[href^="https://wa.me/"]').first()).toBeVisible()
   })
 
+  // T-1436 · REQ-14-06
+  test('os ícones existem na 404: o sprite está no documento', async ({ page }) => {
+    await page.goto('/nao-existe')
+
+    await expect(page.locator('symbol#i-whatsapp')).toHaveCount(1)
+    await expect(page.locator('symbol#i-instagram')).toHaveCount(1)
+  })
+
+  test('um 404 grande e decorativo, o botão, o filtro de pneus e o blog, nesta ordem', async ({
+    page,
+  }) => {
+    await page.goto('/nao-existe')
+    await page.waitForLoadState('networkidle')
+
+    await expect(page.locator('.ts-404__codigo')).toHaveText('404')
+    await expect(page.locator('.ts-404__codigo')).toHaveAttribute('aria-hidden', 'true')
+    const posicoes = []
+    for (const seletor of [
+      '.ts-404__codigo',
+      '.ts-404__topo .ts-btn',
+      '.ts-404 [data-filtro]',
+      '.ts-404 .ts-blog',
+    ]) {
+      const caixa = await page.locator(seletor).first().boundingBox()
+      posicoes.push(caixa!.y)
+    }
+    expect(posicoes).toEqual([...posicoes].sort((a, b) => a - b))
+  })
+
+  test('a busca feita na 404 leva à categoria e a página de erro some', async ({ page }) => {
+    await page.goto('/nao-existe')
+    await page.waitForLoadState('networkidle')
+    const filtro = page.locator('.ts-404 [data-filtro]')
+    for (const [campo, valor] of [
+      ['#m-largura', '225'],
+      ['#m-altura', '45'],
+      ['#m-aro', '17'],
+    ] as const) {
+      await expect(filtro.locator(campo)).toBeEnabled()
+      // Por valor: o campo vazio mostra o mesmo número como exemplo, numa opção desabilitada.
+      await filtro.locator(campo).selectOption({ value: valor })
+    }
+
+    await filtro.getByRole('button', { name: 'Buscar pneus' }).click()
+
+    await expect(page).toHaveURL(/\/c\/225-45-r17/)
+    await expect(page.locator('.ts-categoria h1')).toBeVisible()
+    await expect(page.locator('.ts-404')).toHaveCount(0)
+  })
+
   test('um erro 500 lançado por uma página de prova mostra "Algo deu errado" e responde 500', async ({
     page,
   }) => {

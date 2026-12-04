@@ -1,0 +1,6 @@
+{
+  "type": "https://api.tireshop.com.br/erros/nao-autenticado",
+  "title": "E-mail ou senha incorretos.",
+  "status": 401,
+  "detail": "Confira os dados e tente de novo."
+}

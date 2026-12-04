@@ -1,0 +1,62 @@
+/* ============================================================================
+   carrinho.css — a página /cart (T-1443..T-1445, P07). Só var(--...).
+   ============================================================================ */
+.ts-carrinho h1 { margin-top: var(--ts-s-4); font-size: var(--ts-fs-3xl); font-weight: var(--w-black); letter-spacing: -0.03em; }
+.ts-carrinho__lead { margin-top: var(--ts-s-1); color: var(--ts-text-soft); }
+.ts-etapas { display: flex; flex-wrap: wrap; gap: var(--ts-s-2) var(--ts-s-6); margin: var(--ts-s-5) 0 0; padding: 0; list-style: none; font-size: var(--ts-fs-sm); color: var(--ts-text-soft); }
+.ts-etapas li { display: flex; align-items: center; gap: var(--ts-s-2); }
+.ts-etapas__numero { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--ts-line-strong); border-radius: 50%; font-weight: var(--w-bold); }
+.ts-etapas [aria-current="step"] { font-weight: var(--w-bold); color: var(--ts-ink); }
+.ts-etapas [aria-current="step"] .ts-etapas__numero { border-color: var(--ts-brand); background: var(--ts-brand); color: var(--ts-on-brand); }
+
+.ts-carrinho__grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: var(--ts-s-8); align-items: start; margin-top: var(--ts-s-6); }
+.ts-carrinho__principal, .ts-carrinho__esqueletos { display: grid; gap: var(--ts-s-5); }
+.ts-carrinho__lateral { position: sticky; top: calc(var(--ts-s-12) * 3); align-self: start; }
+
+.ts-carrinho__itens { display: grid; gap: var(--ts-s-3); margin: 0; padding: 0; list-style: none; }
+.ts-carrinho__item { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; grid-template-areas: "foto dados subtotal" "foto acoes subtotal"; gap: var(--ts-s-3) var(--ts-s-5); padding: var(--ts-s-5); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-md); }
+.ts-carrinho__foto { grid-area: foto; width: 112px; height: 112px; object-fit: contain; }
+.ts-carrinho__dados { grid-area: dados; display: grid; gap: var(--ts-s-1); align-content: start; }
+.ts-carrinho__marca { font-size: var(--ts-fs-xs); font-weight: var(--w-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ts-text-soft); }
+.ts-carrinho__medida { font-size: var(--ts-fs-xl); font-weight: var(--w-black); color: var(--ts-ink); }
+.ts-carrinho__nome { font-size: var(--ts-fs-sm); font-weight: var(--w-medium); }
+.ts-carrinho__nome a { color: var(--ts-ink); text-decoration: underline; text-decoration-color: var(--ts-brand); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.ts-carrinho__unitario { font-size: var(--ts-fs-sm); color: var(--ts-text-soft); }
+.ts-carrinho__acoes { grid-area: acoes; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ts-s-4); }
+.ts-carrinho__remover { display: inline-flex; align-items: center; gap: var(--ts-s-2); min-height: var(--ts-tap); padding: 0 var(--ts-s-2); border: 0; background: none; font: inherit; font-size: var(--ts-fs-sm); font-weight: var(--w-bold); color: var(--ts-ink); text-decoration: underline; cursor: pointer; }
+.ts-carrinho__remover svg { width: 18px; height: 18px; }
+.ts-carrinho__subtotal { grid-area: subtotal; display: grid; justify-items: end; align-content: start; }
+.ts-carrinho__subtotal strong { font-size: var(--ts-fs-xl); color: var(--ts-ink); }
+.ts-carrinho__subtotal span { font-size: var(--ts-fs-xs); color: var(--ts-text-soft); }
+
+.ts-carrinho__frete { padding: var(--ts-s-5); border-radius: var(--ts-r-md); background: var(--ts-surface); }
+.ts-carrinho__frete .ts-cep { margin: 0; padding: 0; border: 0; }
+.ts-carrinho__frete .ts-cep__resultado:not(:empty) { background: var(--ts-paper); }
+.ts-carrinho__ajuda { display: flex; flex-wrap: wrap; gap: var(--ts-s-2) var(--ts-s-6); margin: 0; padding: 0; list-style: none; }
+.ts-carrinho__ajuda a { display: inline-flex; align-items: center; gap: var(--ts-s-2); min-height: var(--ts-tap); font-size: var(--ts-fs-sm); font-weight: var(--w-bold); color: var(--ts-ink); }
+.ts-carrinho__ajuda svg { width: 20px; height: 20px; }
+
+.ts-resumo { display: grid; gap: var(--ts-s-4); padding: var(--ts-s-6); border: 1px solid var(--ts-line-strong); border-top: 8px solid var(--ts-brand); border-radius: var(--ts-r-lg); background: var(--ts-paper); }
+.ts-resumo h2 { font-size: var(--ts-fs-xl); }
+.ts-resumo__valores { display: grid; gap: var(--ts-s-3); }
+.ts-resumo__valores--desatualizados { opacity: 0.5; }
+.ts-resumo dl { display: grid; margin: 0; }
+.ts-resumo dl > div { display: flex; justify-content: space-between; gap: var(--ts-s-4); padding: var(--ts-s-3) 0; border-bottom: 1px solid var(--ts-line); }
+.ts-resumo dd { display: grid; justify-items: end; margin: 0; text-align: right; color: var(--ts-ink); }
+.ts-resumo dd span { font-size: var(--ts-fs-xs); color: var(--ts-text-soft); }
+.ts-resumo__total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--ts-s-2); font-weight: var(--w-bold); color: var(--ts-ink); }
+.ts-resumo__total strong { font-size: var(--ts-fs-3xl); font-weight: var(--w-black); letter-spacing: -0.02em; }
+.ts-resumo__parcelado { font-size: var(--ts-fs-sm); color: var(--ts-text); }
+.ts-resumo__aviso { padding: var(--ts-s-3) var(--ts-s-4); border-left: 4px solid var(--ts-brand); border-radius: var(--ts-r-sm); background: var(--ts-brand-wash); font-size: var(--ts-fs-sm); color: var(--ts-ink); }
+
+.ts-carrinho__erro { margin-top: var(--ts-s-4); padding: var(--ts-s-3) var(--ts-s-4); border-left: 4px solid var(--ts-ink); background: var(--ts-surface); color: var(--ts-ink); }
+.ts-carrinho__vazio, .ts-carrinho__falha { display: grid; justify-items: center; gap: var(--ts-s-4); margin: var(--ts-s-6) 0; padding: var(--ts-s-10) var(--ts-s-5); border: 2px dashed var(--ts-line-strong); border-radius: var(--ts-r-lg); text-align: center; }
+
+@media (max-width: 899px) {
+  .ts-carrinho__grade { grid-template-columns: minmax(0, 1fr); gap: var(--ts-s-5); }
+  .ts-carrinho__lateral { position: static; }
+  .ts-etapas { gap: var(--ts-s-2) var(--ts-s-3); font-size: var(--ts-fs-xs); }
+  .ts-carrinho__item { grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "foto dados" "acoes acoes" "subtotal subtotal"; gap: var(--ts-s-3); padding: var(--ts-s-4); }
+  .ts-carrinho__foto { width: 72px; height: 72px; }
+  .ts-carrinho__subtotal { display: flex; justify-content: flex-end; align-items: baseline; gap: var(--ts-s-2); }
+}

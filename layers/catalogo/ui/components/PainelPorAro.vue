@@ -85,6 +85,7 @@ function enviar(): void {
       </div>
     </fieldset>
     <p class="ts-aviso">
+      <Icone nome="info" />
       Um mesmo aro tem dezenas de medidas. Por isso, depois do aro, escolha a largura e a altura.
     </p>
     <div class="ts-filtro__acoes">

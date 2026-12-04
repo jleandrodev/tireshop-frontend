@@ -122,6 +122,11 @@ describe('compose.yaml: o serviço app-prod', () => {
 })
 
 describe('scripts/fumaca-imagem.sh: prova o CA-13-13', () => {
+  // T-1437 · REQ-14-07
+  test('pede a Home do mock interno por um Host que o contêiner não alcança', () => {
+    expect(fumaca).toMatch(/host: 'loja\.invalid:3001'/)
+  })
+
   test('é sh POSIX e para no primeiro erro', () => {
     expect(fumaca.split('\n')[0]).toBe('#!/usr/bin/env sh')
     expect(fumaca).toMatch(/^set -eu$/m)

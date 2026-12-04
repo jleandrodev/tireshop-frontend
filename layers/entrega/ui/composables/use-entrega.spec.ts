@@ -7,7 +7,11 @@ import { SIMBOLO_FRETE_GATEWAY, useEntrega } from './use-entrega'
 
 // T-0416 · REQ-04-09 (ADR 0002, ADR 0007): `useEntrega()` usa o `FreteGateway` injetado.
 
-const ENTRADA = { cep: '80010000', produtoId: '3084', quantidade: 4, tipo: 'endereco' as const }
+const ENTRADA = {
+  cep: '80010000',
+  itens: [{ produtoId: '3084', quantidade: 4 }],
+  tipo: 'endereco' as const,
+}
 
 function montar(gateway: ReturnType<typeof criarFreteGatewayFalso>) {
   const ComponenteDeProva = defineComponent({

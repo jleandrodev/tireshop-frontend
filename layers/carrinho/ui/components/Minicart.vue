@@ -107,7 +107,13 @@ async function aoRemover(produtoId: string): Promise<void> {
         <p class="ts-minicart__frete">
           O frete e o prazo de entrega são calculados pelo CEP, no carrinho.
         </p>
-        <a class="ts-btn ts-btn--acao ts-btn--block" :href="urlDoCarrinho">Ir para o carrinho</a>
+        <NuxtLink
+          class="ts-btn ts-btn--acao ts-btn--block"
+          :to="urlDoCarrinho"
+          @click="emit('fechar')"
+        >
+          Ir para o carrinho
+        </NuxtLink>
         <button type="button" class="ts-btn ts-btn--outline ts-btn--block" @click="emit('fechar')">
           Continuar comprando
         </button>

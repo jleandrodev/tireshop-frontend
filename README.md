@@ -32,7 +32,8 @@ Todas têm padrão ([.env.example](.env.example)) e são lidas na partida, sem n
 | `NUXT_PUBLIC_API_TEMPO_LIMITE_MS` | `8000` | Tempo limite do cliente HTTP, em milissegundos |
 | `NUXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Origem usada na canônica, no JSON-LD, no sitemap e no `robots.txt` |
 | `NUXT_PUBLIC_INDEXAVEL` | `false` | `true` só em produção: libera a indexação |
-| `NUXT_PUBLIC_URL_DO_CARRINHO` | `/carrinho` | Página do carrinho/checkout, que é do cliente |
+| `NUXT_PUBLIC_URL_DO_CARRINHO` | `/cart` | Destino de "Ir para o carrinho" no minicart |
+| `NUXT_PUBLIC_URL_DO_CHECKOUT` | vazio | Destino de "Finalizar compra" (checkout fora deste repositório) |
 
 ## Como testar
 
@@ -81,9 +82,9 @@ docker compose --profile prod up --build app-prod
 1. Implemente o contrato de [docs/api/](docs/api/README.md) ([openapi.yaml](docs/api/openapi.yaml)).
 2. Suba a aplicação com `NUXT_PUBLIC_API_BASE=https://sua-api/v1`. Nenhum código muda.
 3. **CORS** (API em outro domínio): `Access-Control-Allow-Origin` com a origem exata do site (não
-   `*`), `Access-Control-Allow-Credentials: true`, métodos `GET, POST, PATCH, DELETE, OPTIONS` e
-   cabeçalhos `content-type, accept`. O carrinho usa cookie de sessão (`HttpOnly`, e
-   `SameSite=None; Secure` se os domínios forem de sites diferentes).
+   `*`), `Access-Control-Allow-Credentials: true`, métodos `GET, POST, PUT, PATCH, DELETE, OPTIONS`
+   e cabeçalhos `content-type, accept`. O carrinho e a conta usam cookie de sessão (`HttpOnly`, e
+   `SameSite=None; Secure` se os domínios forem de sites diferentes; a conta é uma proposta, ADR 0015).
 4. **Cache:** mande `Cache-Control` e, se possível, `ETag`, com os tempos sugeridos em
    [docs/api/README.md](docs/api/README.md).
 5. **Não vai para produção:** as rotas de mock (`/api/mock/**`) respondem 404 quando a API é externa;

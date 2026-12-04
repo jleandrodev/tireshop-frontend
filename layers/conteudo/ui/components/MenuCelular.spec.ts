@@ -58,7 +58,7 @@ describe('MenuCelular', () => {
   test('os itens do menu principal aparecem na ordem recebida, cada um com a seta à direita', async () => {
     const wrapper = await montar()
 
-    const itens = wrapper.findAll('.ts-menu__lista > li > a')
+    const itens = wrapper.findAll('.ts-menu__lista:not(.ts-menu__lista--conta) > li > a')
     expect(itens.map((item) => item.text().replace(/\s+/g, ' ').trim())).toEqual(
       navegacao.menu.map((item) => item.rotulo),
     )
@@ -83,6 +83,17 @@ describe('MenuCelular', () => {
     const conta = wrapper.get('.ts-menu__lista--conta')
     expect(conta.text()).toContain('Entrar ou criar conta')
     expect(conta.find('svg').exists()).toBe(true)
+  })
+
+  test('"Entrar ou criar conta" leva ao login; com alguém na conta, vira conta e "Sair" (T-1439)', async () => {
+    const wrapper = await montar()
+    expect(wrapper.get('.ts-menu__lista--conta a').attributes('href')).toBe('/entrar')
+
+    await wrapper.setProps({ primeiroNomeDoCliente: 'Marina' })
+
+    expect(wrapper.get('.ts-menu__lista--conta a').attributes('href')).toBe('/minha-conta')
+    await wrapper.get('.ts-menu__lista--conta button').trigger('click')
+    expect(wrapper.emitted('sair')).toHaveLength(1)
   })
 
   test('o pé tem o botão "WhatsApp (41) 3317-2251" e o horário de atendimento', async () => {

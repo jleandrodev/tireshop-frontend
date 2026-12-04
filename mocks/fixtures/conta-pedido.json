@@ -1,0 +1,105 @@
+{
+  "numero": "TS-100377",
+  "feitoEm": "2026-11-27",
+  "situacao": "em_transporte",
+  "total": {
+    "centavos": 201020,
+    "moeda": "BRL"
+  },
+  "itens": [
+    {
+      "produtoId": "3084",
+      "slug": "pneu-hankook-ventus-prime-2-k115-225-45-r17-91v-pneu-original-hyundai-i30-e-vw-golf",
+      "nome": "Pneu Hankook Ventus Prime 2 K115 225/45 R17 91V (Pneu Original Hyundai i30 e VW Golf)",
+      "medida": "225/45 R17",
+      "imagem": {
+        "src": "/img/produtos/3084-320.webp",
+        "largura": 320,
+        "altura": 284,
+        "alt": "Pneu Hankook Ventus Prime 2 K115 225/45 R17 91V (Pneu Original Hyundai i30 e VW Golf)"
+      },
+      "quantidade": 4,
+      "subtotal": {
+        "centavos": 201020,
+        "moeda": "BRL"
+      }
+    }
+  ],
+  "previsaoDeEntrega": "2026-12-04",
+  "entregueEm": null,
+  "documentos": [
+    {
+      "tipo": "nota_fiscal",
+      "url": "/demo/documento-de-demonstracao.pdf"
+    },
+    {
+      "tipo": "termo_garantia",
+      "url": null
+    }
+  ],
+  "etapas": [
+    {
+      "titulo": "Pedido recebido",
+      "descricao": "Recebemos o seu pedido.",
+      "data": "2026-11-27",
+      "concluida": true
+    },
+    {
+      "titulo": "Pagamento confirmado",
+      "descricao": "O pagamento foi aprovado.",
+      "data": "2026-11-27",
+      "concluida": true
+    },
+    {
+      "titulo": "Em separação",
+      "descricao": "Os pneus estão sendo separados.",
+      "data": "2026-11-28",
+      "concluida": true
+    },
+    {
+      "titulo": "Em transporte",
+      "descricao": "A transportadora está a caminho.",
+      "data": "2026-12-01",
+      "concluida": true
+    },
+    {
+      "titulo": "Entregue",
+      "descricao": "Pedido entregue.",
+      "data": null,
+      "concluida": false
+    }
+  ],
+  "rastreio": {
+    "transportadora": "Transportadora Exemplo",
+    "codigo": "DEMO-5530-1187",
+    "url": null
+  },
+  "entrega": {
+    "tipo": "endereco",
+    "nome": "Marina Exemplo",
+    "linhas": [
+      "Rua das Araucárias, 120, ap. 42",
+      "Centro · Curitiba/PR · CEP 80010-000"
+    ]
+  },
+  "pagamento": {
+    "forma": "Pix",
+    "detalhe": "à vista, com desconto no preço",
+    "produtos": {
+      "centavos": 201020,
+      "moeda": "BRL"
+    },
+    "frete": {
+      "centavos": 0,
+      "moeda": "BRL"
+    },
+    "desconto": {
+      "centavos": 0,
+      "moeda": "BRL"
+    },
+    "total": {
+      "centavos": 201020,
+      "moeda": "BRL"
+    }
+  }
+}

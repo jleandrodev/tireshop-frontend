@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { classificarHref, linkDoWhatsapp } from '#layers/shared'
+import { classificarHref, linkDoWhatsapp, rotas } from '#layers/shared'
 import { linksVisiveis, temAros, type Departamento, type Link } from '../../domain/navegacao'
 import { iconeDoDepartamento } from '../icone-do-departamento'
 
 // T-0209 · REQ-02-09 (RF-01, RNF-02): a gaveta do celular — Departamentos e cada departamento em
 // acordeão (`<details>`, como o `MegaMenu` do computador); Lojas e Marcas, aqui, são links
-// simples (fora do escopo um painel próprio no celular). "Entrar" ainda não tem destino (login
-// fora do escopo, ver Pendências de specs/02-conteudo-navegacao/tasks.md).
+// simples (fora do escopo um painel próprio no celular).
+// T-1439 · REQ-14-09: a lista de conta leva ao login; com alguém na conta, à conta e a "Sair".
 defineProps<{
   aberto: boolean
   departamentos: readonly Departamento[]
@@ -15,12 +15,20 @@ defineProps<{
   telefone: string
   whatsapp: string
   atendimento: string
+  extras?: readonly Link[]
+  primeiroNomeDoCliente?: string
 }>()
-const emit = defineEmits<{ fechar: [] }>()
+const emit = defineEmits<{ fechar: []; sair: [] }>()
+
+function sair(): void {
+  emit('sair')
+  emit('fechar')
+}
 </script>
 
 <template>
   <Dialogo
+    class="ts-menu"
     :aberto="aberto"
     rotulo="Menu"
     rotulo-fechar="Fechar o menu"
@@ -28,13 +36,18 @@ const emit = defineEmits<{ fechar: [] }>()
     :fechar-acima-de="900"
     @fechar="emit('fechar')"
   >
-    <nav>
+    <template #marca>
+      <span class="ts-menu__logo"
+        ><img src="/img/logo-tireshop.svg" width="147" height="40" alt="TireShop"
+      /></span>
+    </template>
+    <nav aria-label="Principal no celular">
       <ul class="ts-menu__lista">
         <li>
           <details class="ts-menu__grupo">
             <summary>
               Departamentos
-              <Icone nome="chevron-right" />
+              <Icone nome="chevron-down" />
             </summary>
             <ul class="ts-menu__sublista">
               <li v-for="departamento in departamentos" :key="departamento.slug">
@@ -42,7 +55,7 @@ const emit = defineEmits<{ fechar: [] }>()
                   <summary>
                     <Icone class="ts-menu__icone" :nome="iconeDoDepartamento(departamento.icone)" />
                     {{ departamento.nome }}
-                    <Icone nome="chevron-right" />
+                    <Icone nome="chevron-down" />
                   </summary>
                   <ul v-if="temAros(departamento)" class="ts-menu__aros">
                     <li>
@@ -85,6 +98,26 @@ const emit = defineEmits<{ fechar: [] }>()
                   <p v-else class="ts-menu__aviso">{{ departamento.resumoAros }}</p>
                 </details>
               </li>
+              <li v-for="extra in linksVisiveis(extras ?? [])" :key="extra.rotulo">
+                <NuxtLink
+                  v-if="classificarHref(extra.href) === 'interno'"
+                  :to="extra.href"
+                  class="ts-menu__link"
+                  @click="emit('fechar')"
+                >
+                  {{ extra.rotulo }}
+                </NuxtLink>
+                <a
+                  v-else
+                  :href="extra.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ts-menu__link"
+                  @click="emit('fechar')"
+                >
+                  {{ extra.rotulo }}
+                </a>
+              </li>
             </ul>
           </details>
         </li>
@@ -113,7 +146,7 @@ const emit = defineEmits<{ fechar: [] }>()
       <details class="ts-menu__grupo">
         <summary>
           Ajuda para escolher
-          <Icone nome="chevron-right" />
+          <Icone nome="chevron-down" />
         </summary>
         <ul class="ts-menu__sublista">
           <li v-for="link in linksVisiveis(ajuda)" :key="link.rotulo">
@@ -140,16 +173,34 @@ const emit = defineEmits<{ fechar: [] }>()
       </details>
 
       <ul class="ts-menu__lista ts-menu__lista--conta">
-        <li>
-          <button type="button" @click="emit('fechar')">
+        <template v-if="primeiroNomeDoCliente">
+          <li>
+            <NuxtLink :to="rotas.minhaConta()" @click="emit('fechar')">
+              <Icone nome="user" />
+              Minha conta ({{ primeiroNomeDoCliente }})
+            </NuxtLink>
+          </li>
+          <li>
+            <button type="button" @click="sair">
+              <Icone nome="lock" />
+              Sair
+            </button>
+          </li>
+        </template>
+        <li v-else>
+          <NuxtLink :to="rotas.entrar()" @click="emit('fechar')">
             <Icone nome="user" />
             Entrar ou criar conta
-          </button>
+          </NuxtLink>
         </li>
       </ul>
     </nav>
     <div class="ts-menu__rodape">
-      <a :href="linkDoWhatsapp(whatsapp)" @click="emit('fechar')">
+      <a
+        class="ts-btn ts-btn--whatsapp ts-btn--block"
+        :href="linkDoWhatsapp(whatsapp)"
+        @click="emit('fechar')"
+      >
         <Icone nome="whatsapp" />
         WhatsApp {{ telefone }}
       </a>

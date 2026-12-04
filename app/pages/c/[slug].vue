@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import '~/assets/css/catalogo.css'
-import { Slug, useMetadados, useOrigemDoSite } from '~~/layers/shared'
+import { HtmlSeguro, Slug, useMetadados, useOrigemDoSite } from '~~/layers/shared'
+import { iconeDoDepartamento, linkDoWhatsapp, useNavegacao } from '~~/layers/conteudo'
 import {
   abaInicialDaBusca,
   filtroInicial,
@@ -20,6 +21,9 @@ import { useCarrinho } from '~~/layers/carrinho'
 const route = useRoute()
 const parametro = route.params.slug as string
 
+// T-1432: antes de qualquer `await`, para reaproveitar a busca de `/navegacao` do layout (o mesmo
+// cuidado da Home).
+const { navegacao } = useNavegacao()
 const { obterCategoria } = useCatalogo()
 
 const { data: categoria } = await useAsyncData<Categoria | null>(
@@ -67,6 +71,19 @@ function comprarPorId(id: string): void {
   if (produto) void comprar(produto)
 }
 
+// T-1432 · REQ-14-02 (REQ-03-13): o ícone do H1 e o FAQ da categoria, com o WhatsApp ao lado
+// (como no protótipo). Resposta com HTML fora da lista branca não entra na tela.
+const iconeDaCategoria = categoriaResolvida.departamento
+  ? iconeDoDepartamento(categoriaResolvida.departamento.icone)
+  : undefined
+const perguntas = categoriaResolvida.faq.flatMap((item, indice) => {
+  const resposta = HtmlSeguro.criar(item.respostaHtml)
+  return resposta.ok
+    ? [{ id: `r${indice + 1}`, pergunta: item.pergunta, resposta: resposta.valor }]
+    : []
+})
+const contato = computed(() => navegacao.value?.contato ?? null)
+
 function hrefDaPagina(pagina: number): string {
   return `?${criterio.value.irParaPagina(pagina).paraQuery().toString()}`
 }
@@ -93,83 +110,106 @@ useMetadados(() => metadados.value)
 </script>
 
 <template>
-  <div class="ts-container ts-pagina ts-categoria">
-    <TopoCategoria
-      :categoria="categoriaResolvida"
-      :total="lista?.paginacao.total ?? 0"
-      :pagina="lista?.paginacao.pagina ?? 1"
-      :total-paginas="lista?.paginacao.totalPaginas ?? 1"
-    />
-    <div class="ts-categoria__hero">
-      <div class="ts-categoria__filtro">
-        <FiltroPneus
-          :opcoes="opcoesDeMedida"
-          :estado="estadoDaBusca"
-          :veiculos="veiculos"
-          :estado-de-veiculos="estadoDeVeiculos"
-          :inicial="inicialDaBusca"
-          :aba-inicial="abaInicial"
-          @buscar="buscarPneu"
-          @tentar-de-novo="tentarDeNovoDaBusca"
-          @carregar-veiculos="carregarVeiculos"
-        />
+  <div>
+    <div class="ts-container ts-pagina ts-categoria">
+      <TopoCategoria
+        :categoria="categoriaResolvida"
+        :total="lista?.paginacao.total ?? 0"
+        :pagina="lista?.paginacao.pagina ?? 1"
+        :total-paginas="lista?.paginacao.totalPaginas ?? 1"
+        :icone="iconeDaCategoria"
+      />
+      <div class="ts-categoria__hero">
+        <ArteCategoria v-if="categoriaResolvida.arte" :arte="categoriaResolvida.arte" />
+        <div class="ts-categoria__filtro">
+          <FiltroPneus
+            :opcoes="opcoesDeMedida"
+            :estado="estadoDaBusca"
+            :veiculos="veiculos"
+            :estado-de-veiculos="estadoDeVeiculos"
+            :inicial="inicialDaBusca"
+            :aba-inicial="abaInicial"
+            @buscar="buscarPneu"
+            @tentar-de-novo="tentarDeNovoDaBusca"
+            @carregar-veiculos="carregarVeiculos"
+          />
+        </div>
       </div>
-    </div>
-    <div class="ts-categoria__layout">
-      <aside class="ts-categoria__lateral" aria-label="Filtros">
-        <FacetasListagem
-          :facetas="lista?.facetas ?? []"
-          :criterio="criterio"
-          @alternar="alternar"
-          @limpar="limpar"
-        />
-      </aside>
-      <div class="ts-categoria__principal">
-        <OrdenacaoListagem
-          v-if="lista"
-          :ordenacoes="lista.ordenacoes"
-          :ordem-atual="criterio.ordem"
-          @ordenar="ordenar"
-        />
-        <VitrineProdutos
-          :estado="estado"
-          :lista="lista"
-          :erro="erro"
-          @comprar="comprarPorId"
-          @tentar="tentarDeNovo"
-          @limpar="limpar"
-        />
-        <Paginacao
-          v-if="estado === 'sucesso' && lista"
-          :pagina-atual="lista.paginacao.pagina"
-          :total-paginas="lista.paginacao.totalPaginas"
-          :href="hrefDaPagina"
-          @ir="irParaPagina"
-        />
+      <div class="ts-categoria__layout">
+        <aside class="ts-categoria__lateral" aria-label="Filtros">
+          <FacetasListagem
+            :facetas="lista?.facetas ?? []"
+            :criterio="criterio"
+            @alternar="alternar"
+            @limpar="limpar"
+          />
+        </aside>
+        <div class="ts-categoria__principal">
+          <OrdenacaoListagem
+            v-if="lista"
+            :ordenacoes="lista.ordenacoes"
+            :ordem-atual="criterio.ordem"
+            @ordenar="ordenar"
+          />
+          <VitrineProdutos
+            :estado="estado"
+            :lista="lista"
+            :erro="erro"
+            @comprar="comprarPorId"
+            @tentar="tentarDeNovo"
+            @limpar="limpar"
+          />
+          <Paginacao
+            v-if="estado === 'sucesso' && lista"
+            :pagina-atual="lista.paginacao.pagina"
+            :total-paginas="lista.paginacao.totalPaginas"
+            :href="hrefDaPagina"
+            @ir="irParaPagina"
+          />
+        </div>
       </div>
+      <BarraFiltrosCelular
+        :numero-de-filtros="criterio.facetas.size"
+        @abrir-filtros="abrirFiltros"
+        @abrir-ordenacao="abrirOrdenacao"
+      />
+      <PainelFiltrosCelular
+        :aberto="painelAberto"
+        :facetas="lista?.facetas ?? []"
+        :criterio="criterio"
+        :ordenacoes="lista?.ordenacoes ?? []"
+        :total="lista?.paginacao.total ?? 0"
+        :foco="focoNoPainel"
+        @fechar="painelAberto = false"
+        @alternar="alternar"
+        @ordenar="ordenar"
+        @limpar="limpar"
+      />
     </div>
-    <BarraFiltrosCelular
-      :numero-de-filtros="criterio.facetas.size"
-      @abrir-filtros="abrirFiltros"
-      @abrir-ordenacao="abrirOrdenacao"
-    />
-    <PainelFiltrosCelular
-      :aberto="painelAberto"
-      :facetas="lista?.facetas ?? []"
-      :criterio="criterio"
-      :ordenacoes="lista?.ordenacoes ?? []"
-      :total="lista?.paginacao.total ?? 0"
-      :foco="focoNoPainel"
-      @fechar="painelAberto = false"
-      @alternar="alternar"
-      @ordenar="ordenar"
-      @limpar="limpar"
-    />
-    <TextoDeApoio
+    <section
       v-if="categoriaResolvida.textoApoio"
-      :titulo="categoriaResolvida.textoApoio.titulo ?? categoriaResolvida.titulo"
-      nivel-titulo="h2"
-      :corpo="categoriaResolvida.textoApoio.html"
-    />
+      class="ts-secao ts-secao--cinza"
+      aria-label="O que saber antes de comprar"
+    >
+      <div class="ts-container">
+        <TextoDeApoio
+          :titulo="categoriaResolvida.textoApoio.titulo ?? categoriaResolvida.titulo"
+          nivel-titulo="h2"
+          :corpo="categoriaResolvida.textoApoio.html"
+        />
+      </div>
+    </section>
+    <section v-if="perguntas.length" id="faq" class="ts-secao" aria-labelledby="t-faq">
+      <div class="ts-container ts-faq-grade">
+        <div class="ts-faq-grade__lado">
+          <h2 id="t-faq" class="ts-secao__titulo">Perguntas frequentes</h2>
+          <p>Não achou a resposta? Fale com a gente pelo WhatsApp.</p>
+          <a v-if="contato" class="ts-btn ts-btn--whatsapp" :href="linkDoWhatsapp(contato)"
+            ><Icone nome="whatsapp" />{{ contato.telefone }}</a
+          >
+        </div>
+        <Acordeao :itens="perguntas" prefixo-id="faq" />
+      </div>
+    </section>
   </div>
 </template>

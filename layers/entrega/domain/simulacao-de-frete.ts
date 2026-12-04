@@ -27,15 +27,15 @@ export class SimulacaoDeFrete {
     return new SimulacaoDeFrete(dados.prazo, dados.frete, dados.tipo, dados.mensagem)
   }
 
-  textoDoFrete(): string {
+  textoDoFrete(textoACalcular = 'Frete calculado no carrinho'): string {
     if (this.frete === 'gratis') return 'Frete grátis'
-    if (this.frete === 'a_calcular') return 'Frete calculado no carrinho'
+    if (this.frete === 'a_calcular') return textoACalcular
     return this.frete.formatar()
   }
 
   /** "Chega em 2 a 4 dias úteis · Frete grátis" (na oficina: "… na oficina conveniada · …"). */
-  resumo(): string {
+  resumo(textoACalcular?: string): string {
     const onde = this.tipo === 'oficina' ? ' na oficina conveniada' : ''
-    return `${this.prazo.texto()}${onde} · ${this.textoDoFrete()}`
+    return `${this.prazo.texto()}${onde} · ${this.textoDoFrete(textoACalcular)}`
   }
 }

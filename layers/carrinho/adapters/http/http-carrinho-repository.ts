@@ -1,4 +1,10 @@
-import { falha, type ClienteHttp, type ErroDoKernel, type Result } from '#layers/shared'
+import {
+  erroDeContrato,
+  falha,
+  type ClienteHttp,
+  type ErroDoKernel,
+  type Result,
+} from '#layers/shared'
 import { paraCarrinho } from './carrinho.mapper'
 import { CarrinhoSchema, type CarrinhoDTO } from './carrinho.schema'
 import type { Carrinho } from '../../domain/carrinho'
@@ -11,6 +17,10 @@ import type { CarrinhoRepository, ErroDeCarrinho } from '../../domain/portas'
 // (`QuantidadeInvalida`/`ProdutoIndisponivel`), com a mensagem que a API mandou pro campo — outro
 // campo, ou nenhum, fica como `ErroDeValidacao` genérico.
 function paraErroDeCarrinho(erro: ErroDoKernel): ErroDeCarrinho {
+  // T-1439: o carrinho é de visitante; um 401 aqui é a API fora do contrato.
+  if (erro.tipo === 'NaoAutorizado') {
+    return erroDeContrato('/carrinho', '', 'resposta inesperada do servidor: NaoAutorizado')
+  }
   if (erro.tipo !== 'ErroDeValidacao') return erro
 
   const campo = erro.campos.find((c) => c.campo === 'quantidade' || c.campo === 'produtoId')

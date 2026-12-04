@@ -44,6 +44,12 @@ Telas (cada uma corresponde a um template do protótipo):
 | 6 | Sobre nós | `sobre-nos.html` | 11-institucional |
 | 7 | Lojas físicas (hub) | `lojas.html` | 12-lojas |
 | 8 | Página de loja, independente do e-commerce | `loja-*.html` | 12-lojas |
+| 9 | Carrinho (`/cart`) | sem protótipo (wireframe P07) | 14-qa |
+| 10 | Contato (`/contato`) | sem protótipo (P25) | 14-qa |
+| 11 | Entrar, recuperar senha e área da conta: visão geral, pedidos, detalhe, dados e endereços | sem protótipo (P10 a P14) | 14-qa |
+
+As telas 9 a 11 entraram nos ajustes de QA de 02/12/2026. Os contratos de conta e de contato são
+**propostas** ao backend.
 
 Componentes globais: cabeçalho com busca por medida, mega menu de departamentos com aros, menus de lojas
 e de marcas, menu do celular, rodapé, minicart, aviso de cookies, botão flutuante do WhatsApp, filtro
@@ -53,8 +59,9 @@ de pneus (completo e compacto), card de produto, faixa de avaliações.
 
 Ficam fora desta entrega. Onde existe um contrato previsto, ele está indicado em `docs/api/`, sem tela:
 
-- Checkout, pagamento e confirmação de pedido.
-- Login, cadastro, Meus Pedidos e área do cliente.
+- Checkout, pagamento e confirmação de pedido ("Finalizar compra" leva a uma URL configurável).
+- Pela área da conta: cancelar ou trocar pedido, excluir a conta e redefinir a senha pelo link do
+  e-mail.
 - Blog (a Home só lista os três artigos mais recentes, com link para o blog atual).
 - Calculadora de pneus e "Medida dos pneus" (links para as páginas atuais).
 - Painel administrativo e gestão de conteúdo.
@@ -84,6 +91,10 @@ Ficam fora desta entrega. Onde existe um contrato previsto, ele está indicado e
 | RF-16 | Assinar a newsletter com e-mail e WhatsApp. | R2-22 |
 | RF-17 | Home com banners, filtro, ofertas, benefícios, lojas, departamentos, entrega, marcas, avaliações, blog, texto de apoio e perguntas (nesta ordem, a do protótipo). | R2 |
 | RF-18 | Aviso de cookies com aceite lembrado no navegador. | LGPD |
+| RF-19 | Entrar, criar conta, recuperar a senha e sair; o cabeçalho mostra quem está na conta. | P10, QA de 02/12 |
+| RF-20 | Na conta, ver os pedidos com situação, caminho, rastreio, documentos e valores; manter dados, senha e endereços. | P11 a P14, QA de 02/12 |
+| RF-21 | Ver o carrinho em página própria, alterar quantidades, simular o frete de todos os itens pelo CEP e seguir para finalizar. | P07, QA de 02/12 |
+| RF-22 | Falar com a TireShop numa página de contato: WhatsApp, telefone, e-mail, formulário, lojas e perguntas. | P25, QA de 02/12 |
 
 ## 7. Requisitos não funcionais
 
@@ -124,7 +135,7 @@ A entrega está pronta quando:
 
 | # | Dúvida | Afeta |
 |---|---|---|
-| D1 | Autenticação da API (sessão por cookie, token, nada para leitura)? | Cliente HTTP, carrinho |
+| D1 | Autenticação da API (sessão por cookie, token, nada para leitura)? A proposta está na ADR 0015. | Cliente HTTP, carrinho, conta |
 | D2 | Padrão final de URL de produto e de categoria (id numérico, slug ou os dois)? | Módulo de rotas |
 | D3 | Regra de frete grátis por região e valor: vem pronta por produto ou o frontend monta o texto? | Contrato de produto |
 | D4 | Avaliações: a API entrega as da Trustvox ou o frontend embute o widget? | Contexto Avaliações |
@@ -135,10 +146,10 @@ A entrega está pronta quando:
 | D9 | O carrossel de Marcas da Home deve girar sozinho a cada 5 s, com botão de pausa, como no protótipo? Hoje é manual, como pede `docs/testing.md`. | Home, `Carrossel` do kernel |
 | D10 | SEO, com a liveSEO: `noindex` da listagem filtrada e do Comparar com `?p`; preço do JSON-LD (à vista ou parcelado); `Organization` e `WebSite` na Home; `VideoObject` no Sobre nós? | Metadados e JSON-LD |
 | D11 | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` |
-| D12 | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (carrinho, oficina conveniada, blog, Meus Pedidos), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar |
+| D12 | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (checkout, oficina conveniada, blog), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar |
 | D13 | Conteúdo e artes que faltam: banners para celular, fotos de fachada em alta, textos da liveSEO de três lojas, textos alternativos, vídeo do produto e selo de garantia, correções de texto na API? | Lojas, Sobre nós, produto, políticas |
 | D14 | Comportamentos que mudam o que foi validado (Home parcial na falha, índice `/ajuda`, vitrine com página de detalhe, 404 da loja, alvo de 44 px no telefone da loja…), listados em `docs/pendencias.md`? | Várias telas |
-| D15 | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite, já que vídeo e mapa só carregam depois do toque? | Aviso de cookies, terceiros |
+| D15 | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite, já que o mapa das lojas contata o Google ao carregar a página (o vídeo, só depois do toque)? | Aviso de cookies, terceiros |
 
 ## 11. Glossário
 

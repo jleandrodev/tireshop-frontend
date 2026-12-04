@@ -123,6 +123,38 @@ describe('montarConfiguracaoDoClienteHttp', () => {
     expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('http://loja.exemplo.com.br/api/mock/produtos')
   })
 
+  // T-1437 · REQ-14-07: no Nitro, a base relativa não sai pela rede.
+  test('no Nitro, uma apiBase relativa é chamada por dentro (event.fetch), com o cookie', async () => {
+    const interno = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+    const evento = Object.assign(eventoComCookie('sessao=abc123'), { fetch: interno })
+    const cliente = criarClienteHttp(
+      montarConfiguracaoDoClienteHttp({ apiBase: '/api/mock', evento, fetch }),
+    )
+
+    await cliente.obter('/produtos', { schema: schemaPassaTudo() })
+
+    expect(interno.mock.calls[0]![0]).toBe('/api/mock/produtos')
+    expect(interno.mock.calls[0]![1]!.headers).toEqual({ cookie: 'sessao=abc123' })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  test('no Nitro, uma apiBase absoluta continua saindo pelo fetch recebido', async () => {
+    const interno = vi.fn()
+    const evento = Object.assign(eventoComHost('loja.exemplo.com.br'), { fetch: interno })
+    const cliente = criarClienteHttp(
+      montarConfiguracaoDoClienteHttp({
+        apiBase: 'https://api.tireshop.com.br',
+        evento,
+        fetch,
+      }),
+    )
+
+    await cliente.obter('/produtos', { schema: schemaPassaTudo() })
+
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('https://api.tireshop.com.br/produtos')
+    expect(interno).not.toHaveBeenCalled()
+  })
+
   test('apiBase já absoluta (API externa) não é prefixada, mesmo com evento', async () => {
     const cliente = criarClienteHttp(
       montarConfiguracaoDoClienteHttp({

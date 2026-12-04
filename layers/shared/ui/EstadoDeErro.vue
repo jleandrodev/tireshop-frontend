@@ -18,6 +18,8 @@ function mensagem(erro: ErroDoKernel): string {
       return MENSAGEM_REDE
     case 'NaoEncontrado':
       return erro.titulo
+    case 'NaoAutorizado':
+      return erro.mensagem
     case 'ErroDeContrato':
     case 'ErroDeValidacao':
       return MENSAGEM_GENERICA

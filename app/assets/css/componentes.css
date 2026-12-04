@@ -437,6 +437,8 @@
   border: 2px solid var(--neutral-600); border-radius: var(--ts-r-sm); background: var(--neutral-900); color: var(--ts-paper);
 }
 .ts-news input::placeholder { color: var(--ts-on-ink-soft); }
+/* T-1434: o formulário embrulha cada campo (rótulo e erro); o campo ocupa a coluna, como no protótipo. */
+.ts-news > div input { width: 100%; }
 .ts-rodape__selos {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--ts-s-4);
   margin-top: var(--ts-s-10); padding-top: var(--ts-s-6); border-top: 1px solid var(--neutral-700);
@@ -516,6 +518,8 @@ html { scroll-padding-top: calc(var(--ts-header-h) + var(--ts-s-4)); }
 .ts-fab:hover { background: var(--ts-whatsapp-escuro); }
 
 /* --- Cabeçalho: o carrinho é botão (abre o minicart) ----------------------- */
+/* T-1439: quem entrou aparece no cabeçalho, com o filete da marca. */
+.ts-header__conta--logada { box-shadow: inset 0 -3px 0 var(--ts-brand); }
 button.ts-header__acao { border: 0; background: none; font: inherit; font-weight: var(--w-medium); cursor: pointer; }
 
 /* --- Dialogo (T-0112): gaveta lateral genérica — minicart, menu do celular e */
@@ -665,6 +669,8 @@ html:has(.ts-menu[open]) { overflow: hidden; }
 .ts-menu__lista--conta { border-top: 1px solid var(--ts-line); }
 .ts-menu__lista--conta a { justify-content: flex-start; font-size: var(--ts-fs-md); font-weight: var(--w-medium); }
 .ts-menu__lista--conta a svg { width: 20px; height: 20px; color: var(--ts-ink); }
+.ts-menu__lista--conta button { display: flex; align-items: center; gap: var(--ts-s-2); width: 100%; min-height: 48px; padding: 0; border: 0; background: transparent; font-weight: var(--w-medium); }
+.ts-menu__lista--conta button svg { width: 20px; height: 20px; }
 .ts-menu__rodape { display: grid; gap: var(--ts-s-2); padding: var(--ts-s-4) var(--ts-s-5) var(--ts-s-5); border-top: 1px solid var(--ts-line); }
 .ts-menu__rodape p { font-size: var(--ts-fs-xs); color: var(--ts-text-soft); text-align: center; }
 
@@ -906,3 +912,9 @@ html:has(.ts-menu[open]) { overflow: hidden; }
    quebrando para a linha de baixo no celular. */
 .ts-erro { padding-block: var(--ts-s-10); }
 .ts-erro__acoes { display: flex; flex-wrap: wrap; gap: var(--ts-s-3); margin-top: var(--ts-s-5); }
+
+/* T-1436 · página de não encontrado: o 404 grande no centro, o botão, o filtro e o blog */
+.ts-404__topo { display: grid; justify-items: center; gap: var(--ts-s-3); padding-block: var(--ts-s-10) var(--ts-s-8); text-align: center; }
+.ts-404__codigo { font-size: clamp(6rem, 22vw, 13rem); font-weight: var(--w-black); line-height: 0.9; letter-spacing: -0.05em; color: var(--ts-ink); text-decoration: underline; text-decoration-color: var(--ts-brand); text-decoration-thickness: 0.07em; text-underline-offset: 0.12em; margin-bottom: var(--ts-s-5); }
+.ts-404__topo .ts-btn { margin-top: var(--ts-s-3); }
+.ts-404__filtro { max-width: 640px; padding-bottom: var(--ts-s-8); }

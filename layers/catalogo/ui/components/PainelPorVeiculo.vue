@@ -192,7 +192,7 @@ function enviar(): void {
         </div>
       </div>
     </fieldset>
-    <p v-if="veiculos" class="ts-aviso">{{ veiculos.aviso }}</p>
+    <p v-if="veiculos" class="ts-aviso"><Icone nome="info" />{{ veiculos.aviso }}</p>
     <div class="ts-filtro__acoes">
       <a class="ts-link ts-filtro__ajuda" :href="rotas.home({ ancora: 'faq-medida' })"
         >Onde encontro a medida?</a

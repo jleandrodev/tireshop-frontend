@@ -48,7 +48,7 @@
     },
     {
       "rotulo": "Contato",
-      "href": "https://www.tireshop.com.br/Contato"
+      "href": "/contato"
     },
     {
       "rotulo": "Oficinas Conveniadas",
@@ -655,7 +655,7 @@
           },
           {
             "rotulo": "Rastrear pedido",
-            "href": null
+            "href": "/minha-conta/pedidos"
           }
         ]
       },
@@ -668,7 +668,7 @@
           },
           {
             "rotulo": "Fale conosco",
-            "href": "https://www.tireshop.com.br/Contato"
+            "href": "/contato"
           },
           {
             "rotulo": "Trocas e devoluções",
@@ -680,7 +680,7 @@
           },
           {
             "rotulo": "Meus Pedidos",
-            "href": null
+            "href": "/minha-conta/pedidos"
           },
           {
             "rotulo": "Sobre nós",

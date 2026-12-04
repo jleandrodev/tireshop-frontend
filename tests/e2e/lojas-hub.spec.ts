@@ -72,7 +72,7 @@ test('"Três jeitos de comprar": 3 passos; a oficina não é retirada e tem o re
   await expect(passos.nth(2)).toContainText('Novo Hamburgo e Ribeirão Preto')
 })
 
-test('"Onde estamos": 5 endereços com "Abrir no Google Maps"; o mapa só carrega ao tocar na capa', async ({
+test('"Onde estamos": 5 endereços com "Abrir no Google Maps"; o mapa aparece direto, lazy', async ({
   page,
 }) => {
   await abrir(page)
@@ -83,13 +83,10 @@ test('"Onde estamos": 5 endereços com "Abrir no Google Maps"; o mapa só carreg
   for (const endereco of await enderecos.all()) {
     await expect(endereco.getByRole('link', { name: 'Abrir no Google Maps' })).toBeVisible()
   }
-  await expect(page.locator('iframe')).toHaveCount(0)
-
-  await secao.getByRole('button', { name: 'Ver o mapa' }).click()
-
   const iframe = page.locator('iframe')
   await expect(iframe).toHaveCount(1)
   await expect(iframe).toHaveAttribute('title', 'Mapa das lojas TireShop no Google Maps')
+  await expect(iframe).toHaveAttribute('loading', 'lazy')
 })
 
 test('CA-12-02: fecha com o texto da liveSEO em H2 e "Ler mais", sem acordeão, e FAQPage com 8 perguntas', async ({

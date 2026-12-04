@@ -13,6 +13,7 @@ import type {
   ErroDoAviso,
   LeadsGateway,
 } from '../../domain/portas'
+import { ConfirmacaoDoContatoSchema } from './contato.schema'
 import { ConfirmacaoSchema } from './newsletter.schema'
 
 const ENDPOINT = 'POST /newsletter'
@@ -20,9 +21,10 @@ const ENDPOINT = 'POST /newsletter'
 // `/newsletter` não tem parâmetro: 404 (NaoEncontrado) do ErroDoKernel não faz sentido aqui, mas
 // o ClienteHttp o admite para qualquer endpoint. Vira ErroDeContrato (mesmo padrão de
 // http-navegacao-repository.ts).
-function paraErroDeRelacionamento(erro: ErroDoKernel): ErroDeRelacionamento {
-  if (erro.tipo === 'NaoEncontrado') {
-    return erroDeContrato(ENDPOINT, '', 'resposta inesperada do servidor: NaoEncontrado')
+// T-1439: o mesmo vale para o 401 (`NaoAutorizado`): são formulários públicos.
+function paraErroDeRelacionamento(erro: ErroDoKernel, endpoint = ENDPOINT): ErroDeRelacionamento {
+  if (erro.tipo === 'NaoEncontrado' || erro.tipo === 'NaoAutorizado') {
+    return erroDeContrato(endpoint, '', `resposta inesperada do servidor: ${erro.tipo}`)
   }
   return erro
 }
@@ -34,6 +36,9 @@ function paraErroDoAviso(erro: ErroDoKernel): ErroDoAviso {
   if (erro.tipo === 'ErroDeValidacao') {
     const campo = erro.campos.find((c) => c.campo === 'email') ?? erro.campos[0]
     return { tipo: 'EmailInvalido', motivo: campo?.mensagem ?? MENSAGEM_EMAIL_INVALIDO }
+  }
+  if (erro.tipo === 'NaoAutorizado') {
+    return erroDeContrato('POST /produtos/{id}/avise-me', '', 'resposta inesperada: NaoAutorizado')
   }
   return erro
 }
@@ -52,6 +57,13 @@ export function criarHttpLeadsGateway(clienteHttp: ClienteHttp): LeadsGateway {
       })
       if (!resultado.ok) return { ok: false, erro: paraErroDeRelacionamento(resultado.erro) }
       return { ok: true, valor: resultado.valor }
+    },
+    enviarContato: async (mensagem): Promise<Result<Confirmacao, ErroDeRelacionamento>> => {
+      const resultado = await clienteHttp.enviar('POST', '/contato', mensagem, {
+        schema: ConfirmacaoDoContatoSchema,
+      })
+      if (!resultado.ok) return falha(paraErroDeRelacionamento(resultado.erro, 'POST /contato'))
+      return ok(resultado.valor)
     },
     pedirAviso: async (pedido): Promise<Result<Confirmacao, ErroDoAviso>> => {
       const caminho = `/produtos/${encodeURIComponent(pedido.produtoId)}/avise-me`

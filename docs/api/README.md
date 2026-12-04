@@ -1,7 +1,8 @@
 # API TireShop — contratos para o backend
 
 Este é o documento de entrada para o **time de backend**. Ele descreve a API que o frontend Nuxt
-consome: 24 operações, cada uma ligada a uma tela. O frontend já roda contra um servidor de mocks que
+consome: 39 operações, cada uma ligada a uma tela. As 15 de **Conta** e **Fale conosco** são
+**propostas** do frontend, ainda a acordar. O frontend já roda contra um servidor de mocks que
 responde exatamente neste formato; quando a API real responder igual, basta apontar o frontend para ela.
 
 | Arquivo | Para quê |
@@ -36,7 +37,7 @@ registra um erro de contrato com o endpoint e o campo, e a tela mostra o estado 
 | | `GET /produtos/comparar` | Comparar pneus | 1 a 5 min |
 | | `GET /busca/medidas` | Filtro de pneus (medida e aro) | 1 h |
 | | `GET /busca/veiculos` | Filtro de pneus (veículo) | 1 dia |
-| [Entrega](endpoints/entrega.md) | `POST /frete/simulacoes` | Prazo e frete na página de produto | sem cache |
+| [Entrega](endpoints/entrega.md) | `POST /frete/simulacoes` | Prazo e frete no produto e no carrinho (vários itens) | sem cache |
 | [Avaliações](endpoints/avaliacoes.md) | `GET /avaliacoes/resumo` | Faixa "O que dizem os clientes" | 1 h |
 | | `GET /produtos/{id}/avaliacoes/resumo` | Carrossel do produto | 1 h |
 | | `GET /produtos/{id}/avaliacoes` | Lista "Todas as avaliações" | 1 h |
@@ -48,6 +49,12 @@ registra um erro de contrato com o endpoint e o campo, e a tela mostra o estado 
 | | `DELETE /carrinho/itens/{id}` | Remover do minicart | sem cache |
 | [Relacionamento](endpoints/relacionamento.md) | `POST /newsletter` | Rodapé | sem cache |
 | | `POST /produtos/{id}/avise-me` | Produto sem estoque | sem cache |
+| | `POST /contato` (proposta) | Página de contato | sem cache |
+| [Conta](endpoints/conta.md) (proposta) | `GET`, `POST`, `DELETE /conta/sessao` | Entrar, sair, cabeçalho | nunca |
+| | `POST /conta/cadastro`, `POST /conta/recuperar-senha` | Criar conta, recuperar senha | nunca |
+| | `GET`, `PUT /conta/perfil`; `PUT /conta/senha` | Meus dados | nunca |
+| | `GET /conta/pedidos`, `GET /conta/pedidos/{numero}` | Visão geral, pedidos, detalhe | nunca |
+| | `GET`, `POST /conta/enderecos`; `PUT`, `DELETE /conta/enderecos/{id}` | Endereços | nunca |
 
 ## Convenções
 

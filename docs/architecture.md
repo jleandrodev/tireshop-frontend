@@ -69,7 +69,7 @@ tireshop-frontend/
 │   │   ├── application/         listar-produtos.ts, obter-produto.ts, comparar-produtos.ts …
 │   │   ├── adapters/http/       produto.schema.ts, produto.mapper.ts, http-produto-repository.ts
 │   │   └── ui/                  components/, composables/
-│   ├── carrinho/  entrega/  lojas/  conteudo/  avaliacoes/  relacionamento/
+│   ├── carrinho/  entrega/  lojas/  conteudo/  avaliacoes/  relacionamento/  conta/
 ├── server/
 │   └── api/mock/                servidor de mocks: uma rota por endpoint do contrato
 ├── mocks/fixtures/              JSON servido pelo mock (cópia viva de docs/api/examples/)
@@ -127,8 +127,8 @@ migalhas, JSON-LD). `useSeoMeta` e `useHead` só na página. Um H1 por página, 
 **Acessibilidade.** Componentes interativos (mega menu, guias, carrossel, acordeão, diálogo) têm
 teste de teclado e de papéis ARIA. Imagens sempre com `width`, `height` e `alt`.
 
-**Desempenho.** Imagens com `loading="lazy"` fora da primeira dobra; vídeo e mapa só depois da
-interação (capa clicável); CSS por página, como no protótipo; JavaScript de tela carregado sob demanda.
+**Desempenho.** Imagens com `loading="lazy"` fora da primeira dobra; vídeo só depois da
+interação (capa clicável) e mapa em `iframe` com `loading="lazy"`; CSS por página, como no protótipo; JavaScript de tela carregado sob demanda.
 
 **Estilo.** O CSS do protótipo entra como está (classes `ts-*`, tokens em `tokens*.css`). Sem
 Tailwind e sem biblioteca de componentes. O lint de marca roda no CI.
@@ -202,7 +202,7 @@ manda (banners → introdução clara; sem banners → hero preto), sem `if` esp
 | A12 | `any`, `as` para calar o tipo, `// @ts-ignore` | Esconde o erro que o contrato deveria pegar | Tipar; se o dado é incerto, é `unknown` + schema | `tsc --strict` + ESLint |
 | A13 | Teste que conhece a implementação (espiona função interna) | Quebra a cada refatoração e não protege comportamento | Teste pelo resultado observável | Revisão do portão 2 |
 | A14 | Lançar exceção para fluxo esperado (produto não encontrado, CEP inválido) | A tela não é obrigada a tratar | `Result` com erro tipado | Tipo de retorno das portas |
-| A15 | Vídeo, mapa ou widget de terceiro carregado na abertura da página | Pesa o LCP e vaza dados antes do consentimento | Capa clicável; carrega ao tocar | Teste e2e: zero `iframe` antes da interação |
+| A15 | Vídeo ou widget de terceiro carregado na abertura da página (o mapa é a exceção aceita, com `loading="lazy"`, ADR 0012) | Pesa o LCP e vaza dados antes do consentimento | Capa clicável; carrega ao tocar | Teste e2e: zero `iframe` antes da interação |
 | A16 | Código de produção sem teste aprovado antes | Fura o ciclo; o teste vira enfeite | Portões 1 e 2 | Processo (AGENTS.md) |
 
 ## 8. Onde cada contexto aparece
@@ -216,4 +216,7 @@ manda (banners → introdução clara; sem banners → hero preto), sem `if` esp
 | Políticas, Sobre nós | Conteúdo |
 | Hub de lojas | Lojas · Conteúdo (navegação, SEO) |
 | Página de loja | Lojas (layout próprio, sem Carrinho nem navegação do e-commerce) |
-| Global (cabeçalho, rodapé) | Conteúdo (navegação) · Catálogo (busca por medida) · Carrinho · Relacionamento (newsletter) |
+| Carrinho (`/cart`) | Carrinho · Entrega (frete) · Catálogo (busca no estado vazio) · Conteúdo (WhatsApp) |
+| Contato | Conteúdo (canais, perguntas) · Relacionamento (formulário) · Lojas |
+| Conta (`/entrar`, `/minha-conta/**`) | Conta · Conteúdo (WhatsApp) |
+| Global (cabeçalho, rodapé) | Conteúdo (navegação) · Catálogo (busca por medida) · Carrinho · Conta (quem está logado) · Relacionamento (newsletter) |

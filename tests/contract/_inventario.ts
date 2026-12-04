@@ -6,6 +6,7 @@
 //
 // Os schemas e as rotas são importados por caminho relativo, como em server/api/mock/*.spec.ts.
 import type { z } from 'zod'
+import type { PedidoDaRota } from '../../server/utils/mock-conta-rota'
 import {
   FatiaDeAvaliacoesSchema,
   ResumoDeAvaliacoesSchema,
@@ -69,6 +70,40 @@ import { responderResumoDoProduto } from '../../server/api/mock/produtos/[id]/av
 import { responderAviso } from '../../server/api/mock/produtos/[id]/avise-me.post'
 import { responderRelacionados } from '../../server/api/mock/produtos/[id]/relacionados.get'
 import { responderComparar } from '../../server/api/mock/produtos/comparar.get'
+import {
+  AtualizacaoDePerfilSchema,
+  CadastroSchema,
+  ConfirmacaoDaContaSchema,
+  CredenciaisSchema,
+  DadosDoEnderecoSchema,
+  ListaDeEnderecosSchema,
+  ListaDePedidosSchema,
+  PedidoSchema,
+  PerfilSchema,
+  RecuperarSenhaSchema,
+  SessaoSchema,
+  TrocaDeSenhaSchema,
+} from '../../layers/conta/adapters/http/conta.schema'
+import {
+  ConfirmacaoDoContatoSchema,
+  MensagemDeContatoSchema,
+} from '../../layers/relacionamento/adapters/http/contato.schema'
+import { responderCadastro } from '../../server/api/mock/conta/cadastro.post'
+import { responderEnderecos } from '../../server/api/mock/conta/enderecos.get'
+import { responderCriarEndereco } from '../../server/api/mock/conta/enderecos.post'
+import { responderRemoverEndereco } from '../../server/api/mock/conta/enderecos/[id].delete'
+import { responderAlterarEndereco } from '../../server/api/mock/conta/enderecos/[id].put'
+import { responderPedidos } from '../../server/api/mock/conta/pedidos.get'
+import { responderPedido } from '../../server/api/mock/conta/pedidos/[numero].get'
+import { responderPerfil } from '../../server/api/mock/conta/perfil.get'
+import { responderAlterarPerfil } from '../../server/api/mock/conta/perfil.put'
+import { responderRecuperarSenha } from '../../server/api/mock/conta/recuperar-senha.post'
+import { responderAlterarSenha } from '../../server/api/mock/conta/senha.put'
+import { responderSair } from '../../server/api/mock/conta/sessao.delete'
+import { responderSessao } from '../../server/api/mock/conta/sessao.get'
+import { responderEntrar } from '../../server/api/mock/conta/sessao.post'
+import { responderContato } from '../../server/api/mock/contato.post'
+import type { BaseDaConta } from '../../server/utils/mock-conta'
 import { lerFixture } from './_validador'
 
 /** O que toda lógica pura de rota devolve: `tipo: 'ok'` é a resposta 2xx. */
@@ -105,6 +140,50 @@ const avaliacoes = 'layers/avaliacoes/adapters/http/avaliacoes.schema.ts'
 const lojas = (nome: string) => `layers/lojas/adapters/http/${nome}.schema.ts`
 const carrinho = 'layers/carrinho/adapters/http/carrinho.schema.ts'
 const newsletter = 'layers/relacionamento/adapters/http/newsletter.schema.ts'
+const contato = 'layers/relacionamento/adapters/http/contato.schema.ts'
+
+function pedidoDaConta(extra: Partial<PedidoDaRota> = {}): PedidoDaRota {
+  return {
+    query: {},
+    instancia: `${BASE}/conta`,
+    sessaoId: undefined,
+    base: lerFixture('_base/conta.json') as BaseDaConta,
+    ...extra,
+  }
+}
+
+/** Entra com a conta de demonstração e devolve o pedido já com a sessão. */
+async function pedidoLogado(extra: Partial<PedidoDaRota> = {}): Promise<PedidoDaRota> {
+  const entrada = await responderEntrar(
+    pedidoDaConta({ corpo: lerFixture('conta-credenciais.requisicao.json') }),
+  )
+  if (entrada.tipo !== 'ok') throw new Error(`não consegui entrar: ${entrada.tipo}`)
+  return pedidoDaConta({ sessaoId: entrada.sessao!, ...extra })
+}
+
+function operacaoDaConta(
+  operationId: string,
+  operacao: string,
+  schema: z.ZodType,
+  opcoes: {
+    fixtures: readonly string[]
+    corpo?: readonly [z.ZodType, string]
+    rota: string
+    chamar: () => Promise<RespostaDoMock>
+  },
+) {
+  const arquivo = 'layers/conta/adapters/http/conta.schema.ts'
+  return {
+    operationId,
+    operacao,
+    resposta: { arquivo, schema },
+    ...(opcoes.corpo ? { requisicao: { arquivo, schema: opcoes.corpo[0] } } : {}),
+    fixturesDeResposta: [...opcoes.fixtures],
+    fixturesDeRequisicao: opcoes.corpo ? [opcoes.corpo[1]] : [],
+    rotaDeMock: `server/api/mock/conta/${opcoes.rota}.ts`,
+    chamarMock: opcoes.chamar,
+  }
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dados do mock, tipados pela rota
 type Json = any
@@ -465,6 +544,133 @@ export const INVENTARIO: readonly EntradaDoInventario[] = [
       }),
   },
 
+  // ------------------------------------------------------------------ Conta (proposta)
+  operacaoDaConta('obterSessao', 'GET /conta/sessao', SessaoSchema, {
+    fixtures: ['conta-sessao.json', 'conta-sessao-anonima.json'],
+    rota: 'sessao.get',
+    chamar: async () => responderSessao(pedidoDaConta()),
+  }),
+  operacaoDaConta('entrar', 'POST /conta/sessao', SessaoSchema, {
+    fixtures: ['conta-sessao.json'],
+    corpo: [CredenciaisSchema, 'conta-credenciais.requisicao.json'],
+    rota: 'sessao.post',
+    chamar: async () =>
+      responderEntrar(pedidoDaConta({ corpo: lerFixture('conta-credenciais.requisicao.json') })),
+  }),
+  operacaoDaConta('sair', 'DELETE /conta/sessao', SessaoSchema, {
+    fixtures: ['conta-sessao-anonima.json'],
+    rota: 'sessao.delete',
+    chamar: async () => responderSair(pedidoDaConta()),
+  }),
+  operacaoDaConta('cadastrar', 'POST /conta/cadastro', SessaoSchema, {
+    fixtures: ['conta-sessao.json'],
+    corpo: [CadastroSchema, 'conta-cadastro.requisicao.json'],
+    rota: 'cadastro.post',
+    chamar: async () =>
+      responderCadastro(pedidoDaConta({ corpo: lerFixture('conta-cadastro.requisicao.json') })),
+  }),
+  operacaoDaConta('recuperarSenha', 'POST /conta/recuperar-senha', ConfirmacaoDaContaSchema, {
+    fixtures: ['conta-recuperar-senha.json'],
+    corpo: [RecuperarSenhaSchema, 'conta-recuperar-senha.requisicao.json'],
+    rota: 'recuperar-senha.post',
+    chamar: async () =>
+      responderRecuperarSenha(
+        pedidoDaConta({ corpo: lerFixture('conta-recuperar-senha.requisicao.json') }),
+      ),
+  }),
+  operacaoDaConta('obterPerfil', 'GET /conta/perfil', PerfilSchema, {
+    fixtures: ['conta-perfil.json'],
+    rota: 'perfil.get',
+    chamar: async () => responderPerfil(await pedidoLogado()),
+  }),
+  operacaoDaConta('salvarPerfil', 'PUT /conta/perfil', PerfilSchema, {
+    fixtures: ['conta-perfil.json'],
+    corpo: [AtualizacaoDePerfilSchema, 'conta-perfil.requisicao.json'],
+    rota: 'perfil.put',
+    chamar: async () =>
+      responderAlterarPerfil(
+        await pedidoLogado({ corpo: lerFixture('conta-perfil.requisicao.json') }),
+      ),
+  }),
+  operacaoDaConta('trocarSenha', 'PUT /conta/senha', ConfirmacaoDaContaSchema, {
+    fixtures: ['conta-senha.json'],
+    corpo: [TrocaDeSenhaSchema, 'conta-senha.requisicao.json'],
+    rota: 'senha.put',
+    // A senha da conta de demonstração não muda: a troca é provada numa conta recém-criada.
+    chamar: async () => {
+      const cadastro = {
+        ...(lerFixture('conta-cadastro.requisicao.json') as Record<string, unknown>),
+        email: 'troca-de-senha@exemplo.com.br',
+      }
+      const criada = await responderCadastro(pedidoDaConta({ corpo: cadastro }))
+      if (criada.tipo !== 'ok') throw new Error(`não consegui criar a conta: ${criada.tipo}`)
+      return responderAlterarSenha(
+        pedidoDaConta({
+          sessaoId: criada.sessao!,
+          corpo: lerFixture('conta-senha.requisicao.json'),
+        }),
+      )
+    },
+  }),
+  operacaoDaConta('listarPedidos', 'GET /conta/pedidos', ListaDePedidosSchema, {
+    fixtures: ['conta-pedidos.json'],
+    rota: 'pedidos.get',
+    chamar: async () => responderPedidos(await pedidoLogado()),
+  }),
+  operacaoDaConta('obterPedido', 'GET /conta/pedidos/{numero}', PedidoSchema, {
+    fixtures: ['conta-pedido.json'],
+    rota: 'pedidos/[numero].get',
+    chamar: async () => responderPedido(await pedidoLogado({ parametro: 'TS-100377' })),
+  }),
+  operacaoDaConta('listarEnderecos', 'GET /conta/enderecos', ListaDeEnderecosSchema, {
+    fixtures: ['conta-enderecos.json'],
+    rota: 'enderecos.get',
+    chamar: async () => responderEnderecos(await pedidoLogado()),
+  }),
+  operacaoDaConta('criarEndereco', 'POST /conta/enderecos', ListaDeEnderecosSchema, {
+    fixtures: ['conta-enderecos.json'],
+    corpo: [DadosDoEnderecoSchema, 'conta-endereco.requisicao.json'],
+    rota: 'enderecos.post',
+    chamar: async () =>
+      responderCriarEndereco(
+        await pedidoLogado({ corpo: lerFixture('conta-endereco.requisicao.json') }),
+      ),
+  }),
+  operacaoDaConta('alterarEndereco', 'PUT /conta/enderecos/{id}', ListaDeEnderecosSchema, {
+    fixtures: ['conta-enderecos.json'],
+    corpo: [DadosDoEnderecoSchema, 'conta-endereco.requisicao.json'],
+    rota: 'enderecos/[id].put',
+    chamar: async () =>
+      responderAlterarEndereco(
+        await pedidoLogado({
+          parametro: 'end-casa',
+          corpo: lerFixture('conta-endereco.requisicao.json'),
+        }),
+      ),
+  }),
+  operacaoDaConta('removerEndereco', 'DELETE /conta/enderecos/{id}', ListaDeEnderecosSchema, {
+    fixtures: ['conta-enderecos.json'],
+    rota: 'enderecos/[id].delete',
+    chamar: async () => responderRemoverEndereco(await pedidoLogado({ parametro: 'end-casa' })),
+  }),
+
+  // ------------------------------------------------------------------ Relacionamento
+  {
+    operationId: 'enviarContato',
+    operacao: 'POST /contato',
+    resposta: { arquivo: contato, schema: ConfirmacaoDoContatoSchema },
+    requisicao: { arquivo: contato, schema: MensagemDeContatoSchema },
+    fixturesDeResposta: ['contato.json'],
+    fixturesDeRequisicao: ['contato.requisicao.json'],
+    rotaDeMock: 'server/api/mock/contato.post.ts',
+    chamarMock: () =>
+      responderContato({
+        query: {},
+        instancia: `${BASE}/contato`,
+        corpo: lerFixture('contato.requisicao.json'),
+      }),
+  },
+
   // ------------------------------------------------------------------ Relacionamento
   {
     operationId: 'assinarNewsletter',
@@ -509,7 +715,11 @@ export const PROBLEMA: SchemaDoAdaptador = {
   schema: ProblemaSchema,
 }
 
-export const FIXTURES_DE_ERRO: readonly string[] = ['erro-404.json', 'erro-422.json']
+export const FIXTURES_DE_ERRO: readonly string[] = [
+  'erro-401.json',
+  'erro-404.json',
+  'erro-422.json',
+]
 
 /**
  * Schemas de adaptador que não são o corpo de uma operação, e sim uma parte reaproveitada por

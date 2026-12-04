@@ -21,8 +21,8 @@ toca na capa.
 
 | Id | Requisito | RF do PRD |
 |---|---|---|
-| REQ-11-01 | A página `/sobre-nos` abre com um hero preto: o H1 (`titulo`) e os parágrafos da primeira seção de um lado, o vídeo dessa seção do outro. | RF-13 |
-| REQ-11-02 | Abaixo do hero, os fatos (`fatos`) aparecem em cartões: 4 colunas no computador, 2 no celular. | RF-13 |
+| REQ-11-01 | A página `/sobre-nos` apresenta a empresa numa seção clara, abaixo do banner e dos fatos: o H1 (`titulo`) e os parágrafos da primeira seção de um lado, o vídeo dessa seção do outro (revisto em 02/12/2026, T-1435). | RF-13 |
+| REQ-11-02 | Logo abaixo do banner, os fatos (`fatos`) aparecem em cartões: 4 colunas no computador, 2 no celular. | RF-13 |
 | REQ-11-03 | As seções com título são montadas em linhas de duas colunas, na ordem: o texto de cada seção e, em seguida, o vídeo dela, se houver. Com o conteúdo atual: missão e visão lado a lado; depois o segundo vídeo de um lado e o texto das lojas, com a lista das cidades, do outro. | RF-13, pedido de 23/11 |
 | REQ-11-04 | Cada vídeo é uma capa com botão de play e legenda (título e canal). O `iframe` de `youtube-nocookie.com` só é criado ao tocar, com `title` igual ao título do vídeo, e recebe o foco. Sem JavaScript, a capa é um link para o vídeo no YouTube. | RF-13, RNF-03, ADR 0012 |
 | REQ-11-05 | O cartão de loja mostra foto, nome em H3, telefone (link de ligação), endereço, horário, os 6 primeiros serviços, "Ver todos os N serviços" quando há mais de 6, e o botão "Conheça a loja", que leva à página da loja. | RF-13, RF-14 |
@@ -40,7 +40,7 @@ toca na capa.
 **CA-11-01 · Abrir o Sobre nós**
 - **Dado** o conteúdo de `GET /institucional`
 - **Quando** abro `/sobre-nos` em 1440 px
-- **Então** vejo o H1 "Olá, somos a TireShop!" sobre fundo preto, com o texto à esquerda e a capa do vídeo "TireShop - A evolução nos conecta com você!" à direita, e quatro cartões: "Desde 2001", "5 lojas físicas", "Estoque 100% próprio" e "Até 12x sem juros"
+- **Então** vejo o banner, os quatro cartões ("Desde 2001", "5 lojas físicas", "Estoque 100% próprio" e "Até 12x sem juros") e, abaixo, sobre fundo claro, o H1 "Olá, somos a TireShop!" com o texto à esquerda e a capa do vídeo "TireShop - A evolução nos conecta com você!" à direita
 
 **CA-11-02 · Texto de um lado, vídeo ou texto do outro**
 - **Dado** a página em 1440 px
@@ -109,17 +109,17 @@ converte `LojaResumo` para esse formato é a página (`app/`). Por isso a task q
 
 - H1 é o `titulo` ("Olá, somos a TireShop!"). Títulos das seções e "Estoque" em H2; nome da loja e o subtítulo do estoque em H3.
 - O título "Conheça nossas lojas físicas" aparece **uma vez só** (no texto ao lado do vídeo); a seção dos cartões tem nome acessível por `aria-label="Lojas físicas"`, sem título visível repetido.
-- Sobre o fundo preto do hero, texto branco; nenhum amarelo como texto sobre branco no resto da página.
+- A apresentação é clara (texto escuro sobre branco); nenhum amarelo como texto sobre branco.
 - "Conheça a loja" usa a variante da marca; "Ver todas as lojas", contorno. Nenhum verde de ação na página.
 - A capa do vídeo tem nome acessível com o título do vídeo; a imagem da capa é decorativa (`alt=""`). O `iframe` leva `title`, `allowfullscreen` e `referrerpolicy="strict-origin-when-cross-origin"`.
 - "Ver todos os N serviços" é um `details`: funciona sem JavaScript e com teclado.
 - Telefone é link `tel:`; endereço em `address`.
-- Fotos e capas com `width`, `height` e `loading="lazy"` (a capa do hero fica na primeira dobra do celular: sem `lazy`).
+- Fotos e capas com `width`, `height` e `loading="lazy"`; o banner, na primeira dobra, não é `lazy`.
 - Nenhum `iframe` na abertura (antipadrão A15).
 
 Invariantes herdados do `tools/hifi/verify.py` (regra `_institucional`), que viram e2e: H1 igual ao do
 site; os dois vídeos, nesta ordem, como capa; zero `iframe` antes do toque; capa sem imagem quebrada;
-tocar abre o player de `youtube-nocookie` com título; 3 fotos do estoque; no computador, hero com
+tocar abre o player de `youtube-nocookie` com título; 3 fotos do estoque; no computador, apresentação com
 texto à esquerda e vídeo à direita, e toda linha dupla com duas colunas alinhadas; o rodapé leva ao
 Sobre nós. A regra "5 lojas, cada uma levando à própria página" é conferida na T-1215 (módulo 12).
 

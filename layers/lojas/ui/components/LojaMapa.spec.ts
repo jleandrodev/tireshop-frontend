@@ -4,7 +4,7 @@ import { Contato } from '../../domain/contato'
 import { umaLoja } from '../../domain/__fabricas__/loja'
 import LojaMapa from './LojaMapa.vue'
 
-// T-1224 · REQ-12-17 (RNF-03, ADR 0012): "Como chegar", com o mapa só depois do toque.
+// T-1224 · REQ-12-17 (RNF-03, ADR 0012): "Como chegar", com o mapa direto e lazy (T-1431).
 
 function texto(valor: string): string {
   return valor.replace(/\s+/g, ' ').trim()
@@ -51,14 +51,12 @@ describe('LojaMapa', () => {
     expect(semInstagram.find('.ts-loja-mapa__insta').exists()).toBe(false)
   })
 
-  test('antes do toque não há iframe; depois, há um com o embed e o título da loja', async () => {
+  test('o mapa vem direto: um iframe lazy com o embed e o título da loja', async () => {
     const wrapper = await montar()
-    expect(wrapper.find('iframe').exists()).toBe(false)
-
-    await wrapper.get('.ts-mapa__capa button').trigger('click')
 
     const iframe = wrapper.get('iframe')
     expect(iframe.attributes('src')).toBe(umaLoja().mapa.embed)
     expect(iframe.attributes('title')).toBe('Mapa da TireShop Curitiba no Google Maps')
+    expect(iframe.attributes('loading')).toBe('lazy')
   })
 })

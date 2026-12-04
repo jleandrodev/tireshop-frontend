@@ -71,7 +71,8 @@ describe('paraNavegacao', () => {
     expect(alliance?.logo.altura).toBe(25)
   })
 
-  test('href: null (marca sem página, "Meus Pedidos") é aceito e vira ausência de link', () => {
+  // T-1439: "Meus Pedidos" ganhou destino (área da conta); o caso de `href` nulo fica na marca.
+  test('href: null (marca sem página) é aceito e vira ausência de link', () => {
     const validado = NavegacaoSchema.parse(fixture())
     const resultado = paraNavegacao(validado)
     if (!resultado.ok) throw new Error('esperava sucesso: ' + JSON.stringify(resultado.erro))
@@ -82,7 +83,7 @@ describe('paraNavegacao', () => {
     const meusPedidos = resultado.valor.rodape.colunas
       .flatMap((coluna) => coluna.links)
       .find((link) => link.rotulo === 'Meus Pedidos')
-    expect(meusPedidos?.href).toBeNull()
+    expect(meusPedidos?.href).toBe('/minha-conta/pedidos')
   })
 })
 

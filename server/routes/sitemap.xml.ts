@@ -1,6 +1,6 @@
 // T-1303 · REQ-13-04 (ADR 0011): o `sitemap.xml` com as páginas indexáveis que os contratos
 // conhecem — Home, hub e páginas de loja (`GET /lojas`), políticas (`GET /politicas`), Sobre nós,
-// Comparar e as categorias do menu (`GET /navegacao`: departamentos, aros e marcas). Lê a API pelo
+// Contato, Comparar e as categorias do menu (`GET /navegacao`: departamentos, aros e marcas). Lê a API pelo
 // `ClienteHttp`, validando nos schemas dos contextos — nunca pelas fixtures —, então vale igual com
 // o mock interno ou com a API real. Fora de produção, 404 (não há o que indexar); se qualquer uma
 // das três chamadas falhar, 503 (nunca um sitemap pela metade). Produtos ficam de fora: não há
@@ -55,6 +55,7 @@ export async function responderSitemap(opcoes: {
     ...politicas.valor.itens.map((politica) => rotas.politica(politica.slug)),
     rotas.sobreNos(),
     rotas.comparar(),
+    rotas.contato(),
     ...categorias,
   ]
   return { status: 200, corpo: xmlDoSitemap(urlsDoSitemap(opcoes.siteUrl, caminhos)) }

@@ -51,7 +51,7 @@ describe('VitrineOfertas', () => {
   test('o comprar de um card é repassado com o código do produto', async () => {
     const wrapper = await montar()
 
-    await wrapper.findAll('.ts-card')[2]!.get('.ts-card__acao button').trigger('click')
+    await wrapper.findAll('.ts-card')[2]!.get('button.ts-card__acao').trigger('click')
 
     expect(wrapper.emitted('comprar')).toEqual([['3016']])
   })
