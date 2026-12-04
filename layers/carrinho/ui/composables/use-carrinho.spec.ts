@@ -1,8 +1,9 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { defineComponent } from 'vue'
 import { describe, expect, test } from 'vitest'
-import { Dinheiro } from '#layers/shared'
+import { criarMedidorFalso, Dinheiro, SIMBOLO_MEDIDOR, type Medidor } from '#layers/shared'
 import { criarCarrinhoRepositoryFalso } from '../../application/__falsos__/carrinho-repository-falso'
 import { Carrinho } from '../../domain/carrinho'
 import { umProdutoDeCarrinho } from '../../domain/__fabricas__/carrinho'
@@ -36,7 +37,7 @@ function carrinhoCom(quantidade: number): Carrinho {
 
 type Api = ReturnType<typeof useCarrinho>
 
-async function montar(repositorio: CarrinhoRepository): Promise<Api> {
+async function montar(repositorio: CarrinhoRepository, medidor?: Medidor): Promise<Api> {
   const ComponenteDeProva = defineComponent({
     setup() {
       return { api: useCarrinho() }
@@ -48,7 +49,10 @@ async function montar(repositorio: CarrinhoRepository): Promise<Api> {
       // Pinia nova a cada montagem: o app de teste do Nuxt é um só para o arquivo inteiro, e a
       // store dele vazaria de um teste para o outro.
       plugins: [createPinia()],
-      provide: { [SIMBOLO_CARRINHO_REPOSITORY as unknown as string]: repositorio },
+      provide: {
+        [SIMBOLO_CARRINHO_REPOSITORY as unknown as string]: repositorio,
+        ...(medidor ? { [SIMBOLO_MEDIDOR as unknown as string]: medidor } : {}),
+      },
     },
   })
   return (wrapper.vm as unknown as { api: Api }).api
@@ -149,5 +153,34 @@ describe('useCarrinho', () => {
 
     expect(repositorio.chamadas).toContainEqual({ metodo: 'obter' })
     expect(api.quantidade.value).toBe(2)
+  })
+})
+
+// T-1710 · REQ-17-03: só o que a API confirmou é medido.
+describe('useCarrinho: medição', () => {
+  test('comprar, mudar a quantidade, ver o carrinho, pagar e remover', async () => {
+    const repositorio = criarCarrinhoRepositoryFalso()
+    const medidor = criarMedidorFalso()
+    repositorio.programarSucesso(carrinhoCom(1))
+    const api = await montar(repositorio, medidor)
+    await flushPromises()
+
+    await api.comprar(produto)
+    repositorio.programarSucesso(carrinhoCom(3))
+    await api.alterar(produto.id, 3)
+    api.verCarrinho()
+    api.iniciarPagamento()
+    repositorio.programarSucesso(Carrinho.vazio())
+    await api.remover(produto.id)
+
+    expect(medidor.eventos.map((evento) => evento.nome)).toEqual([
+      'add_to_cart',
+      'add_to_cart',
+      'view_cart',
+      'begin_checkout',
+      'remove_from_cart',
+    ])
+    expect(medidor.eventos[1]).toMatchObject({ ecommerce: { items: [{ quantity: 2 }] } })
+    expect(medidor.eventos[4]).toMatchObject({ ecommerce: { items: [{ quantity: 3 }] } })
   })
 })

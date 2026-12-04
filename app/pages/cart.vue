@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import '~/assets/css/catalogo.css'
 import '~/assets/css/carrinho.css'
 import { linkDoWhatsapp, rotas } from '~~/layers/shared'
@@ -14,8 +14,32 @@ import type { SimulacaoDeFrete } from '~~/layers/entrega'
 // traz o carrinho de ninguém. Fora do índice e do sitemap.
 useCabecaPrivada('Seu carrinho', rotas.carrinho())
 
-const { carrinho, estado, erro, atualizando, quantidade, aviso, alterar, remover, carregar } =
-  useCarrinho()
+const {
+  carrinho,
+  estado,
+  erro,
+  atualizando,
+  quantidade,
+  aviso,
+  alterar,
+  remover,
+  carregar,
+  iniciarPagamento,
+  verCarrinho,
+} = useCarrinho()
+
+// T-1710: `view_cart` quando o carrinho aparece na tela, uma vez por visita à página.
+onMounted(() => {
+  const parar = watch(
+    () => estado.value === 'sucesso' && !carrinho.value.estaVazio(),
+    (visivel) => {
+      if (!visivel) return
+      verCarrinho()
+      void nextTick(() => parar())
+    },
+    { immediate: true },
+  )
+})
 
 const carregando = computed(() => estado.value === 'ocioso' || estado.value === 'carregando')
 const falhou = computed(() => estado.value === 'erro')
@@ -166,6 +190,7 @@ const ETAPAS = ['Carrinho', 'Identificação', 'Entrega', 'Pagamento']
             :url-do-checkout="urlDoCheckout"
             :href-whatsapp="hrefWhatsapp"
             :atualizando="atualizando"
+            @iniciar="iniciarPagamento"
           />
         </div>
       </div>
@@ -174,6 +199,7 @@ const ETAPAS = ['Carrinho', 'Identificação', 'Entrega', 'Pagamento']
         :totais="totais"
         :url-do-checkout="urlDoCheckout"
         @finalizar="resumo?.finalizar()"
+        @iniciar="iniciarPagamento"
       />
     </template>
   </div>

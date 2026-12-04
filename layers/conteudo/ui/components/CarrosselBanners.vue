@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import { useMedicao } from '#layers/shared'
 import type { Banner } from '../../domain/pagina-inicial'
 
 // T-0907 · REQ-09-01, REQ-09-02, REQ-09-18 (spec 09, seção 6): as campanhas da primeira dobra,
@@ -7,7 +9,19 @@ import type { Banner } from '../../domain/pagina-inicial'
 // trilho): não há `setInterval` nem rotação automática aqui. Arte própria por tela (`picture`,
 // celular até 899 px); o texto da campanha vai no `alt`. O primeiro banner carrega com
 // prioridade; os outros são preguiçosos. Com um banner só, não há controles.
-defineProps<{ banners: readonly Banner[] }>()
+const props = defineProps<{ banners: readonly Banner[] }>()
+
+// T-1711 · REQ-17-03: a primeira campanha, vista ao abrir, e a campanha tocada.
+const medidor = useMedicao()
+function medir(nome: 'view_promotion' | 'select_promotion', banner: Banner): void {
+  medidor.registrar({
+    nome,
+    ecommerce: { promotion_id: banner.id, promotion_name: banner.titulo },
+  })
+}
+onMounted(() => {
+  if (props.banners[0]) medir('view_promotion', props.banners[0])
+})
 
 function atributosDoSlide(total: number) {
   return (indice: number): Record<string, string> => ({
@@ -34,7 +48,11 @@ function atributosDoSlide(total: number) {
       :atributos-do-item="atributosDoSlide(banners.length)"
     >
       <template #slide="{ slide, indice }">
-        <component :is="slide.href ? 'a' : 'div'" :href="slide.href ?? undefined">
+        <component
+          :is="slide.href ? 'a' : 'div'"
+          :href="slide.href ?? undefined"
+          @click="slide.href && medir('select_promotion', slide)"
+        >
           <picture>
             <source
               media="(max-width: 899px)"

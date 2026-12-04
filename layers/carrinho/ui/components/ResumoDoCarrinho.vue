@@ -18,6 +18,9 @@ const props = withDefaults(
   { totais: undefined, frete: null, hrefWhatsapp: undefined, atualizando: false },
 )
 
+// T-1710: quem mede o início do pagamento é a página.
+const emit = defineEmits<{ iniciar: [] }>()
+
 const avisando = ref(false)
 const aviso = useTemplateRef<HTMLElement>('aviso')
 
@@ -66,10 +69,20 @@ defineExpose({ finalizar })
         </p>
       </template>
     </div>
-    <a v-if="urlDoCheckout" class="ts-btn ts-btn--acao ts-btn--block" :href="urlDoCheckout">
+    <a
+      v-if="urlDoCheckout"
+      class="ts-btn ts-btn--acao ts-btn--block"
+      :href="urlDoCheckout"
+      @click="emit('iniciar')"
+    >
       Finalizar compra
     </a>
-    <button v-else type="button" class="ts-btn ts-btn--acao ts-btn--block" @click="finalizar">
+    <button
+      v-else
+      type="button"
+      class="ts-btn ts-btn--acao ts-btn--block"
+      @click="(emit('iniciar'), finalizar())"
+    >
       Finalizar compra
     </button>
     <div v-if="avisando" ref="aviso" class="ts-resumo__aviso" role="status" tabindex="-1">

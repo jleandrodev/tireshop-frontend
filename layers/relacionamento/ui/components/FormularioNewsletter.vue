@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMedicao } from '#layers/shared'
 import { nextTick, ref, useTemplateRef } from 'vue'
 import { InscricaoNewsletter } from '../../domain/inscricao-newsletter'
 import { useRelacionamento } from '../composables/use-relacionamento'
@@ -7,6 +8,8 @@ import { useRelacionamento } from '../composables/use-relacionamento'
 // chamar o caso de uso — um e-mail obviamente errado nunca gera a chamada. O que só o servidor
 // sabe (ex.: "e-mail já cadastrado") chega como `ErroDeValidacao` do caso de uso, tratado do
 // mesmo jeito: os dois caminhos marcam o mesmo campo, com a mesma mensagem para o usuário.
+// T-1712 · REQ-17-03: o envio aceito conta como contato; nada do que foi digitado vai junto.
+const medidor = useMedicao()
 const email = ref('')
 const whatsapp = ref('')
 const enviando = ref(false)
@@ -45,6 +48,7 @@ async function enviar(): Promise<void> {
   try {
     const resultado = await assinarNewsletter(dados)
     if (resultado.ok) {
+      medidor.registrar({ nome: 'generate_lead', formulario: 'newsletter' })
       mensagemDeSucesso.value = resultado.valor.mensagem
       email.value = ''
       whatsapp.value = ''

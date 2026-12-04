@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import { rotas } from '#layers/shared'
+import { rotas, useMedicao } from '#layers/shared'
 import { useEnvio } from '../composables/use-envio'
 import { useSessao } from '../composables/use-sessao'
 
 // T-1439 · REQ-14-09 (P10): e-mail e senha. A recusa não diz qual dos dois está errado.
+// T-1712 · REQ-17-03
+const medidor = useMedicao()
 const emit = defineEmits<{ entrou: [] }>()
 
 const { entrar } = useSessao()
@@ -13,7 +15,9 @@ const dados = reactive({ email: '', senha: '' })
 
 async function aoEnviar(evento: Event): Promise<void> {
   const sessao = await enviar(() => entrar({ ...dados }), evento.target)
-  if (sessao) emit('entrou')
+  if (!sessao) return
+  medidor.registrar({ nome: 'login', method: 'email' })
+  emit('entrou')
 }
 </script>
 

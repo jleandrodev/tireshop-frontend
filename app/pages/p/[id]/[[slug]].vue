@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import '~/assets/css/catalogo.css'
-import { rotas, useMetadados, useOrigemDoSite } from '~~/layers/shared'
+import { comercio, rotas, useMedicao, useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import {
+  itemDoProduto,
   metadadosDoProduto,
   seloFrete,
   useBuscaPneu,
@@ -32,6 +33,15 @@ const whatsapp = computed(() => navegacao.value?.contato.whatsapp ?? null)
 // T-0428 · REQ-04-08, REQ-04-18: a quantidade é uma só para o cartão e para a barra fixa.
 const quantidade = ref(QUANTIDADE_MINIMA)
 const { comprar } = useCarrinho()
+
+// T-1709 · REQ-17-03
+const medidor = useMedicao()
+onMounted(() =>
+  medidor.registrar({
+    nome: 'view_item',
+    ecommerce: comercio([itemDoProduto(produto.resumo(), 1)]),
+  }),
+)
 
 function comprarEste(): void {
   void comprar(produto.resumo(), quantidade.value)

@@ -10,6 +10,7 @@ import {
   useBuscaPneu,
   useCatalogo,
   useListagem,
+  useMedicaoDaLista,
   type Categoria,
 } from '~~/layers/catalogo'
 import { useCarrinho } from '~~/layers/carrinho'
@@ -65,6 +66,8 @@ const abaInicial = abaInicialDaBusca(categoriaResolvida)
 // T-0612 · REQ-06-08: o `CardProduto` não importa o Carrinho — emite o id, e é a página que acha
 // o produto na lista e chama o `comprar` de `useCarrinho` (o mesmo de PDP e Comparar).
 const { comprar } = useCarrinho()
+
+const { aoEscolher } = useMedicaoDaLista(`categoria:${parametro}`, () => lista.value?.itens ?? [])
 
 function comprarPorId(id: string): void {
   const produto = lista.value?.itens.find((item) => item.id === id)
@@ -164,16 +167,18 @@ useMetadados(() => metadados.value)
             :ordem-atual="criterio.ordem"
             @ordenar="ordenar"
           />
-          <VitrineProdutos
-            :estado="estado"
-            :lista="lista"
-            :erro="erro"
-            :marca-sem-produtos="nomeDaMarcaSemPneus"
-            :href-do-whatsapp="contato ? linkDoWhatsapp(contato) : undefined"
-            @comprar="comprarPorId"
-            @tentar="tentarDeNovo"
-            @limpar="limpar"
-          />
+          <div @click.capture="aoEscolher">
+            <VitrineProdutos
+              :estado="estado"
+              :lista="lista"
+              :erro="erro"
+              :marca-sem-produtos="nomeDaMarcaSemPneus"
+              :href-do-whatsapp="contato ? linkDoWhatsapp(contato) : undefined"
+              @comprar="comprarPorId"
+              @tentar="tentarDeNovo"
+              @limpar="limpar"
+            />
+          </div>
           <Paginacao
             v-if="estado === 'sucesso' && lista"
             :pagina-atual="lista.paginacao.pagina"

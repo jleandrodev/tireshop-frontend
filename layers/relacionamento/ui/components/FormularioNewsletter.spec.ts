@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { erroDeRede, erroDeValidacao } from '#layers/shared'
+import { criarMedidorFalso, erroDeRede, erroDeValidacao, SIMBOLO_MEDIDOR } from '#layers/shared'
 import { criarLeadsGatewayFalso } from '../../application/__falsos__/leads-gateway-falso'
 import type { LeadsGateway } from '../../domain/portas'
 import { SIMBOLO_LEADS_GATEWAY } from '../composables/use-relacionamento'
@@ -170,5 +170,28 @@ describe('FormularioNewsletter', () => {
     await flushPromises()
 
     expect(escreveLocal).not.toHaveBeenCalled()
+  })
+})
+
+// T-1712 · REQ-17-03, REQ-17-04
+describe('FormularioNewsletter: medição', () => {
+  test('o envio aceito vira generate_lead, sem o que foi digitado', async () => {
+    const gateway = criarLeadsGatewayFalso()
+    gateway.programarSucesso({ mensagem: 'Pronto!' })
+    const medidor = criarMedidorFalso()
+    const wrapper = await mountSuspended(FormularioNewsletter, {
+      global: {
+        provide: {
+          [SIMBOLO_LEADS_GATEWAY as unknown as string]: gateway,
+          [SIMBOLO_MEDIDOR as unknown as string]: medidor,
+        },
+      },
+    })
+
+    await preencher(wrapper, { email: 'cliente@exemplo.com.br', whatsapp: '41999990000' })
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(medidor.eventos).toEqual([{ nome: 'generate_lead', formulario: 'newsletter' }])
   })
 })

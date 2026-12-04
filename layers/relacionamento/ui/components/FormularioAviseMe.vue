@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMedicao } from '#layers/shared'
 import { nextTick, ref, useId, useTemplateRef } from 'vue'
 import { Email } from '../../domain/email'
 import { useRelacionamento } from '../composables/use-relacionamento'
@@ -8,6 +9,8 @@ import { useRelacionamento } from '../composables/use-relacionamento'
 // (`aria-describedby`) e a confirmação da API é anunciada (`role="status"`). Erro de rede mantém
 // o e-mail digitado e oferece "Tentar de novo". Nada vai para o armazenamento do navegador. O
 // botão é o verde de ação (confirmar, ADR 0006). Recebe só o código do produto.
+// T-1712 · REQ-17-03: o envio aceito conta como contato; nada do que foi digitado vai junto.
+const medidor = useMedicao()
 const props = defineProps<{ produtoId: string }>()
 
 const { pedirAviso } = useRelacionamento()
@@ -41,6 +44,7 @@ async function enviar(): Promise<void> {
   try {
     const resultado = await pedirAviso({ produtoId: props.produtoId, email: email.value })
     if (resultado.ok) {
+      medidor.registrar({ nome: 'generate_lead', formulario: 'avise_me' })
       confirmacao.value = resultado.valor.mensagem
       email.value = ''
       return

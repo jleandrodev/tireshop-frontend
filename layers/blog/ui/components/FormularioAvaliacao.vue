@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, reactive, ref, useTemplateRef } from 'vue'
+import { useMedicao } from '#layers/shared'
 import { COMENTARIO_MAXIMO, NOME_MAXIMO } from '../../domain/avaliacao-do-artigo'
 import { useEnvioDeAvaliacao } from '../composables/use-blog'
 
@@ -10,6 +11,7 @@ import { useEnvioDeAvaliacao } from '../composables/use-blog'
 const props = defineProps<{ slug: string; hrefPrivacidade: string }>()
 
 const { avaliar } = useEnvioDeAvaliacao()
+const medidor = useMedicao()
 
 const VAZIO = { nome: '', email: '', nota: null as number | null, comentario: '' }
 const dados = reactive({ ...VAZIO })
@@ -39,7 +41,11 @@ async function aoEnviar(evento: Event): Promise<void> {
   enviando.value = true
   try {
     const resultado = await avaliar(props.slug, { ...dados })
-    if (resultado.ok) return await confirmar(resultado.valor.mensagem)
+    if (resultado.ok) {
+      // T-1713: só a nota e o artigo; o nome, o e-mail e o comentário ficam de fora.
+      medidor.registrar({ nome: 'avaliacao_enviada', artigo: props.slug, nota: dados.nota! })
+      return await confirmar(resultado.valor.mensagem)
+    }
     if (resultado.erro.tipo !== 'ErroDeValidacao') {
       falhaGeral.value = 'Não deu para enviar agora. Tente de novo em alguns minutos.'
       return

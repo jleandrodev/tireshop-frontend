@@ -2,6 +2,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { criarMedidorFalso, SIMBOLO_MEDIDOR } from '#layers/shared'
 import { osBannersDaHome } from '../../domain/__fabricas__/pagina-inicial'
 import CarrosselBanners from './CarrosselBanners.vue'
 
@@ -133,5 +134,27 @@ describe('CarrosselBanners', () => {
     const wrapper = await montar([])
 
     expect(wrapper.find('section').exists()).toBe(false)
+  })
+})
+
+// T-1711 · REQ-17-03
+describe('CarrosselBanners: medição', () => {
+  test('a primeira campanha conta como vista, e a tocada como escolhida', async () => {
+    const medidor = criarMedidorFalso()
+    const banners = osBannersDaHome()
+    const wrapper = await mountSuspended(CarrosselBanners, {
+      props: { banners },
+      global: { provide: { [SIMBOLO_MEDIDOR as unknown as string]: medidor } },
+    })
+    const link = wrapper.find('.ts-banner__slide a')
+    link.element.addEventListener('click', (evento) => evento.preventDefault())
+
+    await link.trigger('click')
+
+    expect(medidor.eventos.map((evento) => evento.nome)).toEqual([
+      'view_promotion',
+      'select_promotion',
+    ])
+    expect(medidor.eventos[0]).toMatchObject({ ecommerce: { promotion_id: banners[0]!.id } })
   })
 })
