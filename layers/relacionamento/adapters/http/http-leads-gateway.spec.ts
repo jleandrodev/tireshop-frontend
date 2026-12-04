@@ -187,3 +187,38 @@ describe('criarHttpLeadsGateway: pedirAviso', () => {
     expect(resultado.erro.tipo).toBe('ErroDeRede')
   })
 })
+
+// T-1446 · REQ-14-16: o formulário de contato (proposta de contrato).
+describe('criarHttpLeadsGateway · enviarContato', () => {
+  const mensagem = {
+    nome: 'Marina Exemplo',
+    email: 'cliente@exemplo.com.br',
+    telefone: '41999990000',
+    assunto: 'pedido' as const,
+    numeroPedido: null,
+    mensagem: 'Quando chega o meu pedido?',
+  }
+
+  test('manda POST /contato com a mensagem e devolve a confirmação', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarSucesso('/contato', { mensagem: 'Recebida.' })
+
+    const resultado = await criarHttpLeadsGateway(clienteHttp).enviarContato(mensagem)
+
+    expect(resultado).toEqual({ ok: true, valor: { mensagem: 'Recebida.' } })
+    expect(clienteHttp.chamadas[0]).toMatchObject({
+      metodo: 'POST',
+      caminho: '/contato',
+      corpo: mensagem,
+    })
+  })
+
+  test('falha de rede passa como ErroDeRede', async () => {
+    const clienteHttp = criarClienteHttpFalso()
+    clienteHttp.programarFalha('/contato', erroDeRede('tempo esgotado'))
+
+    const resultado = await criarHttpLeadsGateway(clienteHttp).enviarContato(mensagem)
+
+    expect(!resultado.ok && resultado.erro.tipo).toBe('ErroDeRede')
+  })
+})

@@ -1,0 +1,49 @@
+/* ============================================================================
+   formularios.css — os formulários das áreas novas (conta, contato): T-1439.
+   Só var(--...), nenhuma cor literal.
+   ============================================================================ */
+.ts-form { display: grid; gap: var(--ts-s-4); min-width: 0; }
+.ts-form .ts-campo__rotulo { font-size: var(--ts-fs-sm); color: var(--ts-ink); }
+/* a seta do `Campo` é só do `select` */
+.ts-form .ts-campo__caixa:not(:has(select))::after { display: none; }
+.ts-form input:not([type="checkbox"], [type="radio"]),
+.ts-form textarea,
+.ts-form .ts-campo select {
+  width: 100%; min-height: 48px; height: auto; padding: 0 var(--ts-s-3);
+  border: 2px solid var(--ts-line-strong); border-radius: var(--ts-r-sm); background: var(--ts-paper);
+  font-size: var(--ts-fs-md); font-weight: var(--w-regular); color: var(--ts-ink);
+}
+.ts-form .ts-campo select { height: 48px; padding-right: 30px; }
+.ts-form textarea { min-height: 140px; padding-block: var(--ts-s-3); resize: vertical; }
+.ts-form input:not([type="checkbox"]):hover, .ts-form textarea:hover, .ts-form .ts-campo select:hover { border-color: var(--neutral-500); }
+.ts-form input:not([type="checkbox"]):focus-visible, .ts-form textarea:focus-visible { outline: 3px solid var(--ts-focus); outline-offset: 1px; border-color: var(--ts-ink); }
+.ts-form input[readonly] { background: var(--ts-surface-2); color: var(--ts-text-soft); }
+.ts-form [aria-invalid="true"] { border-color: var(--ts-ink) !important; border-left-width: 6px !important; }
+.ts-form .ts-campo > p { font-size: var(--ts-fs-sm); font-weight: var(--w-bold); color: var(--ts-ink); }
+.ts-form .ts-campo > p::before { content: "! "; font-weight: var(--w-black); }
+
+.ts-form__linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ts-s-4); align-items: start; }
+.ts-form__linha--cep { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.ts-form__linha--cidade { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 96px; }
+.ts-form__link { display: inline-flex; align-items: center; justify-self: start; min-height: var(--ts-tap); font-size: var(--ts-fs-sm); }
+.ts-form__nota { font-size: var(--ts-fs-sm); color: var(--ts-text-soft); }
+.ts-form__marcar { display: flex; align-items: center; gap: var(--ts-s-3); min-height: var(--ts-tap); color: var(--ts-ink); }
+.ts-form__marcar input { width: 22px; height: 22px; accent-color: var(--ts-ink); }
+.ts-form__acoes { display: flex; flex-wrap: wrap; gap: var(--ts-s-3); }
+.ts-form > .ts-btn:not(.ts-btn--block) { justify-self: start; }
+.ts-form .ts-btn--acao { min-height: 52px; font-size: var(--ts-fs-lg); }
+.ts-form__falha { padding: var(--ts-s-3) var(--ts-s-4); border-left: 4px solid var(--ts-ink); border-radius: var(--ts-r-sm); background: var(--ts-brand-wash); font-weight: var(--w-bold); color: var(--ts-ink); }
+.ts-form__sucesso:empty { display: none; }
+.ts-form__sucesso:not(:empty) { padding: var(--ts-s-3) var(--ts-s-4); border-left: 4px solid var(--ts-brand); border-radius: var(--ts-r-sm); background: var(--ts-surface); font-weight: var(--w-medium); color: var(--ts-ink); }
+.ts-form--caixa { padding: var(--ts-s-6); border: 2px solid var(--ts-ink); border-radius: var(--ts-r-md); }
+.ts-form--caixa h2 { font-size: var(--ts-fs-xl); }
+
+.ts-senha { display: flex; gap: var(--ts-s-2); }
+.ts-senha__ver { flex: none; min-width: 84px; min-height: 48px; border: 2px solid var(--ts-line-strong); border-radius: var(--ts-r-sm); background: var(--ts-paper); font-size: var(--ts-fs-sm); font-weight: var(--w-bold); color: var(--ts-ink); }
+.ts-senha__ver[aria-pressed="true"] { border-color: var(--ts-ink); background: var(--ts-surface-2); }
+
+@media (max-width: 699px) {
+  .ts-form__linha, .ts-form__linha--cep, .ts-form__linha--cidade { grid-template-columns: minmax(0, 1fr); }
+  .ts-form--caixa { padding: var(--ts-s-4); }
+  .ts-form > .ts-btn { width: 100%; }
+}

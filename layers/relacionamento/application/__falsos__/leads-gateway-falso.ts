@@ -1,5 +1,6 @@
 import { falha, ok, type Result } from '#layers/shared'
 import type { InscricaoNewsletter } from '../../domain/inscricao-newsletter'
+import type { MensagemDeContato } from '../../domain/mensagem-de-contato'
 import type { PedidoAviso } from '../../domain/pedido-aviso'
 import type {
   Confirmacao,
@@ -20,6 +21,7 @@ export type LeadsGatewayFalso = LeadsGateway & {
   soltarAviso: () => void
   readonly chamadas: InscricaoNewsletter[]
   readonly chamadasDeAviso: PedidoAviso[]
+  readonly contatos: MensagemDeContato[]
 }
 
 export function criarLeadsGatewayFalso(): LeadsGatewayFalso {
@@ -31,14 +33,19 @@ export function criarLeadsGatewayFalso(): LeadsGatewayFalso {
   let liberar: (() => void) | undefined
   const chamadas: InscricaoNewsletter[] = []
   const chamadasDeAviso: PedidoAviso[] = []
+  const contatos: MensagemDeContato[] = []
+  let falhaGeral: ErroDeRelacionamento | undefined
 
   return {
+    contatos,
     chamadas,
     chamadasDeAviso,
     programarSucesso: (confirmacao) => {
+      falhaGeral = undefined
       resposta = ok(confirmacao)
     },
     programarFalha: (erro) => {
+      falhaGeral = erro
       resposta = falha(erro)
     },
     programarFalhaDoAviso: (erro) => {
@@ -52,6 +59,11 @@ export function criarLeadsGatewayFalso(): LeadsGatewayFalso {
     soltarAviso: () => {
       liberar?.()
       pendente = undefined
+    },
+    enviarContato: async (mensagem) => {
+      contatos.push(mensagem)
+      if (falhaGeral) return falha(falhaGeral)
+      return ok({ mensagem: 'Recebemos a sua mensagem. A resposta vai para o e-mail informado.' })
     },
     assinar: async (inscricao) => {
       chamadas.push(inscricao)
