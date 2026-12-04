@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
-import { linkDeTelefone } from '#layers/shared'
+import { linkDeTelefone, useConsentimento } from '#layers/shared'
 import { linksVisiveis } from '../../domain/navegacao'
 import { useNavegacao } from '../composables/use-navegacao'
 
@@ -8,6 +8,8 @@ import { useNavegacao } from '../composables/use-navegacao'
 // destinos dos selos são os do site no ar (protótipo). O lugar "newsletter" nasce aqui; o
 // formulário é da T-0218.
 const { navegacao } = useNavegacao()
+// T-1707 · REQ-17-01: quem já escolheu pode mudar de ideia.
+const { reabrir } = useConsentimento()
 
 // T-1434: a nota da loja no selo "Loja confiável" chega por prop (o layout a pede ao contexto
 // Avaliações); sem ela, o selo fica sem o número.
@@ -164,6 +166,9 @@ const ano = useState('ano-do-rodape', () => new Date().getFullYear())
           <a :href="`mailto:${navegacao.contato.email}`">{{ navegacao.contato.email }}</a> ·
           Atendimento: {{ navegacao.contato.atendimento }}.
         </p>
+        <button type="button" class="ts-rodape__cookies" @click="reabrir">
+          Preferências de cookies
+        </button>
         <p class="ts-rodape__direitos">Todos os direitos reservados {{ ano }}</p>
       </div>
     </div>

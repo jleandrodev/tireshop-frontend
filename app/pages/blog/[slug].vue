@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import '~/assets/css/blog.css'
 import '~/assets/css/formularios.css'
 import '~/assets/css/institucional.css'
-import { formatarData, rotas, useMetadados, useOrigemDoSite } from '~~/layers/shared'
+import { formatarData, rotas, useMedicao, useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import { useBuscaPneu } from '~~/layers/catalogo'
 import { useCarrinho } from '~~/layers/carrinho'
 import {
@@ -48,6 +48,14 @@ const ancoras = computed(() =>
   Object.fromEntries(sumario.value.map((item) => [item.indice, item.ancora])),
 )
 const media = computed(() => avaliacoes.primeira.value?.resumo)
+
+// T-1713 · REQ-17-03
+const medidor = useMedicao()
+onMounted(() => {
+  if (!artigo.value) return
+  const categoria = artigo.value.categoria.slug
+  medidor.registrar({ nome: 'view_article', artigo: slug, categoria })
+})
 
 function comprarPorId(id: string): void {
   const produto = artigo.value?.produtosRelacionados.find((item) => item.id === id)

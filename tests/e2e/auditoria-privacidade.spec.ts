@@ -13,7 +13,7 @@ const DADOS_PESSOAIS = /80010|cliente@|cliente%40|41999990000|99999-0000/
 
 // Rótulos que podem estar num botão de ação (seguir, comprar, confirmar — ADR 0013).
 const ROTULO_DE_ACAO =
-  /comprar|buscar|ver |calcular|avise-me|assinar|enviar|entendi|ir para o carrinho|finalizar|continuar|confirmar|aplicar|comparar|tentar de novo|rota|agendar|whatsapp|voltar (ao|à|para)/i
+  /comprar|buscar|ver |calcular|avise-me|assinar|enviar|aceitar|ir para o carrinho|finalizar|continuar|confirmar|aplicar|comparar|tentar de novo|rota|agendar|whatsapp|voltar (ao|à|para)/i
 
 async function guardadoNoNavegador(page: Page) {
   return {
@@ -37,7 +37,7 @@ test('busca, frete, compra, newsletter e Avise-me não deixam dado pessoal no na
 
   // Aceita os cookies, como o visitante faria.
   await abrir(page, '/')
-  await page.getByRole('button', { name: 'Entendi' }).click()
+  await page.getByRole('button', { name: 'Aceitar' }).click()
 
   // Busca por medida
   await abrir(page, '/c/pneus-para-carros')

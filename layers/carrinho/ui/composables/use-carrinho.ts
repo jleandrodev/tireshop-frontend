@@ -1,6 +1,7 @@
 import { computed, inject, onMounted, type ComputedRef, type InjectionKey } from 'vue'
 import { storeToRefs } from 'pinia'
-import { podeComprar, type ProdutoResumo } from '#layers/catalogo'
+import { itemDoProduto, podeComprar, type ProdutoResumo } from '#layers/catalogo'
+import { comercio, useMedicao } from '#layers/shared'
 import { adicionarAoCarrinho } from '../../application/adicionar-ao-carrinho'
 import { alterarQuantidade } from '../../application/alterar-quantidade'
 import { obterCarrinho } from '../../application/obter-carrinho'
@@ -40,6 +41,8 @@ export function useCarrinho(): {
   alterar: (produtoId: string, quantidade: number) => Promise<void>
   remover: (produtoId: string) => Promise<void>
   carregar: () => Promise<void>
+  iniciarPagamento: () => void
+  verCarrinho: () => void
 } {
   const repositorio = inject(SIMBOLO_CARRINHO_REPOSITORY)
   if (!repositorio) {
@@ -57,6 +60,24 @@ export function useCarrinho(): {
   })
   const refs = storeToRefs(store)
 
+  // T-1710 · REQ-17-03: os eventos do carrinho saem só depois de a API confirmar a mudança.
+  const medidor = useMedicao()
+  function medirItem(
+    nome: 'add_to_cart' | 'remove_from_cart',
+    produto: ProdutoResumo,
+    quantidade: number,
+  ): void {
+    medidor.registrar({ nome, ecommerce: comercio([itemDoProduto(produto, quantidade)]) })
+  }
+  const itemDoCarrinho = (produtoId: string) =>
+    store.carrinho.itens().find((item) => item.produto.id === produtoId)
+  function medirCarrinho(nome: 'view_cart' | 'begin_checkout'): void {
+    const itens = store.carrinho.itens()
+    if (itens.length === 0) return
+    const medidos = itens.map((item) => itemDoProduto(item.produto, item.quantidade))
+    medidor.registrar({ nome, ecommerce: comercio(medidos) })
+  }
+
   onMounted(() => {
     if (store.estado === 'ocioso') void store.carregar()
   })
@@ -72,22 +93,34 @@ export function useCarrinho(): {
     const resultado = await enviando
     if (!resultado.ok) {
       store.mostrarErro(mensagemDoErro(resultado.erro as Parameters<typeof mensagemDoErro>[0]))
+      return
     }
+    medirItem('add_to_cart', produto, quantidade)
   }
 
   async function remover(produtoId: string): Promise<void> {
+    const removido = itemDoCarrinho(produtoId)
     const enviando = store.remover(produtoId)
     store.definirAviso(AVISO_DE_REMOCAO)
     const resultado = await enviando
     if (!resultado.ok) {
       store.mostrarErro(mensagemDoErro(resultado.erro as Parameters<typeof mensagemDoErro>[0]))
+      return
     }
+    if (removido) medirItem('remove_from_cart', removido.produto, removido.quantidade)
   }
 
   async function alterar(produtoId: string, quantidade: number): Promise<void> {
+    const antes = itemDoCarrinho(produtoId)
     const resultado = await store.alterar(produtoId, quantidade)
     if (!resultado.ok) {
       store.mostrarErro(mensagemDoErro(resultado.erro as Parameters<typeof mensagemDoErro>[0]))
+      return
+    }
+    const diferenca = antes ? quantidade - antes.quantidade : 0
+    if (antes && diferenca !== 0) {
+      const nome = diferenca > 0 ? 'add_to_cart' : 'remove_from_cart'
+      medirItem(nome, antes.produto, Math.abs(diferenca))
     }
   }
 
@@ -101,10 +134,15 @@ export function useCarrinho(): {
     aberto: computed(() => refs.aberto.value),
     aviso: computed(() => refs.aviso.value),
     comprar,
-    abrir: () => store.abrir(''),
+    abrir: () => {
+      store.abrir('')
+      medirCarrinho('view_cart')
+    },
     fechar: () => store.fechar(),
     alterar,
     remover,
     carregar: () => store.carregar(),
+    iniciarPagamento: () => medirCarrinho('begin_checkout'),
+    verCarrinho: () => medirCarrinho('view_cart'),
   }
 }

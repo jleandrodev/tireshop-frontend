@@ -1,4 +1,5 @@
 import { computed, ref, type ComputedRef } from 'vue'
+import { useMedicao } from '#layers/shared'
 import { interpretarMedida } from '../../domain/interpretar-medida'
 import type { OpcoesDeMedida } from '../../domain/opcoes-de-medida'
 import type { FiltroDeVeiculo, OpcoesDeVeiculo } from '../../domain/opcoes-de-veiculo'
@@ -50,12 +51,16 @@ export function useBuscaPneu(config?: { lazy?: boolean }): {
     { lazy: config?.lazy ?? true, dedupe: 'defer' },
   )
 
+  const medidor = useMedicao()
   const veiculos = ref<OpcoesDeVeiculo | null>(null)
   const estadoDeVeiculos = ref<EstadoDosVeiculos>('ocioso')
 
   function buscar(selecao: SelecaoDeBusca): string | undefined {
     const resultado = resolverBusca(selecao, data.value?.opcoes ?? undefined)
     if (!resultado.ok) return resultado.erro.motivo
+    // T-1709: o termo é montado das opções escolhidas, nunca do texto digitado.
+    const termo = [selecao.largura, selecao.altura, selecao.aro].filter(Boolean).join(' ')
+    medidor.registrar({ nome: 'search', search_term: termo })
     void navigateTo(resultado.valor)
     return undefined
   }

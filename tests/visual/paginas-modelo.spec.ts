@@ -11,7 +11,7 @@ import { PAGINAS_VISUAIS, type PaginaVisual } from './_paginas'
 
 async function capturar(page: Page, caminho: string, semEstilo = false) {
   // Aviso de cookies escondido (visitante que já aceitou), como fazia o `verify.py`.
-  await page.addInitScript(() => localStorage.setItem('ts-cookies', '1'))
+  await page.addInitScript(() => localStorage.setItem('ts-cookies', '{"v":2,"medicao":false}'))
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(caminho)
   await page.waitForLoadState('networkidle')

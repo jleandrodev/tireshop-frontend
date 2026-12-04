@@ -20,6 +20,7 @@ cria-se um ADR novo que a substitui, e o antigo recebe o status "Substituído po
 | [0013](0013-idioma-do-dominio-e-dos-contratos.md) | Domínio e contratos em português | Aceito |
 | [0014](0014-conteiner-ci-progressivo-e-main-protegida.md) | Desenvolvimento em contêiner, CI que cresce com as tasks e `main` protegida | Aceito |
 | [0015](0015-autenticacao-por-sessao-em-cookie.md) | Autenticação por sessão em cookie `HttpOnly`, definida pela API | Proposto |
+| [0016](0016-medicao-com-consentimento.md) | Medição só com consentimento, atrás de uma porta | Aceito |
 
 ## Modelo
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMedicao } from '#layers/shared'
 import { nextTick, reactive, ref, useTemplateRef } from 'vue'
 import {
   ASSUNTOS_DO_CONTATO,
@@ -13,6 +14,8 @@ import { useRelacionamento } from '../composables/use-relacionamento'
 // (docs/pendencias.md).
 defineProps<{ hrefPrivacidade: string }>()
 
+// T-1712 · REQ-17-03: o envio aceito conta como contato; nada do que foi digitado vai junto.
+const medidor = useMedicao()
 const { enviarContato } = useRelacionamento()
 
 const VAZIO: DadosDoContato = {
@@ -39,6 +42,7 @@ async function aoEnviar(evento: Event): Promise<void> {
   try {
     const resultado = await enviarContato({ ...dados })
     if (resultado.ok) {
+      medidor.registrar({ nome: 'generate_lead', formulario: 'contato' })
       confirmacao.value = resultado.valor.mensagem
       Object.assign(dados, VAZIO)
       await nextTick()

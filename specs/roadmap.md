@@ -3,7 +3,7 @@
 Os marcos, a ordem de execução e o que cada um entrega de visível. Cada módulo tem a sua `spec.md` e
 a sua `tasks.md`. O ciclo de cada task está em [README.md](README.md).
 
-<!-- ordem-de-execucao: 00, 01, 02, 03, 05, 06, 04, 07, 08, 12:T-1201..T-1213, 09, 10, 11, 12:T-1214..T-1228, 13, 14, 15, 16 -->
+<!-- ordem-de-execucao: 00, 01, 02, 03, 05, 06, 04, 07, 08, 12:T-1201..T-1213, 09, 10, 11, 12:T-1214..T-1228, 13, 14, 15, 16, 17 -->
 
 ## Números
 
@@ -26,7 +26,8 @@ a sua `tasks.md`. O ciclo de cada task está em [README.md](README.md).
 | [14-qa](14-qa/spec.md) | 18 | 12 | [19](14-qa/tasks.md) |
 | [15-marcas](15-marcas/spec.md) | 5 | 5 | [10](15-marcas/tasks.md) |
 | [16-blog](16-blog/spec.md) | 8 | 8 | [26](16-blog/tasks.md) |
-| **Total** | **267** | **170** | **293** |
+| [17-medicao](17-medicao/spec.md) | 5 | 5 | [15](17-medicao/tasks.md) |
+| **Total** | **272** | **175** | **308** |
 
 ## Ordem de execução
 
@@ -52,6 +53,7 @@ A ordem **não** é a numérica. Três módulos trocam de lugar, por dependênci
 | 16 | **14 Ajustes de QA** | Depois da validação visual | Mapas, categorias, card, Sobre nós e 404 como o cliente pediu; área logada, `/cart` e `/contato` |
 | 17 | **15 Marcas e menu** | Pedido de 04/12 | Página para cada marca, links no menu e na Home, 301 das URLs antigas |
 | 18 | **16 Blog** | Pedido de 04/12 | `/blog` com categorias, artigos, autores, avaliações, dados estruturados e 301 do blog atual |
+| 19 | **17 Medição** | Pedido de 04/12 | Aceitar ou recusar, Google Tag Manager e os eventos de comércio |
 
 O comentário `ordem-de-execucao` no alto deste arquivo é lido pelo verificador das specs: ele reprova
 qualquer task que dependa de outra que venha depois nesta ordem. Dentro de um módulo, a ordem é a do
@@ -96,6 +98,7 @@ verificação entra no CI na task que a cria:
 | **M6** | 15, 16 | Entrega: auditorias, backend trocável, documentação |
 | **M7** | 17 | Marcas no menu e na Home |
 | **M8** | 18 | Blog dentro da aplicação |
+| **M9** | 19 | Medição com consentimento |
 
 ## Dependências entre módulos
 
@@ -140,6 +143,8 @@ verificação entra no CI na task que a cria:
 | RF-25 | Autores do blog | 16 |
 | RF-26 | Avaliar um artigo | 16 |
 | RF-27 | Blog achado no buscador | 16 |
+| RF-28 | Consentimento de medição | 17 |
+| RF-29 | Medição pelo GTM | 17 |
 
 Os requisitos não funcionais (RNF-01 a RNF-08) são cobrados em cada módulo e auditados em conjunto
 no módulo 13. A lista por requisito (`REQ-NN-xx` → task) está na `spec.md` e na `tasks.md` de cada módulo.
@@ -170,7 +175,7 @@ requisito tem task.
 | RF-15 | REQ-01-11, REQ-01-18, REQ-06-15, REQ-12-08, REQ-12-09, REQ-12-10, REQ-12-11, REQ-12-12, REQ-12-13, REQ-12-14, REQ-12-15, REQ-12-16, REQ-12-17, REQ-12-18, REQ-12-19, REQ-12-20, REQ-12-21, REQ-14-01 | T-0110, T-0117, T-0120, T-0611, T-1201, T-1202, T-1203, T-1209, T-1216, T-1217, T-1218, T-1219, T-1220, T-1221, T-1222, T-1223, T-1224, T-1225, T-1226, T-1227, T-1228, T-1431 |
 | RF-16 | REQ-02-12, REQ-02-13 | T-0214, T-0215, T-0216, T-0217, T-0218, T-0219 |
 | RF-17 | REQ-01-10, REQ-01-12, REQ-01-16, REQ-09-01, REQ-09-02, REQ-09-03, REQ-09-04, REQ-09-05, REQ-09-06, REQ-09-07, REQ-09-08, REQ-09-09, REQ-09-10, REQ-09-11, REQ-09-12, REQ-09-13, REQ-09-14, REQ-09-15, REQ-12-28, REQ-15-03, REQ-16-08 | T-0109, T-0111, T-0115, T-0120, T-0901, T-0902, T-0903, T-0904, T-0907, T-0908, T-0909, T-0910, T-0911, T-0912, T-0913, T-0915, T-1213, T-1507, T-1624, T-1626 |
-| RF-18 | REQ-02-14 | T-0212, T-0219 |
+| RF-18 | REQ-02-14, REQ-17-01 | T-0212, T-0219, T-1702, T-1707, T-1715 |
 | RF-19 | REQ-14-09 | T-1439 |
 | RF-20 | REQ-14-10, REQ-14-11, REQ-14-12 | T-1440, T-1441, T-1442 |
 | RF-21 | REQ-14-13, REQ-14-14, REQ-14-15 | T-1443, T-1444, T-1445 |
@@ -180,6 +185,8 @@ requisito tem task.
 | RF-25 | REQ-16-04 | T-1615, T-1622 |
 | RF-26 | REQ-16-05 | T-1605, T-1607, T-1609, T-1610, T-1612, T-1617, T-1618, T-1621, T-1626 |
 | RF-27 | REQ-16-06, REQ-16-07 | T-1608, T-1619, T-1620, T-1621, T-1622, T-1623, T-1625, T-1626 |
+| RF-28 | REQ-17-01, REQ-17-02 | T-1702, T-1705, T-1706, T-1707, T-1715 |
+| RF-29 | REQ-17-03, REQ-17-04, REQ-17-05 | T-1701, T-1703, T-1704, T-1705, T-1708, T-1709, T-1710, T-1711, T-1712, T-1713, T-1714, T-1715 |
 | RNF-01 | REQ-00-09, REQ-01-07, REQ-01-16, REQ-01-17, REQ-02-02, REQ-02-10, REQ-02-11, REQ-03-07, REQ-03-15, REQ-04-23, REQ-05-09, REQ-08-16, REQ-08-17, REQ-09-13, REQ-09-17, REQ-10-06, REQ-10-12, REQ-11-11, REQ-12-07, REQ-12-22, REQ-13-01, REQ-13-02, REQ-13-03, REQ-13-04, REQ-14-18, REQ-14-19, REQ-15-01, REQ-15-05, REQ-16-01, REQ-16-02, REQ-16-03, REQ-16-04, REQ-16-06, REQ-16-07 | T-0010, T-0106, T-0115, T-0116, T-0120, T-0205, T-0210, T-0219, T-0309, T-0312, T-0315, T-0318, T-0430, T-0508, T-0512, T-0805, T-0807, T-0809, T-0810, T-0814, T-0901, T-0903, T-0905, T-0913, T-0914, T-1001, T-1004, T-1009, T-1012, T-1013, T-1103, T-1108, T-1109, T-1206, T-1207, T-1214, T-1226, T-1302, T-1303, T-1304, T-1305, T-1449, T-1450, T-1502, T-1503, T-1504, T-1601, T-1602, T-1603, T-1604, T-1606, T-1608, T-1609, T-1610, T-1611, T-1612, T-1613, T-1614, T-1615, T-1616, T-1619, T-1620, T-1621, T-1622, T-1623, T-1625, T-1626 |
 | RNF-02 | REQ-00-09, REQ-01-10, REQ-01-11, REQ-01-12, REQ-01-13, REQ-01-20, REQ-02-02, REQ-02-06, REQ-02-09, REQ-02-15, REQ-04-18, REQ-05-01, REQ-05-03, REQ-06-10, REQ-09-02, REQ-10-03, REQ-11-08, REQ-12-16, REQ-13-05, REQ-13-06, REQ-14-12, REQ-14-15, REQ-14-17, REQ-16-03 | T-0010, T-0109, T-0110, T-0111, T-0112, T-0119, T-0120, T-0205, T-0207, T-0208, T-0209, T-0211, T-0219, T-0428, T-0431, T-0508, T-0513, T-0609, T-0613, T-0907, T-0915, T-1010, T-1012, T-1013, T-1109, T-1202, T-1223, T-1228, T-1306, T-1307, T-1442, T-1445, T-1448, T-1603, T-1604, T-1615, T-1616, T-1621 |
 | RNF-03 | REQ-01-18, REQ-07-10, REQ-09-18, REQ-11-04, REQ-12-04, REQ-12-17, REQ-13-07, REQ-13-08, REQ-14-01 | T-0117, T-0120, T-0710, T-0711, T-0907, T-0913, T-0915, T-1106, T-1109, T-1214, T-1224, T-1308, T-1309, T-1431 |
@@ -187,7 +194,7 @@ requisito tem task.
 | RNF-05 | REQ-01-04, REQ-01-19, REQ-02-01, REQ-05-13, REQ-06-05, REQ-10-13, REQ-11-13, REQ-12-25, REQ-13-11, REQ-13-12, REQ-14-07 | T-0103, T-0118, T-0201, T-0202, T-0203, T-0204, T-0503, T-0505, T-0506, T-0507, T-0602, T-0604, T-0605, T-1005, T-1006, T-1007, T-1104, T-1105, T-1208, T-1209, T-1210, T-1211, T-1311, T-1312, T-1437 |
 | RNF-06 | REQ-01-03, REQ-01-05, REQ-01-14, REQ-02-13, REQ-02-16, REQ-02-17, REQ-03-12, REQ-03-16, REQ-04-17, REQ-04-24, REQ-05-12, REQ-06-07, REQ-06-13, REQ-07-07, REQ-07-10, REQ-08-14, REQ-08-17, REQ-09-16, REQ-10-10, REQ-10-11, REQ-11-12, REQ-12-23, REQ-13-10, REQ-14-06, REQ-14-10, REQ-14-13, REQ-15-02, REQ-16-01, REQ-16-02, REQ-16-05 | T-0103, T-0104, T-0113, T-0120, T-0205, T-0213, T-0215, T-0216, T-0217, T-0218, T-0307, T-0310, T-0315, T-0316, T-0403, T-0404, T-0410, T-0413, T-0416, T-0425, T-0427, T-0506, T-0507, T-0508, T-0509, T-0510, T-0513, T-0607, T-0610, T-0613, T-0703, T-0706, T-0710, T-0711, T-0712, T-0805, T-0807, T-0809, T-0810, T-0814, T-0905, T-0906, T-0913, T-1003, T-1006, T-1007, T-1008, T-1012, T-1102, T-1108, T-1205, T-1210, T-1211, T-1226, T-1228, T-1301, T-1436, T-1440, T-1444, T-1506, T-1601, T-1602, T-1605, T-1606, T-1607, T-1609, T-1610, T-1611, T-1612, T-1613, T-1614, T-1615, T-1617, T-1618, T-1619, T-1620, T-1621, T-1626 |
 | RNF-07 | REQ-01-01, REQ-01-02, REQ-01-08, REQ-01-09, REQ-01-21, REQ-12-24, REQ-13-13 | T-0101, T-0102, T-0107, T-0108, T-0121, T-1212, T-1227, T-1313 |
-| RNF-08 | REQ-02-12, REQ-04-09, REQ-04-21, REQ-06-14, REQ-08-02, REQ-13-14, REQ-14-09, REQ-14-14, REQ-14-17, REQ-16-05 | T-0214, T-0215, T-0216, T-0217, T-0218, T-0219, T-0405, T-0406, T-0407, T-0408, T-0411, T-0412, T-0414, T-0415, T-0416, T-0422, T-0423, T-0425, T-0429, T-0607, T-0611, T-0613, T-0801, T-0808, T-0810, T-0814, T-1314, T-1439, T-1443, T-1444, T-1448, T-1605, T-1607, T-1609, T-1610, T-1612, T-1617, T-1618, T-1621, T-1626 |
+| RNF-08 | REQ-02-12, REQ-04-09, REQ-04-21, REQ-06-14, REQ-08-02, REQ-13-14, REQ-14-09, REQ-14-14, REQ-14-17, REQ-16-05, REQ-17-01, REQ-17-02, REQ-17-04 | T-0214, T-0215, T-0216, T-0217, T-0218, T-0219, T-0405, T-0406, T-0407, T-0408, T-0411, T-0412, T-0414, T-0415, T-0416, T-0422, T-0423, T-0425, T-0429, T-0607, T-0611, T-0613, T-0801, T-0808, T-0810, T-0814, T-1314, T-1439, T-1443, T-1444, T-1448, T-1605, T-1607, T-1609, T-1610, T-1612, T-1617, T-1618, T-1621, T-1626, T-1702, T-1704, T-1705, T-1706, T-1707, T-1708, T-1712, T-1713, T-1715 |
 
 ## Dúvidas do cliente que travam tasks
 

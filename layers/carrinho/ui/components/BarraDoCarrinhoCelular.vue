@@ -5,7 +5,7 @@ import type { Totais } from '../../domain/carrinho'
 // só mostra a barra abaixo de 900 px; mesma casca da barra de compra da página de produto).
 defineProps<{ totais: Totais; urlDoCheckout: string }>()
 
-const emit = defineEmits<{ finalizar: [] }>()
+const emit = defineEmits<{ finalizar: []; iniciar: [] }>()
 </script>
 
 <template>
@@ -14,8 +14,19 @@ const emit = defineEmits<{ finalizar: [] }>()
       <strong class="ts-num">{{ totais.aVista.formatar() }}</strong>
       <span>à vista, no Pix ou boleto</span>
     </div>
-    <a v-if="urlDoCheckout" class="ts-btn ts-btn--acao" :href="urlDoCheckout">Finalizar compra</a>
-    <button v-else type="button" class="ts-btn ts-btn--acao" @click="emit('finalizar')">
+    <a
+      v-if="urlDoCheckout"
+      class="ts-btn ts-btn--acao"
+      :href="urlDoCheckout"
+      @click="emit('iniciar')"
+      >Finalizar compra</a
+    >
+    <button
+      v-else
+      type="button"
+      class="ts-btn ts-btn--acao"
+      @click="(emit('iniciar'), emit('finalizar'))"
+    >
       Finalizar compra
     </button>
   </div>

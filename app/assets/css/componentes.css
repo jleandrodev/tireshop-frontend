@@ -501,6 +501,8 @@ a.ts-selo-loja:hover { color: var(--ts-ink); text-decoration: none; outline: 2px
    foco pelo teclado (ou o destino de uma âncora) para abaixo dele, não atrás. */
 html { scroll-padding-top: calc(var(--ts-header-h) + var(--ts-s-4)); }
 .ts-cookies .ts-btn { min-height: var(--ts-tap); flex: none; }
+.ts-rodape__cookies { min-height: var(--ts-tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.ts-cookies__botoes { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--ts-s-3); }
 
 /* --- Nota de protótipo (só na alta fidelidade, não vai para produção) ---- */
 .ts-nota-prototipo {

@@ -128,3 +128,19 @@ describe('documentação final', () => {
     }
   })
 })
+
+// T-1714 · REQ-17-05: o plano de rastreamento acompanha o código.
+describe('plano de rastreamento', () => {
+  it('todo evento de medicao.ts está na tabela de docs/tracking.md', () => {
+    const tipos = ler('layers/shared/domain/medicao.ts').split('export type EventoDeMedicao =')[1]!
+    const eventos = [
+      ...tipos.split('export type Medidor')[0]!.matchAll(/'([a-z_]+_[a-z_]+|search|login)'/g),
+    ]
+      .map((achado) => achado[1]!)
+      .filter((nome) => !['avise_me', 'item_list_name'].includes(nome))
+    const plano = ler('docs/tracking.md')
+
+    expect(new Set(eventos).size).toBeGreaterThanOrEqual(19)
+    expect(eventos.filter((nome) => !plano.includes(`| \`${nome}\` |`))).toEqual([])
+  })
+})

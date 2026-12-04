@@ -1,46 +1,30 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
+import { useConsentimento } from '../medicao/use-consentimento'
 import { rotas } from '../routing/rotas'
 
-// T-0212 · REQ-02-14: `<ClientOnly>` garante que o aviso nunca sai no HTML do servidor (precisa
-// de localStorage, que só existe no navegador) — não é um `v-if` escondendo depois. A chave
-// guarda só "1": nenhum dado pessoal, nenhuma categoria de consentimento (fora do escopo).
-const CHAVE = 'ts-cookies'
-const mostrar = ref(false)
+// T-0212 · REQ-02-14 e T-1707 · REQ-17-01: a pergunta sobre medição e anúncios, com recusa tão à
+// mão quanto o aceite. `<ClientOnly>` garante que não sai no HTML do servidor (precisa do
+// `localStorage`). Na página de loja não existe verde (ADR 0009): `semAcao`.
+defineProps<{ semAcao?: boolean }>()
 
-function temAceite(): boolean {
-  try {
-    return localStorage.getItem(CHAVE) === '1'
-  } catch {
-    return false
-  }
-}
-
-onMounted(() => {
-  mostrar.value = !temAceite()
-})
-
-function aceitar(): void {
-  mostrar.value = false
-  try {
-    localStorage.setItem(CHAVE, '1')
-  } catch {
-    // localStorage indisponível (navegação privada, bloqueio do navegador): só não grava — o
-    // aviso volta na próxima visita, não é erro para quem está vendo a página agora.
-  }
-}
+const { perguntando, ler, decidir } = useConsentimento()
+onMounted(ler)
 </script>
 
 <template>
   <ClientOnly>
-    <div v-if="mostrar" class="ts-cookies" role="region" aria-label="Aviso de cookies">
+    <div v-if="perguntando" class="ts-cookies" role="region" aria-label="Aviso de cookies">
       <p>
-        Usamos cookies para lembrar o seu carrinho e entender como o site é usado.
+        Usamos cookies para o site funcionar. Com o seu aceite, também medimos o uso e anunciamos.
         <NuxtLink class="ts-link" :to="rotas.politica('privacidade')">
           Política de privacidade
         </NuxtLink>
       </p>
-      <Botao variante="acao" @click="aceitar">Entendi</Botao>
+      <div class="ts-cookies__botoes">
+        <Botao @click="decidir('recusado')">Recusar</Botao>
+        <Botao :variante="semAcao ? 'contorno' : 'acao'" @click="decidir('aceito')">Aceitar</Botao>
+      </div>
     </div>
   </ClientOnly>
 </template>

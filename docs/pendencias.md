@@ -12,11 +12,11 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 | Destino | Pendências |
 |---|---|
-| Dúvida do cliente | 91 |
+| Dúvida do cliente | 95 |
 | Task do backlog pós-entrega | 31 |
 | Resolvida por task já existente | 19 |
 | Encerrada | 65 |
-| **Total** | **206** |
+| **Total** | **210** |
 
 ## Dúvidas do cliente
 
@@ -36,11 +36,14 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 | [D12](#d12) | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (checkout, oficina conveniada), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar | 10 |
 | [D13](#d13) | Conteúdo e artes que faltam: banners para celular, fotos de fachada em alta, textos da liveSEO de três lojas, textos alternativos, vídeo do produto e selo de garantia, correções de texto na API? | Lojas, Sobre nós, produto, políticas | 8 |
 | [D14](#d14) | Comportamentos que mudam o que foi validado (Home parcial na falha, índice `/ajuda`, vitrine com página de detalhe, 404 da loja, alvo de 44 px no telefone da loja…), listados em `docs/pendencias.md`? | Várias telas | 11 |
-| [D15](#d15) | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite? | Aviso de cookies | 1 |
+| [D15](#d15) | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite? | Aviso de cookies | 2 |
 | [D16](#d16) | Marcas: a Constellation continua sendo vendida? Há textos e perguntas por marca? O link "Entrega em oficina conveniada" do rodapé também sai? | Páginas de marca, rodapé | 3 |
 | [D17](#d17) | Blog: fica o H1 do site atual ("Blog TireShop: tudo sobre pneus, manutenção e automobilismo") ou o nome "Guia do Pneu" dos wireframes? Quem são os autores, com foto, credencial e bio? | Páginas do blog | 1 |
 | [D18](#d18) | Blog, com o TI: o corpo do artigo vem em blocos (como as políticas) ou em HTML? Como e quando os cerca de 150 artigos atuais migram para a API, e o que fazer com os slugs repetidos ou digitados errado no sitemap de hoje? | Contrato do blog, redirecionamentos | 2 |
 | [D19](#d19) | Blog: quem modera as avaliações e em que prazo; qual anti-spam (reCAPTCHA?); por quanto tempo o e-mail do visitante é guardado e qual o texto de privacidade? | Avaliações do blog, LGPD | 1 |
+| [D20](#d20) | Medição, com o jurídico: o texto do aviso e da política de privacidade cobre Analytics, anúncios e gravação de sessão? | Aviso de cookies, política | 1 |
+| [D21](#d21) | Checkout: em que domínio fica, quem implementa o `purchase` e como recebe o consentimento? | Conversão de compra | 1 |
+| [D22](#d22) | Quais terceiros continuam: Criteo, remarketing `1050722567`, Clarity? Quem administra o contêiner do GTM? | Contêiner do GTM | 1 |
 
 ### D1
 
@@ -171,6 +174,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 ### D15
 
+- [17-medicao](../specs/17-medicao/tasks.md) · **Mapa das lojas.** Com o consentimento de medição, o mapa continua contatando o Google antes da escolha.
 - [13-seo-a11y-entrega](../specs/13-seo-a11y-entrega/tasks.md) · **Consentimento de cookies de terceiros.** Um consentimento por categoria não está no escopo; confirmar com o jurídico. Desde 02/12/2026 (T-1431, ADR 0012) o mapa das páginas de loja e do hub aparece direto, como no protótipo: o navegador contata o Google (e recebe os cookies dele) ao carregar a seção, antes de qualquer ação. Ponto de LGPD e cookies para o cliente aceitar.
 
 ### D16
@@ -191,6 +195,18 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 ### D19
 
 - [16-blog](../specs/16-blog/tasks.md) · **Moderação, anti-spam e LGPD.** Fila de moderação, anti-spam além do campo-isca e prazo de guarda do e-mail.
+
+### D20
+
+- [17-medicao](../specs/17-medicao/tasks.md) · **Texto do aviso e da política.** O texto é provisório; a política precisa citar Analytics, anúncios e gravação de sessão.
+
+### D21
+
+- [17-medicao](../specs/17-medicao/tasks.md) · **Compra.** O `purchase` depende do checkout, que é de outro sistema ([tracking.md](tracking.md)).
+
+### D22
+
+- [17-medicao](../specs/17-medicao/tasks.md) · **Contêiner.** Sem o checklist do GTM, nenhuma tag nova lê os eventos; o Clarity precisa ser confirmado.
 
 ## Backlog pós-entrega
 

@@ -34,6 +34,9 @@ export default defineNuxtConfig({
       // T-1443: o checkout fica fora deste repositório. Vazio = "Finalizar compra" avisa que o
       // pagamento não está ligado neste ambiente (NUXT_PUBLIC_URL_DO_CHECKOUT).
       urlDoCheckout: '',
+      // T-1706 (ADR 0016): o contêiner do Google Tag Manager. Vazio = nenhum pedido a terceiros;
+      // só carrega depois do aceite (NUXT_PUBLIC_GTM_ID).
+      gtmId: '',
       // T-1302/T-1303 (REQ-13-02, REQ-13-04, ADR 0011): a origem oficial (canônica, JSON-LD,
       // sitemap e robots.txt) e se o ambiente pode ser indexado. Só produção liga
       // NUXT_PUBLIC_INDEXAVEL=true; sem a variável, nada é indexado (homologação a salvo).

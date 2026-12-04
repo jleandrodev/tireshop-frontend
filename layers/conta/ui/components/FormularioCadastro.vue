@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import { rotas } from '#layers/shared'
+import { rotas, useMedicao } from '#layers/shared'
 import { mascararCpf } from '../../domain/cpf'
 import { useEnvio } from '../composables/use-envio'
 import { useSessao } from '../composables/use-sessao'
 
 // T-1439 · REQ-14-09 (P10): cadastro de pessoa física. Criada a conta, a pessoa já está nela.
+// T-1712 · REQ-17-03
+const medidor = useMedicao()
 const emit = defineEmits<{ entrou: [] }>()
 
 const { cadastrar } = useSessao()
@@ -20,7 +22,9 @@ function aoDigitarCpf(evento: Event): void {
 
 async function aoEnviar(evento: Event): Promise<void> {
   const sessao = await enviar(() => cadastrar({ ...dados }), evento.target)
-  if (sessao) emit('entrou')
+  if (!sessao) return
+  medidor.registrar({ nome: 'sign_up', method: 'email' })
+  emit('entrou')
 }
 </script>
 

@@ -41,6 +41,7 @@ A aplicação escuta na porta 3000 do contêiner. As variáveis são lidas na pa
 | `NUXT_PUBLIC_INDEXAVEL` | `false` | `true` só no domínio de produção. Fora dele, toda página sai com `noindex, nofollow` e o `robots.txt` bloqueia tudo. |
 | `NUXT_PUBLIC_URL_DO_CARRINHO` | `/cart` | Destino de "Ir para o carrinho" no minicart. |
 | `NUXT_PUBLIC_URL_DO_CHECKOUT` | vazio | Destino de "Finalizar compra" (o checkout é de outro sistema). Vazio, o botão avisa que o pagamento não está ligado. |
+| `NUXT_PUBLIC_GTM_ID` | vazio | Contêiner do Google Tag Manager. Vazio, nada é enviado a terceiros; preencher só na virada ([tracking.md](tracking.md)) |
 
 No modo demonstração há uma conta fictícia; a tela de login não a mostra, e o acesso é enviado nas
 instruções a quem vai validar (ADR 0015).

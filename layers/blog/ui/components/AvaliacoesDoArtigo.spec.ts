@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { describe, expect, test } from 'vitest'
-import { erroDeRede } from '#layers/shared'
+import { criarMedidorFalso, erroDeRede, SIMBOLO_MEDIDOR } from '#layers/shared'
 import { criarAvaliacoesDoArtigoGatewayFalso } from '../../application/__falsos__/blog-falso'
 import { umaAvaliacaoDoArtigo, umasAvaliacoes } from '../../domain/__fabricas__/blog'
 import { SIMBOLO_AVALIACOES_DO_ARTIGO } from '../composables/use-blog'
@@ -123,5 +123,37 @@ describe('AvaliacoesDoArtigo', () => {
 
     expect(gateway.chamadas).toEqual([])
     expect(wrapper.find('[role="status"]').exists()).toBe(true)
+  })
+})
+
+// T-1713 · REQ-17-03, REQ-17-04
+describe('AvaliacoesDoArtigo: medição', () => {
+  test('a avaliação aceita é medida só com o artigo e a nota', async () => {
+    const medidor = criarMedidorFalso()
+    const primeira = umasAvaliacoes()
+    const wrapper = await mountSuspended(AvaliacoesDoArtigo, {
+      props: {
+        slug: 'quando-trocar-o-pneu',
+        hrefPrivacidade: '/ajuda/privacidade',
+        estado: 'sucesso',
+        primeira,
+        itens: primeira.itens,
+        restantes: 0,
+      },
+      global: {
+        provide: {
+          [SIMBOLO_AVALIACOES_DO_ARTIGO as unknown as string]:
+            criarAvaliacoesDoArtigoGatewayFalso(),
+          [SIMBOLO_MEDIDOR as unknown as string]: medidor,
+        },
+      },
+    })
+
+    await preencher(wrapper)
+    await enviar(wrapper)
+
+    expect(medidor.eventos).toEqual([
+      { nome: 'avaliacao_enviada', artigo: 'quando-trocar-o-pneu', nota: 5 },
+    ])
   })
 })

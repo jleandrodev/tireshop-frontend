@@ -72,10 +72,10 @@ test('CA-12-10: nenhuma página de loja tem cabeçalho, rodapé, busca, minicart
     )
     const doSite = internos.filter((caminho) => /^\/(c|p|comparar)(\/|$)/.test(caminho))
     expect(doSite, slug).toEqual([])
-    expect(
-      internos.filter((caminho) => caminho.startsWith('/ajuda/')),
-      slug,
-    ).toEqual(['/ajuda/privacidade'])
+    // T-1707: o rodapé e o aviso de cookies levam à mesma Política de Privacidade.
+    expect([...new Set(internos.filter((caminho) => caminho.startsWith('/ajuda/')))], slug).toEqual(
+      ['/ajuda/privacidade'],
+    )
 
     const textoVisivel = (await page.locator('body').innerText()).toLowerCase()
     const alternativos = (
