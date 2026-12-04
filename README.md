@@ -34,6 +34,7 @@ Todas têm padrão ([.env.example](.env.example)) e são lidas na partida, sem n
 | `NUXT_PUBLIC_INDEXAVEL` | `false` | `true` só em produção: libera a indexação |
 | `NUXT_PUBLIC_URL_DO_CARRINHO` | `/cart` | Destino de "Ir para o carrinho" no minicart |
 | `NUXT_PUBLIC_URL_DO_CHECKOUT` | vazio | Destino de "Finalizar compra" (checkout fora deste repositório) |
+| `NUXT_PUBLIC_GTM_ID` | vazio | Contêiner do Google Tag Manager; só carrega depois do aceite ([docs/tracking.md](docs/tracking.md)) |
 
 ## Como testar
 
