@@ -9,9 +9,9 @@ import SiteCabecalho from './SiteCabecalho.vue'
 // T-0206 · REQ-02-03, REQ-02-04: `BarraDeTopo` e `BuscaPorMedida` são componentes próprios,
 // usados por `SiteCabecalho` — ele não importa Catálogo nem Carrinho.
 
-function montar(quantidadeNoCarrinho = 0) {
+function montar(quantidadeNoCarrinho = 0, navegacao = umaNavegacao()) {
   const falso = criarNavegacaoRepositoryFalso()
-  falso.programarSucesso(umaNavegacao())
+  falso.programarSucesso(navegacao)
   return mountSuspended(SiteCabecalho, {
     props: { quantidadeNoCarrinho, lojas: [] },
     global: { provide: { [SIMBOLO_NAVEGACAO_REPOSITORY as unknown as string]: falso } },
@@ -23,13 +23,23 @@ describe('SiteCabecalho', () => {
     clearNuxtData('navegacao')
   })
 
+  test('na Home, os atalhos para seções dela não aparecem como a página atual', async () => {
+    const wrapper = await montar(0, {
+      ...umaNavegacao(),
+      menu: [{ rotulo: 'Promoções', href: rotas.home({ ancora: 'ofertas' }) }],
+    })
+
+    const ancoras = wrapper.findAll('.ts-nav__lista > li > a[href^="/#"]')
+    expect(ancoras).toHaveLength(1)
+    for (const ancora of ancoras) expect(ancora.attributes('aria-current')).not.toBe('page')
+  })
+
   test('a barra de topo é um link só para o WhatsApp, com o número e o rótulo "Telefone e WhatsApp"', async () => {
     const wrapper = await montar()
 
     const links = wrapper.get('.ts-topbar').findAll('a[href="https://wa.me/554133172251"]')
     expect(links).toHaveLength(1)
-    expect(links[0]!.attributes('aria-label')).toBe('Telefone e WhatsApp: (41) 3317-2251')
-    expect(links[0]!.text()).toContain('(41) 3317-2251')
+    expect(links[0]!.text().replace(/\s+/g, ' ')).toBe('(41) 3317-2251 Telefone e WhatsApp')
   })
 
   test('a nav "Atalhos" tem "Ajuda", com link para rotas.politica(\'perguntas-frequentes\')', async () => {
@@ -37,9 +47,28 @@ describe('SiteCabecalho', () => {
 
     const nav = wrapper.get('nav[aria-label="Atalhos"]')
     expect(nav.text()).toContain('Ajuda')
-    const ajuda = nav.get('a')
+    const ajuda = nav.findAll('a').at(-1)!
     expect(ajuda.text()).toBe('Ajuda')
     expect(ajuda.attributes('href')).toBe(rotas.politica('perguntas-frequentes'))
+  })
+
+  test('"Meus Pedidos" e "Entrar" levam à conta (T-1439)', async () => {
+    const wrapper = await montar()
+
+    const atalhos = wrapper.get('nav[aria-label="Atalhos"]').findAll('a')
+    expect(atalhos[0]!.attributes('href')).toBe(rotas.meusPedidos())
+    expect(wrapper.get('a.ts-header__conta').attributes('href')).toBe(rotas.entrar())
+  })
+
+  test('com alguém na conta, o cabeçalho cumprimenta e leva à conta (T-1439)', async () => {
+    const wrapper = await montar()
+    await wrapper.setProps({ primeiroNomeDoCliente: 'Marina' })
+
+    const conta = wrapper.get('a.ts-header__conta')
+    expect(conta.text()).toContain('Olá, Marina')
+    expect(conta.attributes('href')).toBe(rotas.minhaConta())
+    // No celular o texto some por CSS: o nome do link vem do `aria-label`.
+    expect(conta.attributes('aria-label')).toBe('Olá, Marina: minha conta')
   })
 
   test('o logo é um link para rotas.home() com o nome "TireShop, página inicial"', async () => {
@@ -93,7 +122,8 @@ describe('SiteCabecalho', () => {
     const wrapper = await montar(0)
 
     const carrinho = wrapper.get('[aria-label="Carrinho, vazio"]')
-    expect(carrinho.text()).toBe('')
+    expect(carrinho.text()).toBe('Carrinho')
+    expect(carrinho.find('.ts-header__qtd').exists()).toBe(false)
   })
 
   test('clicar no carrinho emite abrir-carrinho; clicar no botão de menu emite abrir-menu', async () => {

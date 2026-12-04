@@ -12,6 +12,7 @@ import { FORA_DA_COBERTURA, limitesPorContexto } from './scripts/cobertura-conte
 const ALIAS_LAYERS_SHARED = {
   '#layers/shared': fileURLToPath(new URL('./layers/shared', import.meta.url)),
   '#layers/catalogo': fileURLToPath(new URL('./layers/catalogo', import.meta.url)),
+  '#layers/conta': fileURLToPath(new URL('./layers/conta', import.meta.url)),
 }
 
 // Dois projetos (T-0003): "unidade" roda em node, sem carregar o Nuxt — domínio, aplicação e os

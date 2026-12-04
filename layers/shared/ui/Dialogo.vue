@@ -74,7 +74,9 @@ onUnmounted(() => window.removeEventListener('resize', aoRedimensionar))
     @click="aoClicarNoFundo"
     @keydown.esc.prevent="fechar"
   >
-    <div class="ts-dialogo__cabeca">
+    <!-- T-1434: `marca` põe o logo no cabeçalho da gaveta (menu do celular). -->
+    <div :class="$slots.marca ? 'ts-menu__cabeca' : 'ts-dialogo__cabeca'">
+      <slot name="marca" />
       <h2 v-if="titulo" :id="idTitulo" class="ts-dialogo__titulo">
         {{ titulo }}
       </h2>

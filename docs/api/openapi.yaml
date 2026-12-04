@@ -14,7 +14,7 @@ servers:
     description: Servidor de mocks do frontend (desenvolvimento, teste e demonstração)
   - url: https://api.tireshop.com.br/v1
     description: Produção (endereço a definir pelo TI)
-security: []   # autenticação a definir com o TI (dúvida D1 do PRD); leitura pública nesta versão
+security: []   # leitura pública; a área da conta usa o cookie de sessão (ADR 0015, proposta ao TI)
 tags:
   - { name: Conteúdo, description: 'Navegação, Home, políticas e Sobre nós.' }
   - { name: Catálogo, description: 'Categorias, produtos, busca de pneus e comparação.' }
@@ -22,7 +22,8 @@ tags:
   - { name: Avaliações, description: 'Nota e depoimentos, da loja e de cada produto.' }
   - { name: Lojas, description: 'Lojas físicas: hub e página de cada loja.' }
   - { name: Carrinho, description: Itens e totais da sessão. }
-  - { name: Relacionamento, description: Newsletter e Avise-me. }
+  - { name: Relacionamento, description: 'Newsletter, Avise-me e Fale conosco.' }
+  - { name: Conta, description: 'PROPOSTA ao time de backend (ADR 0015): sessão por cookie, perfil, pedidos e endereços.' }
 
 paths:
   /navegacao:
@@ -472,7 +473,296 @@ paths:
         '422': { $ref: '#/components/responses/Invalido' }
         default: { $ref: '#/components/responses/Erro' }
 
+  /conta/sessao:
+    get:
+      tags: [Conta]
+      operationId: obterSessao
+      summary: 'Quem está na conta; 200 também para visitante (proposta)'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sessao' }
+              examples: { padrao: { externalValue: ./examples/conta-sessao.json }, anonima: { externalValue: ./examples/conta-sessao-anonima.json } }
+        default: { $ref: '#/components/responses/Erro' }
+    post:
+      tags: [Conta]
+      operationId: entrar
+      summary: 'Entrar com e-mail e senha (proposta)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciais' }
+            examples: { padrao: { externalValue: ./examples/conta-credenciais.requisicao.json } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sessao' }
+              examples: { padrao: { externalValue: ./examples/conta-sessao.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        default: { $ref: '#/components/responses/Erro' }
+    delete:
+      tags: [Conta]
+      operationId: sair
+      summary: 'Encerrar a sessão (proposta)'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sessao' }
+              examples: { padrao: { externalValue: ./examples/conta-sessao-anonima.json } }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /conta/cadastro:
+    post:
+      tags: [Conta]
+      operationId: cadastrar
+      summary: 'Criar conta de pessoa física e entrar (proposta)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Cadastro' }
+            examples: { padrao: { externalValue: ./examples/conta-cadastro.requisicao.json } }
+      responses:
+        '201':
+          description: Conta criada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sessao' }
+              examples: { padrao: { externalValue: ./examples/conta-sessao.json } }
+        '422': { $ref: '#/components/responses/Invalido' }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /conta/recuperar-senha:
+    post:
+      tags: [Conta]
+      operationId: recuperarSenha
+      summary: 'Pedir nova senha; mesma resposta exista ou não a conta (proposta)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoDeNovaSenha' }
+            examples: { padrao: { externalValue: ./examples/conta-recuperar-senha.requisicao.json } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Confirmacao' }
+              examples: { padrao: { externalValue: ./examples/conta-recuperar-senha.json } }
+        '422': { $ref: '#/components/responses/Invalido' }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /conta/perfil:
+    get:
+      tags: [Conta]
+      operationId: obterPerfil
+      summary: 'Dados pessoais (proposta)'
+      security: [{ sessao: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Perfil' }
+              examples: { padrao: { externalValue: ./examples/conta-perfil.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        default: { $ref: '#/components/responses/Erro' }
+    put:
+      tags: [Conta]
+      operationId: salvarPerfil
+      summary: 'Alterar nome, e-mail e telefone (proposta)'
+      security: [{ sessao: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtualizacaoDePerfil' }
+            examples: { padrao: { externalValue: ./examples/conta-perfil.requisicao.json } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Perfil' }
+              examples: { padrao: { externalValue: ./examples/conta-perfil.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        '422': { $ref: '#/components/responses/Invalido' }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /conta/senha:
+    put:
+      tags: [Conta]
+      operationId: trocarSenha
+      summary: 'Trocar a senha (proposta)'
+      security: [{ sessao: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrocaDeSenha' }
+            examples: { padrao: { externalValue: ./examples/conta-senha.requisicao.json } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Confirmacao' }
+              examples: { padrao: { externalValue: ./examples/conta-senha.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        '422': { $ref: '#/components/responses/Invalido' }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /conta/pedidos:
+    get:
+      tags: [Conta]
+      operationId: listarPedidos
+      summary: 'Pedidos da conta, do mais recente ao mais antigo (proposta)'
+      security: [{ sessao: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDePedidos' }
+              examples: { padrao: { externalValue: ./examples/conta-pedidos.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /conta/pedidos/{numero}:
+    get:
+      tags: [Conta]
+      operationId: obterPedido
+      summary: 'Um pedido da conta (proposta)'
+      security: [{ sessao: [] }]
+      parameters:
+        - { name: numero, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+              examples: { padrao: { externalValue: ./examples/conta-pedido.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /conta/enderecos:
+    get:
+      tags: [Conta]
+      operationId: listarEnderecos
+      summary: 'Endereços salvos (proposta)'
+      security: [{ sessao: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeEnderecos' }
+              examples: { padrao: { externalValue: ./examples/conta-enderecos.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        default: { $ref: '#/components/responses/Erro' }
+    post:
+      tags: [Conta]
+      operationId: criarEndereco
+      summary: 'Incluir endereço (proposta)'
+      security: [{ sessao: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosDoEndereco' }
+            examples: { padrao: { externalValue: ./examples/conta-endereco.requisicao.json } }
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeEnderecos' }
+              examples: { padrao: { externalValue: ./examples/conta-enderecos.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        '422': { $ref: '#/components/responses/Invalido' }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /conta/enderecos/{id}:
+    put:
+      tags: [Conta]
+      operationId: alterarEndereco
+      summary: 'Alterar endereço (proposta)'
+      security: [{ sessao: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosDoEndereco' }
+            examples: { padrao: { externalValue: ./examples/conta-endereco.requisicao.json } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeEnderecos' }
+              examples: { padrao: { externalValue: ./examples/conta-enderecos.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '422': { $ref: '#/components/responses/Invalido' }
+        default: { $ref: '#/components/responses/Erro' }
+    delete:
+      tags: [Conta]
+      operationId: removerEndereco
+      summary: 'Remover endereço (proposta)'
+      security: [{ sessao: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeEnderecos' }
+              examples: { padrao: { externalValue: ./examples/conta-enderecos.json } }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /contato:
+    post:
+      tags: [Relacionamento]
+      operationId: enviarContato
+      summary: 'Mensagem do formulário Fale conosco (proposta)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MensagemDeContato' }
+            examples: { padrao: { externalValue: ./examples/contato.requisicao.json } }
+      responses:
+        '201':
+          description: Recebida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Confirmacao' }
+              examples: { padrao: { externalValue: ./examples/contato.json } }
+        '422': { $ref: '#/components/responses/Invalido' }
+        default: { $ref: '#/components/responses/Erro' }
+
 components:
+  securitySchemes:
+    sessao:
+      type: apiKey
+      in: cookie
+      name: ts_conta
+      description: 'Cookie de sessão HttpOnly, Secure, SameSite=Lax, emitido por POST /conta/sessao (proposta, ADR 0015).'
   parameters:
     Slug:
       name: slug
@@ -492,6 +782,12 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
+    NaoAutenticado:
+      description: Sem sessão, sessão vencida ou credenciais que não conferem
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+          examples: { padrao: { externalValue: ./examples/erro-401.json } }
     NaoEncontrado:
       description: Recurso não encontrado
       content:
@@ -506,6 +802,188 @@ components:
           examples: { padrao: { externalValue: ./examples/erro-422.json } }
 
   schemas:
+    # ------------------------------------------------------------------ conta (PROPOSTA)
+    Credenciais:
+      type: object
+      required: [email, senha]
+      properties:
+        email: { type: string }
+        senha: { type: string }
+    Sessao:
+      type: object
+      required: [cliente]
+      properties:
+        cliente:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [nome, email]
+              properties:
+                nome: { type: string }
+                email: { type: string }
+    Cadastro:
+      type: object
+      required: [nome, email, cpf, telefone, senha]
+      properties:
+        nome: { type: string }
+        email: { type: string }
+        cpf: { type: string, pattern: '^\d{11}$' }
+        telefone: { type: string, pattern: '^\d{10,11}$' }
+        senha: { type: string, minLength: 8 }
+    PedidoDeNovaSenha:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string }
+    Perfil:
+      type: object
+      required: [nome, email, cpfMascarado, telefone]
+      properties:
+        nome: { type: string }
+        email: { type: string }
+        cpfMascarado: { type: string, description: 'O CPF inteiro nunca é devolvido.' }
+        telefone: { type: string }
+    AtualizacaoDePerfil:
+      type: object
+      required: [nome, email, telefone]
+      properties:
+        nome: { type: string }
+        email: { type: string }
+        telefone: { type: string, pattern: '^\d{10,11}$' }
+    TrocaDeSenha:
+      type: object
+      required: [senhaAtual, novaSenha]
+      properties:
+        senhaAtual: { type: string }
+        novaSenha: { type: string, minLength: 8 }
+    ItemDoPedido:
+      type: object
+      required: [produtoId, slug, nome, medida, imagem, quantidade, subtotal]
+      properties:
+        produtoId: { type: string }
+        slug: { type: [string, 'null'], description: 'null quando o produto não tem mais página.' }
+        nome: { type: string }
+        medida: { type: string }
+        imagem: { $ref: '#/components/schemas/Imagem' }
+        quantidade: { type: integer, minimum: 1 }
+        subtotal: { $ref: '#/components/schemas/Dinheiro' }
+    DocumentoDoPedido:
+      type: object
+      required: [tipo, url]
+      properties:
+        tipo: { type: string, enum: [nota_fiscal, termo_garantia] }
+        url: { type: [string, 'null'], description: 'null: documento em preparação.' }
+    PedidoResumo:
+      type: object
+      required: [numero, feitoEm, situacao, total, itens, previsaoDeEntrega, entregueEm, documentos]
+      properties:
+        numero: { type: string }
+        feitoEm: { type: string, format: date }
+        situacao: { type: string, enum: [aguardando_pagamento, em_separacao, em_transporte, entregue, cancelado] }
+        total: { $ref: '#/components/schemas/Dinheiro' }
+        itens: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ItemDoPedido' } }
+        previsaoDeEntrega: { type: [string, 'null'], format: date }
+        entregueEm: { type: [string, 'null'], format: date }
+        documentos: { type: array, items: { $ref: '#/components/schemas/DocumentoDoPedido' } }
+    ListaDePedidos:
+      type: object
+      required: [itens]
+      properties:
+        itens: { type: array, items: { $ref: '#/components/schemas/PedidoResumo' } }
+    Pedido:
+      type: object
+      required: [numero, feitoEm, situacao, total, itens, previsaoDeEntrega, entregueEm, documentos, etapas, rastreio, entrega, pagamento]
+      properties:
+        numero: { type: string }
+        feitoEm: { type: string, format: date }
+        situacao: { type: string, enum: [aguardando_pagamento, em_separacao, em_transporte, entregue, cancelado] }
+        total: { $ref: '#/components/schemas/Dinheiro' }
+        itens: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ItemDoPedido' } }
+        previsaoDeEntrega: { type: [string, 'null'], format: date }
+        entregueEm: { type: [string, 'null'], format: date }
+        documentos: { type: array, items: { $ref: '#/components/schemas/DocumentoDoPedido' } }
+        etapas:
+          type: array
+          items:
+            type: object
+            required: [titulo, descricao, data, concluida]
+            properties:
+              titulo: { type: string }
+              descricao: { type: string }
+              data: { type: [string, 'null'], format: date }
+              concluida: { type: boolean }
+        rastreio:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [transportadora, codigo, url]
+              properties:
+                transportadora: { type: string }
+                codigo: { type: string }
+                url: { type: [string, 'null'] }
+        entrega:
+          type: object
+          required: [tipo, nome, linhas]
+          properties:
+            tipo: { type: string, enum: [endereco, oficina] }
+            nome: { type: string }
+            linhas: { type: array, items: { type: string } }
+        pagamento:
+          type: object
+          required: [forma, detalhe, produtos, frete, desconto, total]
+          properties:
+            forma: { type: string }
+            detalhe: { type: string }
+            produtos: { $ref: '#/components/schemas/Dinheiro' }
+            frete: { $ref: '#/components/schemas/Dinheiro' }
+            desconto: { $ref: '#/components/schemas/Dinheiro' }
+            total: { $ref: '#/components/schemas/Dinheiro' }
+    DadosDoEndereco:
+      type: object
+      required: [apelido, destinatario, cep, logradouro, numero, complemento, bairro, cidade, uf, principal]
+      properties:
+        apelido: { type: string }
+        destinatario: { type: string }
+        cep: { type: string, pattern: '^\d{8}$' }
+        logradouro: { type: string }
+        numero: { type: string }
+        complemento: { type: [string, 'null'] }
+        bairro: { type: string }
+        cidade: { type: string }
+        uf: { type: string, minLength: 2, maxLength: 2 }
+        principal: { type: boolean }
+    ListaDeEnderecos:
+      type: object
+      required: [itens]
+      properties:
+        itens:
+          type: array
+          items:
+            type: object
+            required: [id, apelido, destinatario, cep, logradouro, numero, complemento, bairro, cidade, uf, principal]
+            properties:
+              id: { type: string }
+              apelido: { type: string }
+              destinatario: { type: string }
+              cep: { type: string, pattern: '^\d{8}$' }
+              logradouro: { type: string }
+              numero: { type: string }
+              complemento: { type: [string, 'null'] }
+              bairro: { type: string }
+              cidade: { type: string }
+              uf: { type: string, minLength: 2, maxLength: 2 }
+              principal: { type: boolean }
+    # ------------------------------------------------------------------ contato (PROPOSTA)
+    MensagemDeContato:
+      type: object
+      required: [nome, email, telefone, assunto, numeroPedido, mensagem]
+      properties:
+        nome: { type: string }
+        email: { type: string }
+        telefone: { type: string, pattern: '^\d{10,11}$' }
+        assunto: { type: string, enum: [pedido, entrega, troca_garantia, produto, outro] }
+        numeroPedido: { type: [string, 'null'] }
+        mensagem: { type: string, minLength: 10, maxLength: 2000 }
     # ------------------------------------------------------------------ comuns
     Dinheiro:
       type: object

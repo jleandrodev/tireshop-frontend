@@ -15,6 +15,8 @@ export function useResumoDaLoja(): {
   const { data } = useAsyncData('avaliacoes:resumo-da-loja', () => obterResumoDaLoja(), {
     server: false,
     lazy: true,
+    // T-1434: o rodapé (layout) e a faixa da página dividem a mesma busca.
+    dedupe: 'defer',
   })
 
   const resumo = computed(() => (data.value?.ok ? data.value.valor : undefined))

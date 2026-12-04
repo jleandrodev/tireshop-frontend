@@ -146,8 +146,8 @@ Pendências); a auditoria só fecha com a suíte verde.
   - toda `img` de cada página-modelo tem `width`, `height` e `alt`, e nenhuma está quebrada
   - toda imagem que começa abaixo da primeira dobra tem `loading="lazy"`
   - a imagem do LCP da Home, da listagem e do produto não é `lazy` e tem `fetchpriority="high"`
-  - CA-13-07: zero `iframe` ao abrir cada página, e zero pedido de rede para `youtube`, `ytimg`, `google.com/maps` e `gstatic`
-  - depois de rolar a página até o fim, sem tocar em nada, continua sem `iframe`
+  - CA-13-07: zero `iframe` ao abrir cada página sem mapa, e zero pedido de rede para `youtube`, `ytimg`, `google.com/maps` e `gstatic`; nas páginas de loja e no hub, um só `iframe`, do Google Maps, com `loading="lazy"` (revisto em 02/12/2026, T-1431)
+  - depois de rolar a página sem mapa até o fim, sem tocar em nada, continua sem `iframe`
   - o deslocamento de layout acumulado (CLS medido por `PerformanceObserver`) fica em até 0,1 na carga de cada página
   - nenhum carrossel muda de posição sozinho em 6 segundos (fora o de Marcas, se a exceção do módulo 09 valer)
 - **Pronto quando:** o teste passa em todas as páginas-modelo, nos dois tamanhos.
@@ -342,7 +342,7 @@ Pendências); a auditoria só fecha com a suíte verde.
 - [cliente D9] **Carrossel de Marcas com rotação automática.** O protótipo abre essa exceção, e os documentos de teste dizem "nenhum carrossel anda sozinho". A T-1308 segue o que o módulo 09 decidir com o cliente.
 - [task T-1423] **Lighthouse contra o mock.** Em 02/12 o LCP simulado ficou acima do orçamento (4,3 a 4,5 s) nas três páginas; só aviso. Mede o frontend, não a API. O alvo de 300 ms no percentil 95 da API é do backend; repetir a medição quando a API real existir e, então, decidir se o orçamento vira bloqueante.
 - [cliente D8] **Formato e peso das imagens.** As imagens vêm do protótipo, em WebP e tamanho fixo. `srcset` e CDN de imagem ficam para o TI decidir.
-- [cliente D15] **Consentimento de cookies de terceiros.** Vídeo e mapa só carregam depois do toque, o que já evita o envio de dados antes da ação. Um consentimento por categoria (LGPD) não está no escopo; confirmar com o jurídico do cliente.
+- [cliente D15] **Consentimento de cookies de terceiros.** O vídeo só carrega depois do toque; o mapa das páginas de loja e do hub contata o Google ao carregar a seção (T-1431). Um consentimento por categoria (LGPD) não está no escopo; confirmar com o jurídico do cliente.
 - [cliente D1] **Autenticação da API (D1).** A prova da troca de backend usa cookie de sessão. Se a API real usar token, refazer a T-1312 depois de ajustar o cliente HTTP.
 - [cliente D8] **Hospedagem (P6).** O CI é GitHub Actions e a entrega é uma imagem no GHCR (ADR 0014). Onde essa imagem roda continua a confirmar com o TI; se a hospedagem não aceitar contêiner, a T-1318 muda de destino e a T-1317 continua valendo como prova do build.
 - [encerrada: roteiro no README; executar antes da publicação] **Teste manual com leitor de tela.** Fica como roteiro no README (NVDA e VoiceOver, nos fluxos da T-1307). Recomendado antes da publicação.

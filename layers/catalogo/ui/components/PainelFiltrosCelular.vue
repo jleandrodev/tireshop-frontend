@@ -47,7 +47,8 @@ watch(
 <template>
   <Dialogo
     :aberto="aberto"
-    titulo="Filtros"
+    class="ts-filtros-painel"
+    titulo="Filtrar e ordenar"
     rotulo-fechar="Fechar filtros"
     variante="direita"
     :fechar-acima-de="900"
@@ -79,7 +80,9 @@ watch(
       />
     </div>
     <div class="ts-filtros-painel__rodape">
-      <Botao type="button" variante="acao" @click="emit('fechar')">Ver {{ total }} pneus</Botao>
+      <Botao type="button" variante="acao" class="ts-btn--block" @click="emit('fechar')"
+        >Ver {{ total }} pneus</Botao
+      >
     </div>
   </Dialogo>
 </template>

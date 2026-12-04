@@ -10,6 +10,8 @@ export type Guia = {
   readonly id: string
   readonly rotulo: string
   readonly contagem?: number
+  /** Nome no sprite; aparece antes do rótulo (T-1432, abas do filtro de pneus). */
+  readonly icone?: string
 }
 
 const props = withDefaults(
@@ -98,7 +100,8 @@ function aoTeclar(evento: KeyboardEvent, indiceAtual: number): void {
         @click="selecionar(guia.id)"
         @keydown="aoTeclar($event, indice)"
       >
-        {{ guia.rotulo }}{{ guia.contagem === undefined ? '' : ' '
+        <Icone v-if="guia.icone" :nome="guia.icone" />{{ guia.rotulo
+        }}{{ guia.contagem === undefined ? '' : ' '
         }}<span v-if="guia.contagem !== undefined" :class="classes.n">{{ guia.contagem }}</span>
       </button>
     </div>

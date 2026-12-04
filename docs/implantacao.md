@@ -39,6 +39,11 @@ A aplicação escuta na porta 3000 do contêiner. As variáveis são lidas na pa
 | `NUXT_PUBLIC_API_TEMPO_LIMITE_MS` | `8000` | Tempo limite das chamadas à API, no servidor e no navegador. |
 | `NUXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Origem pública do site, sem barra no fim: canônicas, sitemap e dados estruturados. |
 | `NUXT_PUBLIC_INDEXAVEL` | `false` | `true` só no domínio de produção. Fora dele, toda página sai com `noindex, nofollow` e o `robots.txt` bloqueia tudo. |
+| `NUXT_PUBLIC_URL_DO_CARRINHO` | `/cart` | Destino de "Ir para o carrinho" no minicart. |
+| `NUXT_PUBLIC_URL_DO_CHECKOUT` | vazio | Destino de "Finalizar compra" (o checkout é de outro sistema). Vazio, o botão avisa que o pagamento não está ligado. |
+
+No modo demonstração há uma conta fictícia; a tela de login não a mostra, e o acesso é enviado nas
+instruções a quem vai validar (ADR 0015).
 
 Para ver a imagem localmente, no modo demonstração, em `http://localhost:3001`:
 

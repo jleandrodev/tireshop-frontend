@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { classificarHref, resolverRota, rotas } from './rotas'
+import { caminhoDeVolta, classificarHref, resolverRota, rotas } from './rotas'
 
 // T-0105 · REQ-01-06 (ADR 0008): toda URL interna sai de rotas.*; resolverRota faz o caminho de
 // volta. Rotas de docs/design/mapa-prototipo.md.
@@ -81,5 +81,40 @@ describe('classificarHref', () => {
 
   test('ausente para null', () => {
     expect(classificarHref(null)).toBe('ausente')
+  })
+})
+
+describe('as rotas das áreas novas (T-1439, T-1443, T-1449)', () => {
+  test.each([
+    [rotas.carrinho(), '/cart', { tipo: 'carrinho' }],
+    [rotas.contato(), '/contato', { tipo: 'contato' }],
+    [rotas.entrar(), '/entrar', { tipo: 'entrar' }],
+    [rotas.recuperarSenha(), '/recuperar-senha', { tipo: 'recuperarSenha' }],
+    [rotas.minhaConta(), '/minha-conta', { tipo: 'minhaConta' }],
+    [rotas.meusPedidos(), '/minha-conta/pedidos', { tipo: 'meusPedidos' }],
+    [rotas.pedido('TS-1'), '/minha-conta/pedidos/TS-1', { tipo: 'pedido', numero: 'TS-1' }],
+    [rotas.meusDados(), '/minha-conta/dados', { tipo: 'meusDados' }],
+    [rotas.meusEnderecos(), '/minha-conta/enderecos', { tipo: 'meusEnderecos' }],
+  ])('%s é %s e volta pelo resolverRota', (gerada, esperada, resolvida) => {
+    expect(gerada).toBe(esperada)
+    expect(resolverRota(gerada)).toEqual(resolvida)
+  })
+
+  test('entrar leva a aba e o caminho de volta na consulta', () => {
+    expect(rotas.entrar({ aba: 'cadastro' })).toBe('/entrar?aba=cadastro')
+    expect(rotas.entrar({ voltar: '/minha-conta/pedidos' })).toBe(
+      '/entrar?voltar=%2Fminha-conta%2Fpedidos',
+    )
+  })
+
+  test.each([
+    ['/minha-conta/dados', '/minha-conta/dados'],
+    ['//outro.site', '/minha-conta'],
+    ['/\\outro.site', '/minha-conta'],
+    ['https://outro.site', '/minha-conta'],
+    [undefined, '/minha-conta'],
+    [['/a'], '/minha-conta'],
+  ])('caminhoDeVolta(%s) é %s', (entrada, saida) => {
+    expect(caminhoDeVolta(entrada)).toBe(saida)
   })
 })

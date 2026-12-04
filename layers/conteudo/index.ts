@@ -16,6 +16,7 @@ export * from './application/metadados-da-home'
 export * from './application/listar-politicas'
 export * from './application/obter-politica'
 export * from './application/metadados-da-politica'
+export * from './application/metadados-do-contato'
 export * from './application/obter-institucional'
 export * from './application/metadados-do-institucional'
 export * from './application/__falsos__/navegacao-repository-falso'
@@ -34,3 +35,5 @@ export * from './ui/composables/use-conteudo'
 // T-1107: o formato do cartão de loja do Sobre nós (a página converte `LojaResumo` para ele, T-1215).
 export type { LojaDoSobre } from './ui/components/SobreCartaoLoja.vue'
 export * from './ui/composables/use-pagina-inicial'
+// T-1432: o ícone de cada departamento, para o H1 da categoria (a página compõe os contextos).
+export { iconeDoDepartamento } from './ui/icone-do-departamento'

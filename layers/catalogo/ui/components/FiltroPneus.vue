@@ -30,9 +30,9 @@ const emit = defineEmits<{
 }>()
 
 const GUIAS = [
-  { id: 'medida', rotulo: 'Por medida' },
-  { id: 'aro', rotulo: 'Por aro' },
-  { id: 'veiculo', rotulo: 'Por veículo' },
+  { id: 'medida', rotulo: 'Por medida', icone: 'ruler' },
+  { id: 'aro', rotulo: 'Por aro', icone: 'circle' },
+  { id: 'veiculo', rotulo: 'Por veículo', icone: 'car' },
 ] as const
 
 // T-0512: `abaInicial` explícito (de `abaInicialDaBusca`, que só olha o tipo da categoria) é

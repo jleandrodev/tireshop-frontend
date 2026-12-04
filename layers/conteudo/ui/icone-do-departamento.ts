@@ -9,8 +9,8 @@ const ICONES_POR_DEPARTAMENTO: Readonly<Record<string, string>> = {
   caminhao: 'mdi-truck',
   agricola: 'mdi-tractor',
   competicao: 'mdi-flag-checkered',
-  utv: 'mdi-atv',
-  otr: 'mdi-bulldozer',
+  utv: 'utv',
+  otr: 'otr',
 }
 
 export function iconeDoDepartamento(icone: string): string {

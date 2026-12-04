@@ -100,7 +100,7 @@ export function cabecalhosDeCors(
   return {
     'access-control-allow-origin': origem,
     'access-control-allow-credentials': 'true',
-    'access-control-allow-methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+    'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'access-control-allow-headers': 'content-type, accept',
     'access-control-max-age': '600',
     vary: 'Origin',

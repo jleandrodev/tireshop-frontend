@@ -34,6 +34,10 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:3000',
     trace: 'retain-on-failure',
+    // T-1431: o mapa vem direto nas páginas de loja e no hub. Os testes não saem para o Google (a
+    // suíte não depende da rede, e o mapa de verdade nunca deixa a rede ociosa): o nome não
+    // resolve; o `iframe` e o pedido continuam existindo para as asserções.
+    launchOptions: { args: ['--host-resolver-rules=MAP www.google.com ~NOTFOUND'] },
   },
   // T-0010 (REQ-00-09): os dois tamanhos do protótipo. "computador" e "celular" (não
   // "desktop"/"mobile"): o resto do projeto está em português.

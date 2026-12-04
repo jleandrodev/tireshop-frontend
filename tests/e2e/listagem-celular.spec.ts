@@ -23,7 +23,7 @@ test.describe('listagem no celular', () => {
     await page.waitForLoadState('networkidle')
 
     await page.getByRole('button', { name: 'Filtrar' }).click()
-    const painel = page.getByRole('dialog', { name: 'Filtros' })
+    const painel = page.getByRole('dialog', { name: 'Filtrar e ordenar' })
     await expect(painel).toBeVisible()
 
     await painel.locator('.ts-filtros__opcao', { hasText: 'Hankook' }).locator('input').check()
@@ -52,7 +52,7 @@ test.describe('listagem no celular', () => {
 
     const botaoFiltrar = page.getByRole('button', { name: 'Filtrar' })
     await botaoFiltrar.click()
-    const painel = page.getByRole('dialog', { name: 'Filtros' })
+    const painel = page.getByRole('dialog', { name: 'Filtrar e ordenar' })
     await expect(painel).toBeVisible()
 
     await page.keyboard.press('Escape')
@@ -72,7 +72,7 @@ test.describe('listagem no celular', () => {
     await page.waitForLoadState('networkidle')
 
     await page.getByRole('button', { name: 'Ordenar' }).click()
-    const painel = page.getByRole('dialog', { name: 'Filtros' })
+    const painel = page.getByRole('dialog', { name: 'Filtrar e ordenar' })
     await expect(painel).toBeVisible()
     await expect(painel.locator('select')).toBeFocused()
   })

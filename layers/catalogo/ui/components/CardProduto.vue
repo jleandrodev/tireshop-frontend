@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { rotas } from '#layers/shared'
 import {
   podeComprar,
@@ -32,15 +33,18 @@ const emit = defineEmits<{ comprar: [id: string] }>()
 function caminhoSeloFrete(): string {
   return caminhoDoSeloFrete(props.produto.frete?.regiao)
 }
+
+const nota = computed(() =>
+  props.produto.nota?.toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }),
+)
 </script>
 
 <template>
   <article class="ts-card">
     <div class="ts-card__midia">
-      <div v-if="produto.promocao" class="ts-selos ts-card__selos">
-        <span class="ts-selo ts-selo--promo">Promoção</span>
-      </div>
-      <span v-if="produto.tem360" class="ts-selo ts-selo--360 ts-card__360">360°</span>
       <img
         class="ts-card__foto"
         :src="produto.imagem.src"
@@ -50,25 +54,41 @@ function caminhoSeloFrete(): string {
         :loading="prioritario ? undefined : 'lazy'"
         :fetchpriority="prioritario ? 'high' : undefined"
       />
+      <div v-if="produto.promocao" class="ts-selos ts-card__selos">
+        <span class="ts-selo ts-selo--promo">Promoção</span>
+      </div>
+      <img
+        v-if="produto.frete && variante !== 'loja'"
+        class="ts-selo-frete"
+        :src="caminhoSeloFrete()"
+        width="196"
+        height="44"
+        loading="lazy"
+        :alt="seloFrete(produto)"
+      />
+      <span v-if="produto.tem360" class="ts-selo ts-selo--360 ts-card__360">360°</span>
     </div>
     <div class="ts-card__corpo">
       <h2 class="ts-card__nome">
         <template v-if="variante === 'loja'">{{ produto.nome }}</template>
         <a v-else :href="rotas.produto(produto)">{{ produto.nome }}</a>
       </h2>
-      <div v-if="produto.nota !== undefined" class="ts-card__avaliacao">
+      <p v-if="produto.nota !== undefined" class="ts-card__avaliacao">
         <span class="ts-estrelas" role="img" :aria-label="textoDaAvaliacao(produto)">
           <Icone
             v-for="estrela in 5"
             :key="estrela"
-            :nome="estrela <= Math.round(produto.nota) ? 'star-cheia' : 'star'"
+            nome="star-cheia"
             :class="{ 'ts-estrela--vazia': estrela > Math.round(produto.nota) }"
           />
         </span>
-      </div>
+        <span class="ts-num" aria-hidden="true"
+          >{{ nota }} ({{ produto.totalAvaliacoes ?? 0 }})</span
+        >
+      </p>
       <div v-if="variante === 'loja' && produto.preco" class="ts-preco">
-        <div class="ts-preco__prazo">
-          <strong class="ts-preco__valor">{{ produto.preco.parcelado.total.formatar() }}</strong>
+        <p class="ts-preco__prazo">
+          <span class="ts-preco__valor">{{ produto.preco.parcelado.total.formatar() }}</span>
           <span class="ts-preco__rotulo"
             >em até
             <strong
@@ -77,7 +97,7 @@ function caminhoSeloFrete(): string {
             >
             sem juros</span
           >
-        </div>
+        </p>
         <p class="ts-preco__vista">
           <span
             ><strong>{{ produto.preco.aVista.valor.formatar() }}</strong> à vista</span
@@ -88,52 +108,51 @@ function caminhoSeloFrete(): string {
         </p>
       </div>
       <div v-else-if="podeComprar(produto) && produto.preco" class="ts-preco">
-        <span v-if="produto.preco.de" class="ts-preco__de">
-          {{ produto.preco.de.formatar() }}
-          <span class="ts-sr-only">Preço anterior</span>
-        </span>
-        <div class="ts-preco__prazo">
-          <strong class="ts-preco__valor">{{ produto.preco.parcelado.total.formatar() }}</strong>
+        <p v-if="produto.preco.de" class="ts-preco__de">
+          <span class="ts-sr-only">Preço anterior: </span>{{ produto.preco.de.formatar() }}
+        </p>
+        <p class="ts-preco__prazo">
+          <span class="ts-preco__valor">{{ produto.preco.parcelado.total.formatar() }}</span>
           <span class="ts-preco__rotulo"
-            >em até <strong>{{ produto.preco.parcelado.parcelas }}x</strong> de
-            {{ produto.preco.parcelado.valorParcela.formatar() }} sem juros</span
+            >em até
+            <strong
+              >{{ produto.preco.parcelado.parcelas }}x de
+              {{ produto.preco.parcelado.valorParcela.formatar() }}</strong
+            >
+            sem juros</span
           >
-        </div>
+        </p>
         <p class="ts-preco__vista">
-          <strong>{{ produto.preco.aVista.valor.formatar() }}</strong> à vista
+          <span
+            ><strong>{{ produto.preco.aVista.valor.formatar() }}</strong> à vista</span
+          >
+          <span class="ts-preco__rotulo"
+            >{{ produto.preco.aVista.descontoPercentual }}% de desconto no Pix, boleto ou 1x no
+            cartão</span
+          >
         </p>
       </div>
-      <div v-if="produto.frete && variante !== 'loja'" class="ts-card__frete">
-        <img
-          class="ts-selo-frete"
-          :src="caminhoSeloFrete()"
-          width="196"
-          height="44"
-          loading="lazy"
-          :alt="seloFrete(produto)"
-        />
-      </div>
-      <div v-if="variante === 'loja'" class="ts-card__acao">
-        <a
-          class="ts-btn ts-btn--whatsapp ts-btn--block"
-          :href="linkWhatsapp"
-          rel="noopener"
-          :aria-label="`Pedir no WhatsApp: ${produto.nome}`"
-          >Pedir no WhatsApp</a
-        >
-      </div>
-      <div v-else class="ts-card__acao">
-        <Botao
-          v-if="podeComprar(produto)"
-          type="button"
-          variante="acao"
-          :aria-label="`Comprar ${produto.nome}`"
-          @click="emit('comprar', produto.id)"
-        >
-          Comprar
-        </Botao>
-        <Botao v-else :href="rotas.produto(produto)">Avise-me</Botao>
-      </div>
+      <a
+        v-if="variante === 'loja'"
+        class="ts-btn ts-btn--whatsapp ts-btn--block ts-card__acao"
+        :href="linkWhatsapp"
+        rel="noopener"
+        :aria-label="`Pedir no WhatsApp: ${produto.nome}`"
+        >Pedir no WhatsApp</a
+      >
+      <Botao
+        v-else-if="podeComprar(produto)"
+        type="button"
+        variante="acao"
+        class="ts-btn--block ts-card__acao"
+        :aria-label="`Comprar ${produto.nome}`"
+        @click="emit('comprar', produto.id)"
+      >
+        Comprar
+      </Botao>
+      <Botao v-else :href="rotas.produto(produto)" class="ts-btn--block ts-card__acao"
+        >Avise-me</Botao
+      >
     </div>
   </article>
 </template>

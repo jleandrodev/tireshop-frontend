@@ -22,6 +22,7 @@ não carregar regra de um negócio específico.
 | `ErroDeRede` | Sem resposta, tempo esgotado, 5xx. Tem `tentarDeNovo: true`. |
 | `ErroDeContrato` | A resposta não valida no schema. Leva o endpoint e o caminho do campo. |
 | `NaoEncontrado` | 404 do recurso principal. Base dos `XNaoEncontrado` de cada contexto. |
+| `NaoAutorizado` | 401: sem sessão, sessão vencida ou credenciais que não conferem (conta). |
 | `ErroDeValidacao` | Entrada do usuário inválida, detectada antes ou pelo servidor (422). Leva os campos. |
 
 ## Infraestrutura compartilhada

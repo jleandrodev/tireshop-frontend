@@ -2,9 +2,8 @@
 import type { Loja } from '../../domain/loja'
 
 // T-1224 · REQ-12-17 (RNF-03, ADR 0012): "Como chegar" — endereço, CNPJ (quando há), "Abrir no
-// Google Maps", o Instagram da loja (quando há) e o mapa como capa (`CapaDeMapa` do kernel): nenhum
-// `iframe` antes do toque. Diferença de propósito para o protótipo, que tinha o `iframe` com
-// `loading="lazy"` (antipadrão A15).
+// Google Maps", o Instagram da loja (quando há) e o mapa (`CapaDeMapa` do kernel): `iframe` com
+// `loading="lazy"`, direto, como no protótipo (T-1431).
 defineProps<{ loja: Loja }>()
 </script>
 
@@ -28,7 +27,6 @@ defineProps<{ loja: Loja }>()
       </div>
       <CapaDeMapa
         :url-de-incorporacao="loja.mapa.embed"
-        :url-do-google-maps="loja.mapa.link"
         :titulo="`Mapa da TireShop ${loja.cidade} no Google Maps`"
       />
     </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { classificarHref } from '#layers/shared'
+import { classificarHref, rotas } from '#layers/shared'
 import type { Marca } from '../../domain/navegacao'
 
 // T-0208 · REQ-02-08: marca sem página (`href: null`) mostra só o logotipo, sem link — confirmar
@@ -52,5 +52,16 @@ defineEmits<{ fechar: [] }>()
         </span>
       </li>
     </ul>
+    <div class="ts-mega__rodape">
+      <p class="ts-mega__grupo">
+        <span>As {{ marcas.length }} marcas que vendemos</span>
+        <NuxtLink :to="rotas.home({ ancora: 'marcas' })" @click="fechar"
+          >Ver todas as marcas</NuxtLink
+        >
+        <NuxtLink :to="rotas.categoria('pneus-para-carros')" @click="fechar"
+          >Todos os pneus para carros</NuxtLink
+        >
+      </p>
+    </div>
   </MegaMenu>
 </template>

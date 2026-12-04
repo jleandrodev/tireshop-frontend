@@ -83,8 +83,7 @@ const HREF_COMO_FUNCIONA = 'https://www.tireshop.com.br/EntregaLojaFisica'
         >
           <template #frete>
             <SimuladorFrete
-              :produto-id="produto.id"
-              :quantidade="quantidade"
+              :itens="[{ produtoId: produto.id, quantidade }]"
               :texto-frete-gratis="textoFreteGratis"
               :href-como-funciona="HREF_COMO_FUNCIONA"
               :href-prazo-de-entrega="rotas.politica('prazo-de-entrega')"

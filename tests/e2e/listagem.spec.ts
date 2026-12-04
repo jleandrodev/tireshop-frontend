@@ -30,6 +30,68 @@ test.describe('página da categoria: computador', () => {
     await expect(primeiraLegend).toHaveText('Aro')
   })
 
+  // T-1432/T-1434 · REQ-14-02, REQ-14-04
+  test('a primeira dobra: ícone no H1, arte à esquerda do filtro e ícones nas abas', async ({
+    page,
+  }) => {
+    await page.goto('/c/pneus-para-carros')
+    await page.waitForLoadState('networkidle')
+
+    await expect(page.locator('.ts-categoria__icone use')).toHaveAttribute(
+      'href',
+      '#i-mdi-car-side',
+    )
+    await expect(page.locator('.ts-categoria__filtro .ts-abas__aba svg')).toHaveCount(3)
+    const arte = (await page.locator('.ts-categoria__arte').boundingBox())!
+    const filtro = (await page.locator('.ts-categoria__filtro').boundingBox())!
+    expect(arte.x).toBeLessThan(filtro.x)
+    expect(arte.y).toBeLessThan(filtro.y + filtro.height)
+    await expect(page.locator('.ts-categoria__arte img')).toHaveAttribute('fetchpriority', 'high')
+    // "Ordenar por" na mesma linha do campo, como no protótipo.
+    const rotulo = (await page
+      .locator('.ts-categoria__principal .ts-ordenacao label')
+      .boundingBox())!
+    const campo = (await page
+      .locator('.ts-categoria__principal .ts-ordenacao select')
+      .boundingBox())!
+    expect(rotulo.x + rotulo.width).toBeLessThanOrEqual(campo.x)
+  })
+
+  test('depois da vitrine: o texto de apoio numa seção cinza própria e o FAQ com o WhatsApp', async ({
+    page,
+  }) => {
+    await page.goto('/c/pneus-para-carros')
+    await page.waitForLoadState('networkidle')
+
+    await expect(page.locator('.ts-categoria .ts-seo')).toHaveCount(0)
+    const apoio = page.locator('section.ts-secao--cinza', { has: page.locator('.ts-seo') })
+    await expect(apoio).toHaveCount(1)
+    const vitrine = (await page.locator('.ts-categoria__layout').boundingBox())!
+    const caixaDoApoio = (await apoio.boundingBox())!
+    expect(caixaDoApoio.y - (vitrine.y + vitrine.height)).toBeGreaterThanOrEqual(24)
+    const faq = page.locator('#faq')
+    await expect(faq.locator('h2')).toHaveText('Perguntas frequentes')
+    await expect(faq.locator('.ts-faq__item')).toHaveCount(7)
+    await expect(faq.locator('a.ts-btn--whatsapp')).toHaveAttribute('href', /wa\.me/)
+  })
+
+  test('a barra de topo rola com a página e a lateral fixa fica abaixo do cabeçalho', async ({
+    page,
+  }) => {
+    await page.goto('/c/pneus-para-carros')
+    await page.waitForLoadState('networkidle')
+    await expect(page.locator('header .ts-topbar')).toHaveCount(0)
+    // Newsletter do rodapé: cada campo ocupa a própria coluna, como no protótipo.
+    const coluna = (await page.locator('.ts-news > div').first().boundingBox())!
+    const email = (await page.locator('.ts-news input[type="email"]').boundingBox())!
+    expect(Math.abs(coluna.width - email.width)).toBeLessThanOrEqual(1)
+
+    await page.locator('.ts-card').nth(9).scrollIntoViewIfNeeded()
+    const cabecalho = (await page.locator('header.ts-header').boundingBox())!
+    const lateral = (await page.locator('.ts-categoria__lateral .ts-filtros').boundingBox())!
+    expect(lateral.y).toBeGreaterThanOrEqual(cabecalho.y + cabecalho.height - 1)
+  })
+
   test('CA-03-02: marcar "Aro 17" filtra, atualiza a URL e a contagem', async ({ page }) => {
     await page.goto('/c/pneus-para-carros')
     await page.waitForLoadState('networkidle')

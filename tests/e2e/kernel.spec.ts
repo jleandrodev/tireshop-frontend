@@ -82,21 +82,19 @@ test('o foco é sempre visível (outline do token --ts-focus)', async ({ page })
   expect(contorno).not.toBe('0px')
 })
 
-test('CA-01-08: zero iframe ao carregar; um iframe com title depois de tocar em cada capa', async ({
+test('CA-01-08: ao carregar só o mapa tem iframe; o do vídeo nasce ao tocar na capa', async ({
   page,
 }) => {
   await abrirPaginaDoKernel(page)
-  await expect(page.locator('iframe')).toHaveCount(0)
+  await expect(page.locator('iframe')).toHaveCount(1)
+  await expect(page.locator('iframe')).toHaveAttribute('title', 'Mapa de prova')
+  await expect(page.locator('iframe')).toHaveAttribute('loading', 'lazy')
 
-  // timeout maior só nestes dois: sob contenção (suíte inteira em paralelo), o clique até
-  // chega, mas o re-render (tirar o <a>, inserir o <iframe>) pode passar dos 5s padrão.
+  // timeout maior só aqui: sob contenção (suíte inteira em paralelo), o clique até chega, mas o
+  // re-render (tirar o <a>, inserir o <iframe>) pode passar dos 5s padrão.
   await page.getByRole('link', { name: 'Assistir: Vídeo de prova' }).click()
-  await expect(page.locator('iframe')).toHaveCount(1, { timeout: 15_000 })
-  await expect(page.locator('iframe').first()).toHaveAttribute('title', 'Vídeo de prova')
-
-  await page.getByRole('button', { name: 'Ver o mapa' }).click()
   await expect(page.locator('iframe')).toHaveCount(2, { timeout: 15_000 })
-  await expect(page.locator('iframe').nth(1)).toHaveAttribute('title', 'Mapa de prova')
+  await expect(page.locator('iframe[title="Vídeo de prova"]')).toHaveCount(1)
 })
 
 test('CA-01-09: o carrossel não muda de posição em 6 segundos', async ({ page }) => {

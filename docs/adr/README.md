@@ -19,6 +19,7 @@ cria-se um ADR novo que a substitui, e o antigo recebe o status "Substituído po
 | [0012](0012-terceiros-atras-de-portas.md) | Serviços de terceiros atrás de portas | Aceito |
 | [0013](0013-idioma-do-dominio-e-dos-contratos.md) | Domínio e contratos em português | Aceito |
 | [0014](0014-conteiner-ci-progressivo-e-main-protegida.md) | Desenvolvimento em contêiner, CI que cresce com as tasks e `main` protegida | Aceito |
+| [0015](0015-autenticacao-por-sessao-em-cookie.md) | Autenticação por sessão em cookie `HttpOnly`, definida pela API | Proposto |
 
 ## Modelo
 

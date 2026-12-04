@@ -27,6 +27,30 @@ export const rotas = {
 
   comparar: (ids: readonly string[] = []): string =>
     ids.length > 0 ? `/comparar?p=${ids.join(',')}` : '/comparar',
+
+  carrinho: (): string => '/cart',
+
+  contato: (): string => '/contato',
+
+  entrar: (opcoes?: { voltar?: string; aba?: 'cadastro' }): string => {
+    const consulta = new URLSearchParams()
+    if (opcoes?.aba) consulta.set('aba', opcoes.aba)
+    if (opcoes?.voltar) consulta.set('voltar', opcoes.voltar)
+    const texto = consulta.toString()
+    return texto ? `/entrar?${texto}` : '/entrar'
+  },
+
+  recuperarSenha: (): string => '/recuperar-senha',
+
+  minhaConta: (): string => '/minha-conta',
+
+  meusPedidos: (): string => '/minha-conta/pedidos',
+
+  pedido: (numero: string): string => `/minha-conta/pedidos/${encodeURIComponent(numero)}`,
+
+  meusDados: (): string => '/minha-conta/dados',
+
+  meusEnderecos: (): string => '/minha-conta/enderecos',
 }
 
 export type RotaResolvida =
@@ -38,8 +62,35 @@ export type RotaResolvida =
   | { tipo: 'lojas' }
   | { tipo: 'loja'; slug: string }
   | { tipo: 'comparar'; ids: string[] }
+  | { tipo: 'carrinho' }
+  | { tipo: 'contato' }
+  | { tipo: 'entrar' }
+  | { tipo: 'recuperarSenha' }
+  | { tipo: 'minhaConta' }
+  | { tipo: 'meusPedidos' }
+  | { tipo: 'pedido'; numero: string }
+  | { tipo: 'meusDados' }
+  | { tipo: 'meusEnderecos' }
   | { tipo: 'legado'; caminho: string }
   | { tipo: 'desconhecida' }
+
+const PAGINAS_FIXAS = {
+  '/cart': 'carrinho',
+  '/contato': 'contato',
+  '/entrar': 'entrar',
+  '/recuperar-senha': 'recuperarSenha',
+  '/minha-conta': 'minhaConta',
+  '/minha-conta/pedidos': 'meusPedidos',
+  '/minha-conta/dados': 'meusDados',
+  '/minha-conta/enderecos': 'meusEnderecos',
+} as const
+
+/** T-1439: um destino de "voltar" só vale se for um caminho deste site (nada de redirecionar para
+ *  fora depois do login). */
+export function caminhoDeVolta(valor: unknown, padrao: string = rotas.minhaConta()): string {
+  if (typeof valor !== 'string' || !/^\/(?![\/\\])[^\\\s]*$/.test(valor)) return padrao
+  return valor
+}
 
 const REGEX_LEGADO = /^\/\d+\/\d+\/[A-Za-z0-9_-]+$/
 
@@ -55,6 +106,12 @@ export function resolverRota(caminho: string): RotaResolvida {
     const ids = url.searchParams.get('p')
     return { tipo: 'comparar', ids: ids ? ids.split(',') : [] }
   }
+
+  const fixa = PAGINAS_FIXAS[pathname as keyof typeof PAGINAS_FIXAS]
+  if (fixa) return { tipo: fixa }
+
+  const pedido = pathname.match(/^\/minha-conta\/pedidos\/([^/]+)$/)
+  if (pedido) return { tipo: 'pedido', numero: decodeURIComponent(pedido[1]!) }
 
   const categoria = pathname.match(/^\/c\/([^/]+)$/)
   if (categoria) {

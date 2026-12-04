@@ -27,7 +27,7 @@ com o hero preto. A vitrine "Ofertas da loja" só aparece se a loja anunciar pro
 | REQ-12-01 | O hub usa o layout do e-commerce e abre com as migalhas Home › Lojas físicas, o H1 "Lojas físicas TireShop: pneus e serviços automotivos" (o `titulo` da API), **sem marcação sob as letras**, e a introdução (`intro`). | RF-14 |
 | REQ-12-02 | O hub mostra as 5 lojas na ordem da API. Cada cartão tem fachada, cidade e UF em H2 com link, endereço, horário, os 6 primeiros serviços, o botão do WhatsApp da loja com o número, "Ver a loja" e "Como chegar". | RF-14 |
 | REQ-12-03 | O hub mostra "Três jeitos de comprar" (receber em casa; montar em oficina conveniada, que não é ponto de retirada, com o link do regulamento; ir a uma das lojas, dizendo em quais dá para agendar pelo site). | RF-14 |
-| REQ-12-04 | O hub mostra "Onde estamos": os 5 endereços com "Abrir no Google Maps" e o mapa como capa, que só carrega ao tocar. | RF-14, RNF-03 |
+| REQ-12-04 | O hub mostra "Onde estamos": os 5 endereços com "Abrir no Google Maps" e o mapa direto, num `iframe` com `loading="lazy"` (revisto em 02/12/2026). | RF-14, RNF-03, ADR 0012 |
 | REQ-12-05 | O hub fecha com o texto de apoio da liveSEO, com "Ler mais", **no lugar do FAQ**. Sem texto de apoio, mostra o FAQ em acordeão. | RF-14 |
 | REQ-12-06 | O hub não leva o filtro de pneus, nem o completo nem o compacto. Leva a faixa de avaliações antes do rodapé (componente do módulo 07). | RF-14, RF-10 |
 | REQ-12-07 | Metadados do hub: título e descrição de `seo`, canônica, `BreadcrumbList` e `FAQPage` com as perguntas de `faq`. | RNF-01 |
@@ -45,7 +45,7 @@ com o hero preto. A vitrine "Ofertas da loja" só aparece se a loja anunciar pro
 | REQ-12-14 | A vitrine "Ofertas da loja" é opcional: aparece só quando há produtos, com a variante de loja do card (preço da loja como vem da API, botão "Pedir no WhatsApp" para o WhatsApp da loja, sem selo de frete e sem Comprar), em 4 colunas no computador e 2 no celular. | RF-15 |
 | REQ-12-15 | Os serviços aparecem em grade, com foto, nome em H3 e texto. | RF-15 |
 | REQ-12-16 | As marcas aparecem em guias, na ordem pneus, freios, suspensão, filtros, óleo e outras; grupo vazio não vira guia; **Pneus abre primeiro**; setas, Home e End trocam de guia; todo item é um logo com texto alternativo. | RF-15, RNF-02 |
-| REQ-12-17 | "Como chegar" mostra endereço, CNPJ (quando há), "Abrir no Google Maps", o Instagram da loja e o mapa como capa, que só carrega ao tocar. | RF-15, RNF-03, ADR 0012 |
+| REQ-12-17 | "Como chegar" mostra endereço, CNPJ (quando há), "Abrir no Google Maps", o Instagram da loja e o mapa direto, num `iframe` com `loading="lazy"` (revisto em 02/12/2026). | RF-15, RNF-03, ADR 0012 |
 | REQ-12-18 | As condições da loja aparecem em 3 cartões, com o que a API mandar em `condicoes`. | RF-15 |
 | REQ-12-19 | A página fecha com o texto de apoio da liveSEO quando ele existe; senão, com o FAQ da loja em acordeão e o botão do WhatsApp da loja. | RF-15 |
 | REQ-12-20 | O rodapé da loja mostra nome, redes, endereço, CNPJ (quando há), horário, telefone e WhatsApp da loja e o link da Política de Privacidade. O botão flutuante abre o WhatsApp da loja. | RF-15 |
@@ -120,10 +120,10 @@ com o hero preto. A vitrine "Ofertas da loja" só aparece se a loja anunciar pro
 - **Quando** rolo até o fim de cada página
 - **Então** Curitiba mostra "TireShop Auto Center: a sua loja de pneus em Curitiba" com "Ler mais" e nenhum acordeão; Novo Hamburgo mostra "Perguntas sobre a loja" com 4 perguntas e o botão do WhatsApp da loja; as duas têm `AutomotiveBusiness` e `FAQPage` no HTML
 
-**CA-12-12 · Mapa só ao tocar**
+**CA-12-12 · Mapa direto, sob demanda do navegador**
 - **Dado** a página de loja recém-aberta
 - **Quando** conto os `iframe`
-- **Então** não há nenhum; depois de tocar em "Ver o mapa" há um, com o `title` "Mapa da TireShop Curitiba no Google Maps"
+- **Então** há um, com `loading="lazy"` e o `title` "Mapa da TireShop Curitiba no Google Maps"
 
 **CA-12-13 · Loja no celular**
 - **Dado** `/lojas/curitiba` em 390 px
@@ -173,7 +173,7 @@ demonstração `loja-curitiba-sem-banners.html` do protótipo). Esse slug não a
 | Vitrine | — | Cards | Seção some | — |
 | Serviços, condições | — | Lista | Seção some | — |
 | Marcas | — | Guias | Grupo vazio some; sem grupo nenhum, a seção some | — |
-| Mapa | Capa | Mapa depois do toque | — | Fica o link "Abrir no Google Maps" |
+| Mapa | Área reservada | `iframe` lazy | — | Fica o link "Abrir no Google Maps" |
 | Texto de apoio ou FAQ da loja | — | Texto, ou FAQ | Sem os dois, some | — |
 
 ## 6. Regras de marca, acessibilidade e SEO do módulo
@@ -187,7 +187,7 @@ demonstração `loja-curitiba-sem-banners.html` do protótipo). Esse slug não a
 - Cabeçalho da loja: os contatos são uma lista com `aria-label="Contatos da loja de <cidade>"`; as ações, um `nav` com `aria-label="Ações da loja"`.
 - Carrossel de banners: região com `aria-roledescription="carrossel"` e `aria-label="Promoções da loja"`; cada slide é um grupo "N de total"; o texto do banner está no `alt`; o primeiro banner carrega com prioridade, os outros com `lazy`; sem rotação automática.
 - Guias de marcas: `tablist` com `aria-label="Tipos de marca"`; cada guia mostra a contagem do grupo.
-- Mapas: capa clicável; nenhum `iframe` antes do toque; `title` "Mapa da TireShop <cidade> no Google Maps" (loja) e "Mapa das lojas TireShop no Google Maps" (hub).
+- Mapas: `iframe` direto com `loading="lazy"`; `title` "Mapa da TireShop <cidade> no Google Maps" (loja) e "Mapa das lojas TireShop no Google Maps" (hub).
 - Botão flutuante da loja: `aria-label` "Falar no WhatsApp da loja: <número>".
 - `AutomotiveBusiness` com `name`, `address` (`PostalAddress`), `telephone`, `image`, `url`, `hasMap` e `sameAs`. O horário não entra como `openingHoursSpecification`: é texto livre do cliente (ver Pendências).
 - "Único link para o e-commerce" quer dizer: um só link para a Home (o logo do cabeçalho) e nenhum link de navegação, produto ou categoria do site. Duas exceções herdadas do protótipo, registradas nas Pendências: o link "Política de Privacidade" do rodapé e os links que vierem dentro do texto de apoio da liveSEO.
@@ -198,8 +198,8 @@ Invariantes herdados do `tools/hifi/verify.py` (regras `_lojas` e `_loja`), que 
 - Hub: sem filtro; 5 lojas; mapa presente; texto da liveSEO com H2; sem FAQ próprio além do texto; H1 com "lojas físicas"; nenhuma anotação de revisão (`<comment`) no texto.
 - Loja: sem filtro; H1 com a cidade e a palavra "pneus"; abertura sem dados, orçamento ou mapa; cards de endereço, horário, telefone e orçamento depois da abertura; H1 até 460 px do topo; abertura de até 640 px (420 na introdução clara); nenhum botão passando do card; texto da liveSEO só onde existe e FAQ só onde ele não existe; Agendar só com URL; 10 serviços ou mais; marcas em logos carregados, com `alt`, em guias com Pneus primeiro e um painel aberto; independência do e-commerce (CA-12-10); com banners, dois ou mais slides, introdução logo depois, de fundo branco, e banner a até 160 px do topo; sem banners, só o hero; vitrine sem Comprar.
 
-Diferença para o protótipo, de propósito: lá o mapa é um `iframe` com `loading="lazy"`; aqui é capa
-clicável (ADR 0012, antipadrão A15).
+O mapa segue o protótipo: `iframe` com `loading="lazy"` (ADR 0012, revisão de 02/12/2026; até lá era
+capa clicável).
 
 ## 7. Fora do escopo
 

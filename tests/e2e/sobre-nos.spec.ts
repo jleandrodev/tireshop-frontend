@@ -22,17 +22,32 @@ async function caixa(page: Page, seletor: string) {
   return resultado
 }
 
-test('CA-11-01: H1 no hero preto, texto à esquerda e o vídeo à direita, e os quatro fatos', async ({
+// T-1435 · REQ-14-05: banner, fatos e só então a apresentação, em fundo claro.
+test('CA-11-01: banner, os quatro fatos e a apresentação clara com o H1, texto à esquerda e vídeo à direita', async ({
   page,
 }) => {
   const resposta = await abrir(page)
 
   expect(resposta?.status()).toBe(200)
+  await expect(page.locator('h1')).toHaveCount(1)
   await expect(page.locator('h1')).toHaveText('Olá, somos a TireShop!')
+  const banner = await caixa(page, '.ts-sobre-banner img')
+  const fatos = await caixa(page, '.ts-sobre-fatos')
+  const apresentacao = await caixa(page, '.ts-sobre-hero')
+  expect(banner.y).toBeLessThan(fatos.y)
+  expect(fatos.y).toBeLessThan(apresentacao.y)
+  const arte = page.locator('.ts-sobre-banner img')
+  await expect(arte).not.toHaveAttribute('loading', 'lazy')
+  await expect
+    .poll(() => arte.evaluate((el: HTMLImageElement) => el.currentSrc))
+    .toMatch(/banner-sobre-nos-[lm]@[12]x\.webp$/)
+  await expect
+    .poll(() => arte.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0)
   const hero = page.locator('.ts-sobre-hero')
   const fundo = await hero.evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(fundo).toMatch(/^rgb\(\s*(\d+),\s*\1,\s*\1\)$/)
-  expect(Number(fundo.match(/\d+/)![0])).toBeLessThan(40)
+  expect(Number(fundo.match(/\d+/)![0])).toBeGreaterThan(230)
+  await expect(hero.locator('.ts-video__capa img')).toHaveAttribute('loading', 'lazy')
   await expect(hero.locator('figcaption')).toContainText(
     'TireShop - A evolução nos conecta com você!',
   )

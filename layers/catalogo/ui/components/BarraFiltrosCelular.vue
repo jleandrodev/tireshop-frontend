@@ -11,11 +11,11 @@ const emit = defineEmits<{ abrirFiltros: []; abrirOrdenacao: [] }>()
 
 <template>
   <div class="ts-filtros-barra" aria-label="Filtrar e ordenar">
-    <Botao type="button" variante="contorno" @click="emit('abrirFiltros')">
+    <button type="button" class="ts-btn ts-btn--ink" @click="emit('abrirFiltros')">
       Filtrar<span v-if="numeroDeFiltros > 0" class="ts-filtros-barra__n">{{
         numeroDeFiltros
       }}</span>
-    </Botao>
+    </button>
     <Botao type="button" variante="contorno" @click="emit('abrirOrdenacao')">Ordenar</Botao>
   </div>
 </template>

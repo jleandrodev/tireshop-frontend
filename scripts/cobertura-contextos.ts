@@ -9,6 +9,7 @@ export const CONTEXTOS = [
   'conteudo',
   'avaliacoes',
   'relacionamento',
+  'conta',
 ] as const
 
 export const CAMADAS_COBERTAS = ['domain', 'application'] as const

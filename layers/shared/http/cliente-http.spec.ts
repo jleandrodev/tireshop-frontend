@@ -121,6 +121,22 @@ describe('obter', () => {
     })
   })
 
+  test('401 vira NaoAutorizado com o título do problema (T-1439)', async () => {
+    const fetch = fetchComResposta({
+      status: 401,
+      corpo: { title: 'E-mail ou senha incorretos.' },
+      contentType: 'application/problem+json',
+    })
+    const cliente = criarClienteHttp({ apiBase: '/api/mock', fetch })
+
+    const resultado = await cliente.enviar('POST', '/conta/sessao', {})
+
+    expect(resultado).toEqual({
+      ok: false,
+      erro: { tipo: 'NaoAutorizado', mensagem: 'E-mail ou senha incorretos.' },
+    })
+  })
+
   test('500 vira ErroDeRede com tentarDeNovo', async () => {
     const fetch = fetchComResposta({ status: 500, corpo: { title: 'Erro interno' } })
     const cliente = criarClienteHttp({ apiBase: '/api/mock', fetch })

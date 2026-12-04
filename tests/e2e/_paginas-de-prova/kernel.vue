@@ -149,7 +149,6 @@ const TEXTO_DE_APOIO_CORPO = corpo(
       <h2 id="t-capa-de-mapa">CapaDeMapa</h2>
       <CapaDeMapa
         url-de-incorporacao="https://www.google.com/maps/embed?pb=prova"
-        url-do-google-maps="https://goo.gl/maps/prova"
         titulo="Mapa de prova"
       />
     </section>

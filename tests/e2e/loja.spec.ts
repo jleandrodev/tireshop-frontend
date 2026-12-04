@@ -198,19 +198,16 @@ test('CA-12-11: Curitiba fecha com o texto da liveSEO; Novo Hamburgo, com o FAQ 
   }
 })
 
-test('CA-12-12: nenhum iframe ao abrir; depois de "Ver o mapa", um com o título da loja', async ({
+test('CA-12-12: o mapa aparece direto: um iframe lazy com o título da loja, sem botão', async ({
   page,
 }) => {
   await abrir(page)
-  await expect(page.locator('iframe')).toHaveCount(0)
-
-  await page.locator('#mapa').getByRole('button', { name: 'Ver o mapa' }).click()
-
+  const iframe = page.locator('#mapa iframe')
   await expect(page.locator('iframe')).toHaveCount(1)
-  await expect(page.locator('iframe')).toHaveAttribute(
-    'title',
-    'Mapa da TireShop Curitiba no Google Maps',
-  )
+  await expect(iframe).toHaveAttribute('title', 'Mapa da TireShop Curitiba no Google Maps')
+  await expect(iframe).toHaveAttribute('loading', 'lazy')
+  await expect(iframe).toHaveAttribute('src', /google\.com\/maps/)
+  await expect(page.getByRole('button', { name: 'Ver o mapa' })).toHaveCount(0)
 })
 
 test('a ordem dos blocos: abertura, cards, vitrine, serviços, marcas, mapa, condições, fechamento', async ({

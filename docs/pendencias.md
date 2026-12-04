@@ -33,7 +33,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 | [D9](#d9) | O carrossel de Marcas da Home deve girar sozinho a cada 5 s, com botão de pausa, como no protótipo? Hoje é manual, como pede `docs/testing.md`. | Home, `Carrossel` do kernel | 3 |
 | [D10](#d10) | SEO, com a liveSEO: `noindex` da listagem filtrada e do Comparar com `?p`; preço do JSON-LD (à vista ou parcelado); `Organization` e `WebSite` na Home; `VideoObject` no Sobre nós? | Metadados e JSON-LD | 5 |
 | [D11](#d11) | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` | 23 |
-| [D12](#d12) | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (carrinho, oficina conveniada, blog, Meus Pedidos), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar | 11 |
+| [D12](#d12) | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (checkout, oficina conveniada, blog), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar | 11 |
 | [D13](#d13) | Conteúdo e artes que faltam: banners para celular, fotos de fachada em alta, textos da liveSEO de três lojas, textos alternativos, vídeo do produto e selo de garantia, correções de texto na API? | Lojas, Sobre nós, produto, políticas | 8 |
 | [D14](#d14) | Comportamentos que mudam o que foi validado (Home parcial na falha, índice `/ajuda`, vitrine com página de detalhe, 404 da loja, alvo de 44 px no telefone da loja…), listados em `docs/pendencias.md`? | Várias telas | 11 |
 | [D15](#d15) | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite? | Aviso de cookies | 1 |
@@ -126,11 +126,13 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 ### D12
 
-- [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · **Itens com `href` nulo.** "Meus Pedidos", "Rastrear pedido", "Aros" e "Todos os aros" vêm sem destino. A spec não os renderiza. Confirmar com o cliente se devem apontar para as páginas do site atual; "Entrar" e "Meus Pedidos" do cabeçalho também não têm URL no contrato (login está fora do escopo).
+- [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · **Itens com `href` nulo.** "Aros" e "Todos os aros" vêm sem destino. A spec não os renderiza. Confirmar com o cliente se devem apontar para as páginas do site atual.
 - [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · **Textos fixos da moldura que não estão no contrato.** O parágrafo da marca no rodapé ("Pneus novos com nota fiscal…"), o título e o apoio da newsletter, o texto do aviso de cookies e a lista de formas de pagamento estão escritos no protótipo. O `relacionamento.md` diz que o texto de consentimento ao lado do formulário "vem da navegação", mas `navegacao.json` não tem esse campo. Decidir: incluir em `/navegacao` (premissa P5) ou manter fixo no frontend.
 - [04-catalogo-produto](../specs/04-catalogo-produto/tasks.md) · **Link "(como funciona)" da oficina conveniada.** Aponta para `https://www.tireshop.com.br/EntregaLojaFisica` (o do protótipo, no site atual). Falta o cliente dizer a página nova; enquanto isso, a URL está fixa na página do produto.
 - [05-busca-pneu](../specs/05-busca-pneu/tasks.md) · **Medida digitada que não tem produto.** A spec responde com a mensagem "sem produto" quando as opções estão carregadas. Confirmar o texto com o cliente.
-- [06-carrinho](../specs/06-carrinho/tasks.md) · **"Ir para o carrinho".** A página do carrinho e o checkout estão fora da entrega. O link usa `runtimeConfig.public.urlDoCarrinho`; falta o cliente dizer a URL.
+- [14-qa](../specs/14-qa/tasks.md) · **URL do checkout.** A página `/cart` existe; o checkout é de outro sistema. Falta a URL (`NUXT_PUBLIC_URL_DO_CHECKOUT`) e como ele recebe o carrinho. Sem ela, "Finalizar compra" avisa que o pagamento não está ligado.
+- [14-qa](../specs/14-qa/tasks.md) · **Contratos propostos.** `/conta/**` e `POST /contato` são propostas ([conta.md](api/endpoints/conta.md), [relacionamento.md](api/endpoints/relacionamento.md)): sessão, migração de senhas do site atual, página de redefinição de senha, destino das mensagens e limite de envios dependem do TI.
+- [14-qa](../specs/14-qa/tasks.md) · **O que a área nova ainda não faz.** Busca do endereço pelo CEP, filtro de pedidos por período, compatibilidade com o veículo no carrinho, produtos sugeridos no carrinho e reCAPTCHA no contato (falta a chave do cliente).
 - [06-carrinho](../specs/06-carrinho/tasks.md) · **Comprar com 8 unidades já no carrinho.** O protótipo trava em 8 em silêncio e ainda diz "Adicionado". Aqui o minicart abre com o erro de quantidade máxima. Confirmar o texto com o cliente.
 - [08-comparar](../specs/08-comparar/tasks.md) · **Texto do estado vazio.** O protótipo dizia 'ou use "Comparar" nos pneus da listagem', o que contradiz o pedido de 23/11 (não há caixa nos cards). O texto ficou só "Marque os pneus na lista acima."; confirmar com o cliente.
 - [09-home](../specs/09-home/tasks.md) · **Títulos e links fixos.** Os títulos das seções ("Ofertas da semana", "Cinco lojas físicas, do Rio Grande do Sul a São Paulo", "Guia do Pneu"…), o destino de "Ver todas as promoções", de "Ver todos os artigos" e de "Ver oficinas conveniadas" não estão no contrato de `/home`. Hoje são texto do frontend; os dois últimos não têm destino no protótipo (`#`). Decidir se viram campos da API (premissa P5 do PRD: conteúdo editável).
@@ -165,7 +167,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 ### D15
 
-- [13-seo-a11y-entrega](../specs/13-seo-a11y-entrega/tasks.md) · **Consentimento de cookies de terceiros.** Um consentimento por categoria não está no escopo; confirmar com o jurídico.
+- [13-seo-a11y-entrega](../specs/13-seo-a11y-entrega/tasks.md) · **Consentimento de cookies de terceiros.** Um consentimento por categoria não está no escopo; confirmar com o jurídico. Desde 02/12/2026 (T-1431, ADR 0012) o mapa das páginas de loja e do hub aparece direto, como no protótipo: o navegador contata o Google (e recebe os cookies dele) ao carregar a seção, antes de qualquer ação. Ponto de LGPD e cookies para o cliente aceitar.
 
 ## Backlog pós-entrega
 
@@ -195,6 +197,7 @@ Tasks que nasceram da triagem. Não estão em `specs/` porque a entrega exige to
 
 - **Origem:** [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · Selo "Loja confiável"
 - **Pronto quando:** o rodapé recebe a nota de `GET /avaliacoes/resumo` (por prop, sem o Conteúdo importar Avaliações por dentro) e some com a nota quando a chamada falha.
+- **Feita** em 02/12/2026, na T-1434.
 
 ### T-1406 · O link "Onde encontro a medida?" abre a pergunta da medida na Home
 

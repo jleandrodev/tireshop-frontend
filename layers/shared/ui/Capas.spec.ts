@@ -4,8 +4,8 @@ import { Imagem } from '../domain/imagem'
 import CapaDeMapa from './CapaDeMapa.vue'
 import CapaDeVideo from './CapaDeVideo.vue'
 
-// T-0117 · REQ-01-18 (RNF-03): nenhum pedido a youtube/google antes do toque; a área reservada
-// não muda de tamanho na troca.
+// T-0117 · REQ-01-18 (RNF-03): nenhum pedido ao YouTube antes do toque; a área reservada não muda
+// de tamanho na troca.
 
 function capa(): Imagem {
   const resultado = Imagem.de({
@@ -65,35 +65,25 @@ describe('CapaDeVideo', () => {
   })
 })
 
+// T-1431 · REQ-14-01: o mapa vem direto, com `loading="lazy"` (a capa clicável ficou só no vídeo).
 describe('CapaDeMapa', () => {
   const props = {
     urlDeIncorporacao: 'https://www.google.com/maps/embed?pb=xyz',
-    urlDoGoogleMaps: 'https://goo.gl/maps/JVwDw5Xw4fx',
     titulo: 'Mapa da TireShop Curitiba no Google Maps',
   }
 
-  test('mostra a capa com o botão "Ver o mapa" e nenhum iframe', async () => {
+  test('mostra o iframe direto, com a URL de incorporação e o title recebidos', async () => {
     const wrapper = await mountSuspended(CapaDeMapa, { props })
-
-    expect(wrapper.find('button').text()).toBe('Ver o mapa')
-    expect(wrapper.find('iframe').exists()).toBe(false)
-  })
-
-  test('ao tocar, cria o iframe com a URL de incorporação e o title recebidos', async () => {
-    const wrapper = await mountSuspended(CapaDeMapa, { props })
-
-    await wrapper.find('button').trigger('click')
 
     const iframe = wrapper.find('iframe')
     expect(iframe.attributes('src')).toBe(props.urlDeIncorporacao)
     expect(iframe.attributes('title')).toBe(props.titulo)
+    expect(wrapper.find('button').exists()).toBe(false)
   })
 
-  test('a capa do mapa traz o link "Abrir no Google Maps", que funciona sem JavaScript', async () => {
+  test('o iframe é lazy: o navegador só pede o mapa perto da tela', async () => {
     const wrapper = await mountSuspended(CapaDeMapa, { props })
 
-    const link = wrapper.find('a')
-    expect(link.text()).toBe('Abrir no Google Maps')
-    expect(link.attributes('href')).toBe(props.urlDoGoogleMaps)
+    expect(wrapper.find('iframe').attributes('loading')).toBe('lazy')
   })
 })

@@ -2,6 +2,7 @@ import {
   erroDeContrato,
   erroDeRede,
   erroDeValidacao,
+  naoAutorizado,
   naoEncontrado,
   type ErroDoKernel,
 } from '../domain/erros'
@@ -60,11 +61,14 @@ function construirConsulta(consulta?: Consulta): string {
   return texto ? `?${texto}` : ''
 }
 
-/** 404 e 422 têm forma própria (problem+json, ADR 0010); qualquer outra falha é ErroDeRede. */
+/** 401, 404 e 422 têm forma própria (problem+json, ADR 0010); qualquer outra falha é ErroDeRede. */
 function erroDaResposta(status: number, corpo: unknown): ErroDoKernel {
   const problema = (corpo ?? {}) as {
     title?: string
     erros?: ReadonlyArray<{ campo: string; mensagem: string }>
+  }
+  if (status === 401) {
+    return naoAutorizado(problema.title ?? 'Entre na sua conta para continuar')
   }
   if (status === 404) {
     return naoEncontrado(problema.title ?? 'Não encontrado')

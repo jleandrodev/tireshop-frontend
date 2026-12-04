@@ -63,7 +63,7 @@ describe('CardProduto, variante de loja', () => {
   test('o botão é "Pedir no WhatsApp", com o link recebido e o nome acessível do produto', async () => {
     const wrapper = await montar()
 
-    const botao = wrapper.get('.ts-card__acao a')
+    const botao = wrapper.get('a.ts-card__acao')
     expect(texto(botao.text())).toBe('Pedir no WhatsApp')
     expect(botao.attributes('href')).toBe(WHATSAPP)
     expect(botao.attributes('aria-label')).toBe(`Pedir no WhatsApp: ${NOME}`)
@@ -76,7 +76,7 @@ describe('CardProduto, variante de loja', () => {
     expect(wrapper.findAll('button').some((b) => b.text().includes('Comprar'))).toBe(false)
     expect(wrapper.find('.ts-btn--acao').exists()).toBe(false)
     expect(wrapper.find('.ts-selo-frete').exists()).toBe(false)
-    await wrapper.get('.ts-card__acao a').trigger('click')
+    await wrapper.get('a.ts-card__acao').trigger('click')
     expect(wrapper.emitted('comprar')).toBeUndefined()
   })
 

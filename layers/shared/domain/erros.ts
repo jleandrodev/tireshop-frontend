@@ -25,7 +25,15 @@ export type ErroDeValidacao = {
   readonly campos: readonly CampoInvalido[]
 }
 
-export type ErroDoKernel = ErroDeRede | ErroDeContrato | NaoEncontrado | ErroDeValidacao
+// T-1439 · REQ-14-09 (ADR 0015): a sessão da conta não existe, venceu ou as credenciais não
+// conferem (401). Quem decide o que fazer é a tela: pedir o login ou mostrar a mensagem.
+export type NaoAutorizado = {
+  readonly tipo: 'NaoAutorizado'
+  readonly mensagem: string
+}
+
+export type ErroDoKernel =
+  ErroDeRede | ErroDeContrato | NaoEncontrado | ErroDeValidacao | NaoAutorizado
 
 export function erroDeRede(mensagem: string): ErroDeRede {
   return { tipo: 'ErroDeRede', tentarDeNovo: true, mensagem }
@@ -45,4 +53,8 @@ export function naoEncontrado(titulo: string): NaoEncontrado {
 
 export function erroDeValidacao(campos: readonly CampoInvalido[]): ErroDeValidacao {
   return { tipo: 'ErroDeValidacao', campos }
+}
+
+export function naoAutorizado(mensagem: string): NaoAutorizado {
+  return { tipo: 'NaoAutorizado', mensagem }
 }

@@ -37,7 +37,7 @@ um teste e2e. As comuns a todas as páginas:
 - Toda imagem com `alt`, `width` e `height`; nenhuma quebrada.
 - Alvos de toque de 44 px (24 px para pontos de carrossel).
 - Todo link interno aponta para rota existente; toda âncora tem destino.
-- `iframe` só depois de interação, e com `title`. (O protótipo carregava o mapa com `loading=lazy`; no Nuxt ele é capa clicável, pelo ADR 0012.)
+- `iframe` só depois de interação, e com `title`. A exceção é o mapa, que vem direto com `loading="lazy"`, como no protótipo (ADR 0012, revisão de 02/12/2026).
 - JSON-LD presente e válido.
 - No celular, o botão do WhatsApp não cobre barra fixa.
 - Nenhum carrossel anda sozinho. (No protótipo, o de marcas da Home girava a cada 5 s com botão de pausa; no Nuxt ele passa a ser manual, como os demais.)

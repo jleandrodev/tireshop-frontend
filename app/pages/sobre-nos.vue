@@ -73,8 +73,9 @@ useMetadados(() => seo.value?.metadados, { tituloPadrao: 'Sobre nós | TireShop'
       <Migalhas :migalhas="seo?.migalhas ?? MIGALHAS_DO_SOBRE_NOS" />
     </div>
     <template v-if="institucional">
-      <SobreHero :abertura="abertura(institucional)" />
+      <SobreBanner />
       <SobreFatos :fatos="institucional.fatos" />
+      <SobreHero :abertura="abertura(institucional)" />
       <SobreLinha
         v-for="(linha, indice) in linhas(institucional)"
         :key="indice"

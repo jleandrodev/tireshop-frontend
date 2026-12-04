@@ -30,7 +30,9 @@
 
 .ts-ordenacao { display: flex; align-items: center; justify-content: flex-end; gap: var(--ts-s-3); margin-bottom: var(--ts-s-4); }
 .ts-ordenacao label { font-size: var(--ts-fs-sm); font-weight: var(--w-bold); color: var(--ts-text); }
-.ts-ordenacao__campo { min-width: 220px; }
+/* T-1432: o `Campo` embrulha o rótulo junto; aqui os dois ficam na mesma linha, como no protótipo. */
+.ts-ordenacao .ts-ordenacao__campo { flex-direction: row; align-items: center; gap: var(--ts-s-3); }
+.ts-ordenacao__campo .ts-campo__caixa { min-width: 220px; }
 .ts-ordenacao__campo select { height: 44px; }
 .ts-categoria__vazio { padding: var(--ts-s-8); text-align: center; color: var(--ts-text); border: 1px dashed var(--ts-line-strong); border-radius: var(--ts-r-md); }
 .ts-categoria__vazio .ts-link { font: inherit; background: none; border: 0; cursor: pointer; }

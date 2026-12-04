@@ -40,7 +40,7 @@ escrever a navegação por teclado de um componente.
 | REQ-01-15 | `Paginacao` mostra os números e "Próxima página" na mesma linha, com links de verdade e a página atual marcada. | RF-05 |
 | REQ-01-16 | `TextoDeApoio` mostra o texto recolhido, com "Ler mais" e "Ler menos"; o texto inteiro está sempre no HTML. | RF-03, RF-17, RNF-01 |
 | REQ-01-17 | `Migalhas` começa em Home e termina na página atual, que não é link. | RNF-01 |
-| REQ-01-18 | `CapaDeVideo` e `CapaDeMapa` mostram uma capa e só criam o `iframe` depois do toque do usuário. | RF-13, RF-15, RNF-03, ADR 0012 |
+| REQ-01-18 | `CapaDeVideo` mostra uma capa e só cria o `iframe` depois do toque do usuário; `CapaDeMapa` traz o `iframe` direto, com `loading="lazy"` (revisto em 02/12/2026). | RF-13, RF-15, RNF-03, ADR 0012 |
 | REQ-01-19 | O `ClienteHttp` é entregue à aplicação em um lugar só (`app/plugins/01.http.ts`), uma instância por requisição no servidor. | RNF-05, ADR 0002 |
 | REQ-01-20 | `Botao` e `Campo` aplicam as classes do protótipo, garantem alvo de 44 px e só pintam de verde a variante de ação. | RNF-02, RNF-04, ADR 0006 |
 | REQ-01-21 | Os testes do domínio e da aplicação são medidos por teste de mutação, toda semana e sob demanda, fora do pull request, com um limite mínimo que reprova a execução. | RNF-07, ADR 0005, ADR 0014 |
@@ -86,9 +86,9 @@ e de adaptador (T-0102 a T-0105 e T-0118); os CA-01-07 a CA-01-09, pelo e2e na p
 - **Então** abro e fecho o acordeão, troco de guia, passo os slides do carrossel, abro e fecho o diálogo com o foco voltando ao botão, e o foco é sempre visível
 
 **CA-01-08 · Nada de terceiro antes do toque**
-- **Dado** a página de prova com uma capa de vídeo e uma capa de mapa
+- **Dado** a página de prova com uma capa de vídeo e um mapa
 - **Quando** a página termina de carregar
-- **Então** não há nenhum `iframe`; depois de tocar na capa, há um `iframe` com `title`
+- **Então** o único `iframe` é o do mapa, lazy; depois de tocar na capa do vídeo, há outro, com `title`
 
 **CA-01-09 · Nenhum carrossel anda sozinho**
 - **Dado** um carrossel com três slides na página de prova
@@ -126,7 +126,8 @@ Os componentes deste módulo são os tijolos dos estados de todos os outros.
 | `EstadoDeErro` | — | — | — | Mensagem conforme o tipo do erro; "Tentar de novo" só com `tentarDeNovo` |
 | `Carrossel` | Reserva a altura do trilho | Slides, setas e pontos | Sem slides: não renderiza | — |
 | `Paginacao` | — | Números e "Próxima página" | Uma página só: não renderiza | — |
-| `CapaDeVideo`, `CapaDeMapa` | Capa (imagem com dimensões) | `iframe` depois do toque | — | Sem JavaScript, a capa é um link para o vídeo ou para o mapa |
+| `CapaDeVideo` | Capa (imagem com dimensões) | `iframe` depois do toque | — | Sem JavaScript, a capa é um link para o vídeo |
+| `CapaDeMapa` | Área reservada | `iframe` com `loading="lazy"` | — | Fica o link "Abrir no Google Maps" da seção |
 
 Mensagens do `EstadoDeErro`: rede → "Não foi possível carregar. Confira a conexão e tente de novo.";
 contrato → "Tivemos um problema ao mostrar esta parte da página."; não encontrado → o título recebido.

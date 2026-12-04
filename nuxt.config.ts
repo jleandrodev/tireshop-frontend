@@ -7,7 +7,19 @@ export default defineNuxtConfig({
   ssr: true,
   devtools: { enabled: false },
   // T-1304 (REQ-13-01): o idioma do documento, no HTML do servidor.
-  app: { head: { htmlAttrs: { lang: 'pt-BR' } } },
+  // QA: ícones do site (o pneu do logotipo), em app.head para valer também na 404 e na 500.
+  app: {
+    head: {
+      htmlAttrs: { lang: 'pt-BR' },
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/site.webmanifest' },
+      ],
+      meta: [{ name: 'theme-color', content: '#FBAD30' }],
+    },
+  },
   // T-0008 (REQ-00-07, ADR 0003): a base da API, exposta ao cliente. "/api/mock" liga o mock
   // interno (server/api/mock/**); qualquer outro valor desliga-o (server/utils/mock.ts).
   // T-0118 (REQ-01-19): o tempo limite do ClienteHttp, também público — o cliente (navegador)
@@ -18,7 +30,10 @@ export default defineNuxtConfig({
       apiTempoLimiteMs: 8000,
       // T-0609: a página do carrinho e o checkout são do cliente (fora da entrega); falta ele
       // dizer a URL (Pendências do módulo 06). NUXT_PUBLIC_URL_DO_CARRINHO troca sem build.
-      urlDoCarrinho: '/carrinho',
+      urlDoCarrinho: '/cart',
+      // T-1443: o checkout fica fora deste repositório. Vazio = "Finalizar compra" avisa que o
+      // pagamento não está ligado neste ambiente (NUXT_PUBLIC_URL_DO_CHECKOUT).
+      urlDoCheckout: '',
       // T-1302/T-1303 (REQ-13-02, REQ-13-04, ADR 0011): a origem oficial (canônica, JSON-LD,
       // sitemap e robots.txt) e se o ambiente pode ser indexado. Só produção liga
       // NUXT_PUBLIC_INDEXAVEL=true; sem a variável, nada é indexado (homologação a salvo).
@@ -33,8 +48,17 @@ export default defineNuxtConfig({
   // `apiBase` relativa com essa origem, T-0205) falhava como `ErroDeRede` (achado no e2e).
   // T-1108 (spec 11): o Sobre nós segue a mesma regra.
   routeRules: {
+    // T-1439 (ADR 0015): páginas com dado de uma pessoa nunca ficam em cache compartilhado.
+    '/entrar': { headers: { 'cache-control': 'private, no-store' } },
+    '/recuperar-senha': { headers: { 'cache-control': 'private, no-store' } },
+    '/minha-conta': { headers: { 'cache-control': 'private, no-store' } },
+    '/minha-conta/**': { headers: { 'cache-control': 'private, no-store' } },
     '/ajuda/**': { headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate' } },
     '/sobre-nos': {
+      headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate' },
+    },
+    // T-1449: contato é conteúdo editorial, como o Sobre nós.
+    '/contato': {
       headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate' },
     },
     // T-1214/T-1226 (spec 12): o hub revalida a cada hora; a página de loja, a cada 10 minutos
@@ -67,6 +91,7 @@ export default defineNuxtConfig({
     './layers/conteudo',
     './layers/avaliacoes',
     './layers/relacionamento',
+    './layers/conta',
   ],
   // T-0120 (REQ-01-10...REQ-01-20): a página de prova dos componentes do kernel, só fora de
   // produção — não é conteúdo de verdade, é onde o e2e exercita cada componente de `shared/ui`.

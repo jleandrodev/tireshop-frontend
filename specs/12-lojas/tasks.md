@@ -435,7 +435,7 @@ da página de loja (T-1216 a T-1225), a página (T-1226) e os e2e de fechamento 
 - **Arquivos:** `layers/lojas/ui/components/LojaMapa.vue`, `LojaMapa.spec.ts`
 - **Fora do escopo:** rota a partir da localização do cliente.
 - **Depende de:** T-1203, T-0117
-- **Decisões:** Sem decisões além do que a task pede (a capa e o "Abrir no Google Maps" dela vêm da `CapaDeMapa`).
+- **Decisões:** Sem decisões além do que a task pede (a capa e o "Abrir no Google Maps" dela vêm da `CapaDeMapa`). Revisto em 02/12/2026 (T-1431): o mapa passou a vir direto, `iframe` lazy.
 
 ### [x] T-1225 · O fechamento mostra o texto da liveSEO ou o FAQ da loja — 2026-12-01
 

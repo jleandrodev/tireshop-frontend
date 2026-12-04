@@ -22,6 +22,11 @@ const TRILHOS =
  *  `conferirInvariantes` conferir as imagens. Necessário em página com conteúdo de verdade abaixo
  *  da dobra, como a Home desde o módulo 09. */
 export async function carregarImagensPreguicosas(page: Page): Promise<void> {
+  // T-1431: o mapa `lazy` entra na rolagem. A falha de nome (playwright.config) deixa o quadro numa
+  // página de erro que às vezes nunca conclui, e a rede não fica ociosa: aqui ele recebe um vazio.
+  await page.route('https://www.google.com/maps**', (rota) =>
+    rota.fulfill({ contentType: 'text/html', body: '<!doctype html><title>mapa</title>' }),
+  )
   const altura = await page.evaluate(() => document.body.scrollHeight)
   const passo = await page.evaluate(() => window.innerHeight)
   for (let y = 0; y <= altura; y += passo) {

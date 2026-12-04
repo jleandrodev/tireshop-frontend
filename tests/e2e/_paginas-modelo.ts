@@ -13,6 +13,7 @@ export type TipoDePagina =
   | 'comparar'
   | 'politica'
   | 'sobre-nos'
+  | 'contato'
   | 'hub'
   | 'loja'
   | 'nao-encontrada'
@@ -129,6 +130,15 @@ export const PAGINAS_MODELO: readonly PaginaModelo[] = [
     status: 200,
     textoPrincipal: 'é uma das pioneiras no e-commerce de pneus no Brasil',
     jsonLd: { obrigatorios: ['BreadcrumbList'], permitidos: [] },
+  },
+  {
+    nome: 'Contato',
+    caminho: '/contato',
+    tipo: 'contato',
+    layout: 'site',
+    status: 200,
+    textoPrincipal: 'Fale com a gente do jeito que preferir',
+    jsonLd: { obrigatorios: ['BreadcrumbList', 'FAQPage'], permitidos: [] },
   },
   {
     nome: 'Hub de lojas',

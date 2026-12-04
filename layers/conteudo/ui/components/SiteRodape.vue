@@ -4,10 +4,14 @@ import { linkDeTelefone } from '#layers/shared'
 import { linksVisiveis } from '../../domain/navegacao'
 import { useNavegacao } from '../composables/use-navegacao'
 
-// T-0205/T-0210 · REQ-02-10, REQ-02-11: colunas, redes, selos, pagamentos e os dados fiscais. A
-// nota real do selo "Loja confiável" vem de Avaliações (fora do escopo, ver Pendências) — mostra
-// o selo sem número. O lugar "newsletter" nasce aqui; o formulário é da T-0218.
+// T-0205/T-0210 · REQ-02-10, REQ-02-11: colunas, redes, selos, pagamentos e os dados fiscais. Os
+// destinos dos selos são os do site no ar (protótipo). O lugar "newsletter" nasce aqui; o
+// formulário é da T-0218.
 const { navegacao } = useNavegacao()
+
+// T-1434: a nota da loja no selo "Loja confiável" chega por prop (o layout a pede ao contexto
+// Avaliações); sem ela, o selo fica sem o número.
+defineProps<{ nota?: string }>()
 
 // "Abertas a partir de 900px, fechadas abaixo, também ao redimensionar" (REQ-02-10): o padrão
 // (antes do primeiro `onMounted`) é aberto — a coluna funciona sem JavaScript, igual ao protótipo.
@@ -30,7 +34,7 @@ const ano = useState('ano-do-rodape', () => new Date().getFullYear())
 </script>
 
 <template>
-  <footer v-if="navegacao" class="ts-rodape">
+  <footer v-if="navegacao" class="ts-rodape ts-on-ink">
     <div class="ts-container">
       <div class="ts-rodape__grade">
         <div class="ts-rodape__marca">
@@ -75,12 +79,21 @@ const ano = useState('ano-do-rodape', () => new Date().getFullYear())
       <div class="ts-rodape__selos">
         <ul class="ts-selos-loja" aria-label="Selos de confiança">
           <li>
-            <span class="ts-selo-loja">
-              <span class="ts-selo-loja__texto"><strong>Loja confiável</strong></span>
-            </span>
+            <a class="ts-selo-loja" href="https://certificados.trustvox.com.br/tireshop">
+              <span class="ts-estrelas" aria-hidden="true">
+                <Icone v-for="estrela in 5" :key="estrela" nome="star-cheia" />
+              </span>
+              <span class="ts-selo-loja__texto"
+                ><strong>Loja confiável</strong
+                ><template v-if="nota">{{ nota }} de 5 na Trustvox</template></span
+              >
+            </a>
           </li>
           <li>
-            <span class="ts-selo-loja ts-selo-loja--img">
+            <a
+              class="ts-selo-loja ts-selo-loja--img"
+              href="https://transparencyreport.google.com/safe-browsing/search?url=tireshop.com.br&amp;hl=pt_BR"
+            >
               <img
                 src="/img/selos/site-seguro-google.webp"
                 width="325"
@@ -88,12 +101,12 @@ const ano = useState('ano-do-rodape', () => new Date().getFullYear())
                 loading="lazy"
                 alt="Site Seguro Google"
               />
-            </span>
+            </a>
           </li>
           <li>
             <span class="ts-selo-loja">
               <Icone class="ts-selo-loja__icone" nome="shield-check" />
-              <span class="ts-selo-loja__texto"><strong>Certificado SSL</strong></span>
+              <span class="ts-selo-loja__texto"><strong>Certificado SSL</strong>Comodo Secure</span>
             </span>
           </li>
         </ul>

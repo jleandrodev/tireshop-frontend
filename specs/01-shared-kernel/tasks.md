@@ -390,6 +390,7 @@ com `/` mas não `//`, âncora `#...`), não só um bloqueio de `javascript:` �
   - as imagens de capa têm `width`, `height` e `alt`
 - **Pronto quando:** a área reservada não muda de tamanho na troca (sem salto de layout); nenhum pedido a `youtube` ou `google` acontece antes do toque.
 - **Arquivos:** `layers/shared/ui/CapaDeVideo.vue`, `CapaDeMapa.vue`, `Capas.spec.ts`
+- **Revisto em 02/12/2026 (T-1431):** a capa do mapa saiu; o `iframe` vem direto, com `loading="lazy"`.
 - **Fora do escopo:** conteúdo do Sobre nós (módulo 11) e das lojas (módulo 12); consentimento de cookies de terceiros.
 - **Depende de:** T-0107
 - **Decisões:** usa as classes já existentes `ts-video*` e `ts-mapa*` de `institucional.css` — o

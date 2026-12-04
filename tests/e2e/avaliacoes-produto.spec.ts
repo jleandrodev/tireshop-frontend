@@ -198,5 +198,6 @@ test('nenhum pedido de rede sai para domínio de terceiro, e não há iframe na 
 
   expect(terceiros).toEqual([])
   await expect(page.locator('iframe')).toHaveCount(0)
-  expect(await page.content()).not.toMatch(/trustvox\.com/i)
+  // Nenhum widget da Trustvox: o que há dela é o link do selo no rodapé (T-1434).
+  await expect(page.locator('[src*="trustvox"], link[href*="trustvox"]')).toHaveCount(0)
 })

@@ -86,3 +86,20 @@ describe('sprite (ícones reais do projeto)', () => {
     expect(sprite).not.toContain('<!--')
   })
 })
+
+// T-1438 · REQ-14-08: UTV é um side-by-side e OTR é máquina sobre pneus, em desenho próprio.
+describe('sprite: ícones próprios de UTV e OTR', () => {
+  test.each(['utv', 'otr'])('i-%s é preenchido e tem dois pneus vazados', (nome) => {
+    const documento = new DOMParser().parseFromString(sprite, 'image/svg+xml')
+    const tracados = [...documento.querySelectorAll(`symbol[id="i-${nome}"] path`)]
+
+    expect(tracados.length).toBeGreaterThan(2)
+    for (const tracado of tracados) {
+      expect(tracado.getAttribute('fill')).toBe('currentColor')
+      expect(tracado.getAttribute('stroke')).toBe('none')
+    }
+    // Cada pneu é um círculo vazado: dois contornos de arco no mesmo traçado.
+    const pneus = tracados.filter((t) => /^M[^z]+a4(\.2)? [^z]+z\s*M/.test(t.getAttribute('d')!))
+    expect(pneus).toHaveLength(2)
+  })
+})

@@ -92,7 +92,7 @@ describe('CardProduto', () => {
 
     expect(texto(wrapper.find('.ts-preco__valor').text())).toBe('R$ 529,00')
     expect(texto(wrapper.find('.ts-preco__rotulo').text())).toBe('em até 12x de R$ 44,08 sem juros')
-    expect(texto(wrapper.find('.ts-preco__vista').text())).toBe('R$ 502,55 à vista')
+    expect(texto(wrapper.find('.ts-preco__vista > span').text())).toBe('R$ 502,55 à vista')
   })
 
   test('preço anterior riscado, com texto para leitor de tela, só quando há', async () => {
@@ -149,5 +149,42 @@ describe('CardProduto', () => {
     expect(img.attributes('height')).toBe(String(produto.imagem.altura))
     expect(img.attributes('alt')).toBe(produto.imagem.alt)
     expect(img.attributes('loading')).toBe('lazy')
+  })
+})
+
+// T-1433 · REQ-14-03: o card volta a ser o do protótipo (`card.html.j2`).
+describe('CardProduto, como no protótipo', () => {
+  test('o Comprar é filho direto do corpo, em largura total', async () => {
+    const { wrapper } = await montar()
+
+    const botao = wrapper.get('.ts-card__corpo > button.ts-card__acao')
+    expect(botao.classes()).toEqual(expect.arrayContaining(['ts-btn--acao', 'ts-btn--block']))
+  })
+
+  test('o selo de frete grátis fica na mídia, depois da foto', async () => {
+    const { wrapper } = await montar()
+
+    const midia = wrapper.get('.ts-card__midia')
+    expect(midia.find('.ts-card__foto ~ img.ts-selo-frete').exists()).toBe(true)
+    expect(wrapper.find('.ts-card__corpo .ts-selo-frete').exists()).toBe(false)
+  })
+
+  test('mostra a nota em número, com o total, e só estrelas preenchidas (as vazias em cinza)', async () => {
+    const { wrapper } = await montar({ nota: 3.8, totalAvaliacoes: 12 })
+
+    expect(texto(wrapper.get('.ts-card__avaliacao .ts-num').text())).toBe('3,8 (12)')
+    const usos = wrapper.findAll('.ts-estrelas use')
+    expect(usos.every((uso) => uso.attributes('href') === '#i-star-cheia')).toBe(true)
+    expect(wrapper.findAll('.ts-estrela--vazia')).toHaveLength(1)
+  })
+
+  test('o à vista diz o desconto, a parcela vem em negrito e o "Preço anterior:" antes do valor', async () => {
+    const { wrapper } = await montar({ preco: umPreco({ de: 62000 }) })
+
+    expect(texto(wrapper.get('.ts-preco__vista .ts-preco__rotulo').text())).toBe(
+      '12% de desconto no Pix, boleto ou 1x no cartão',
+    )
+    expect(texto(wrapper.get('.ts-preco__prazo strong').text())).toBe('12x de R$ 44,08')
+    expect(texto(wrapper.get('.ts-preco__de').text())).toBe('Preço anterior: R$ 620,00')
   })
 })

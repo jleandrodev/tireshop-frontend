@@ -17,6 +17,17 @@ no repositório de discovery da N1 (`ui/templates`, `ui/css`, `ui/js`, `ui/data`
 | `lojas.html.j2` → `lojas.html` | `/lojas` | `pages/lojas/index.vue` | `default` | Lojas | 12 |
 | `loja.html.j2` → `loja-<slug>.html` | `/lojas/<slug>` | `pages/lojas/[slug].vue` | `loja` | Lojas | 12 |
 
+Telas **sem protótipo** (ajustes de QA de 02/12/2026): desenhadas a partir da arquitetura de
+informação e dos wireframes, com os tokens e classes do projeto.
+
+| Origem | Rota | Página Nuxt | Contextos |
+|---|---|---|---|
+| P07, `wireframes/carrinho.html` | `/cart` | `pages/cart.vue` | Carrinho, Entrega, Catálogo, Conteúdo |
+| P25 | `/contato` | `pages/contato.vue` | Conteúdo, Relacionamento, Lojas |
+| P10 | `/entrar`, `/recuperar-senha` | `pages/entrar.vue`, `pages/recuperar-senha.vue` | Conta |
+| P11 a P13, `wireframes/meus-pedidos.html` | `/minha-conta`, `/minha-conta/pedidos`, `/minha-conta/pedidos/<numero>` | `pages/minha-conta/` | Conta, Conteúdo |
+| P14 | `/minha-conta/dados`, `/minha-conta/enderecos` | `pages/minha-conta/` | Conta |
+
 As rotas são **propostas**: a forma final é decisão do cliente (D2 do PRD) e fica isolada em
 `shared/routing` (ADR 0008).
 
@@ -51,7 +62,7 @@ As rotas são **propostas**: a forma final é decisão do cliente (D2 do PRD) e 
 | (loja) guias de marcas | `Guias` + `GradeDeMarcas` | shared/ui, Lojas | Setas, Home e End |
 | (comparar) | `SeletorDeComparacao`, `TabelaComparativa`, `ResumoComparacao` | Catálogo | Primeira coluna fixa |
 | (sobre nós) vídeo | `CapaDeVideo` | shared/ui | Carrega o player só ao tocar |
-| (lojas) mapa | `CapaDeMapa` | shared/ui | Idem |
+| (lojas) mapa | `CapaDeMapa` | shared/ui | `iframe` direto, com `loading="lazy"` |
 
 ## CSS
 
@@ -94,3 +105,6 @@ para a página ser compartilhável e indexável conforme a regra de SEO.
 | Sobre nós | `/institucional`, `/lojas` | 11 |
 | Hub de lojas | `/lojas` | 12 |
 | Página de loja | `/lojas/{slug}` | 12 |
+| Carrinho | `/carrinho`, `/carrinho/itens`, `POST /frete/simulacoes` | 14 |
+| Contato | `POST /contato` (proposta), `/politicas/perguntas-frequentes`, `/lojas` | 14 |
+| Conta | `/conta/**` (proposta) | 14 |
