@@ -8,6 +8,29 @@
 import type { z } from 'zod'
 import type { PedidoDaRota } from '../../server/utils/mock-conta-rota'
 import {
+  ArtigoSchema,
+  AutoresSchema,
+  AutorSchema,
+  AvaliacoesDoArtigoSchema,
+  CategoriaDoBlogSchema,
+  CategoriasDoBlogSchema,
+  ConfirmacaoDaAvaliacaoSchema,
+  EnvioDeAvaliacaoSchema,
+  PaginaDeArtigosSchema,
+  PaginaDoBlogSchema,
+  SitemapDoBlogSchema,
+} from '../../layers/blog/adapters/http/blog.schema'
+import { responderPaginaDoBlog } from '../../server/api/mock/blog.get'
+import { responderArtigosDoBlog } from '../../server/api/mock/blog/artigos.get'
+import { responderArtigoDoBlog } from '../../server/api/mock/blog/artigos/[slug].get'
+import { responderAvaliacoesDoArtigo } from '../../server/api/mock/blog/artigos/[slug]/avaliacoes.get'
+import { responderEnvioDeAvaliacao } from '../../server/api/mock/blog/artigos/[slug]/avaliacoes.post'
+import { responderAutoresDoBlog } from '../../server/api/mock/blog/autores.get'
+import { responderAutorDoBlog } from '../../server/api/mock/blog/autores/[slug].get'
+import { responderCategoriasDoBlog } from '../../server/api/mock/blog/categorias.get'
+import { responderCategoriaDoBlog } from '../../server/api/mock/blog/categorias/[slug].get'
+import { responderSitemapDoBlog } from '../../server/api/mock/blog/sitemap.get'
+import {
   FatiaDeAvaliacoesSchema,
   ResumoDeAvaliacoesSchema,
 } from '../../layers/avaliacoes/adapters/http/avaliacoes.schema'
@@ -134,6 +157,8 @@ export type EntradaDoInventario = {
 
 const BASE = '/api/mock'
 
+const blog = 'layers/blog/adapters/http/blog.schema.ts'
+
 const conteudo = (nome: string) => `layers/conteudo/adapters/http/${nome}.schema.ts`
 const catalogo = (nome: string) => `layers/catalogo/adapters/http/${nome}.schema.ts`
 const avaliacoes = 'layers/avaliacoes/adapters/http/avaliacoes.schema.ts'
@@ -214,6 +239,125 @@ async function avaliacoesDoMock() {
 }
 
 export const INVENTARIO: readonly EntradaDoInventario[] = [
+  // ------------------------------------------------------------------ Blog
+  {
+    operationId: 'obterPaginaDoBlog',
+    operacao: 'GET /blog',
+    resposta: { arquivo: blog, schema: PaginaDoBlogSchema },
+    fixturesDeResposta: ['blog.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog.get.ts',
+    chamarMock: () => responderPaginaDoBlog({ query: {}, instancia: `${BASE}/blog` }),
+  },
+  {
+    operationId: 'listarArtigosDoBlog',
+    operacao: 'GET /blog/artigos',
+    resposta: { arquivo: blog, schema: PaginaDeArtigosSchema },
+    fixturesDeResposta: ['blog-artigos.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog/artigos.get.ts',
+    chamarMock: () => responderArtigosDoBlog({ query: {}, instancia: `${BASE}/blog/artigos` }),
+  },
+  {
+    operationId: 'obterArtigoDoBlog',
+    operacao: 'GET /blog/artigos/{slug}',
+    resposta: { arquivo: blog, schema: ArtigoSchema },
+    fixturesDeResposta: ['blog-artigo.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog/artigos/[slug].get.ts',
+    chamarMock: () =>
+      responderArtigoDoBlog({
+        query: {},
+        instancia: `${BASE}/blog/artigos/pneu-ressecado`,
+        slug: 'pneu-ressecado',
+      }),
+  },
+  {
+    operationId: 'listarAvaliacoesDoArtigo',
+    operacao: 'GET /blog/artigos/{slug}/avaliacoes',
+    resposta: { arquivo: blog, schema: AvaliacoesDoArtigoSchema },
+    fixturesDeResposta: ['blog-avaliacoes.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog/artigos/[slug]/avaliacoes.get.ts',
+    chamarMock: () =>
+      responderAvaliacoesDoArtigo({
+        query: {},
+        instancia: `${BASE}/blog/artigos/pneu-ressecado/avaliacoes`,
+        slug: 'pneu-ressecado',
+      }),
+  },
+  {
+    operationId: 'avaliarArtigo',
+    operacao: 'POST /blog/artigos/{slug}/avaliacoes',
+    resposta: { arquivo: blog, schema: ConfirmacaoDaAvaliacaoSchema },
+    requisicao: { arquivo: blog, schema: EnvioDeAvaliacaoSchema },
+    fixturesDeResposta: ['blog-avaliacao.json'],
+    fixturesDeRequisicao: ['blog-avaliacao.requisicao.json'],
+    rotaDeMock: 'server/api/mock/blog/artigos/[slug]/avaliacoes.post.ts',
+    chamarMock: () =>
+      responderEnvioDeAvaliacao({
+        query: {},
+        instancia: `${BASE}/blog/artigos/pneu-ressecado/avaliacoes`,
+        slug: 'pneu-ressecado',
+        corpo: lerFixture('blog-avaliacao.requisicao.json'),
+      }),
+  },
+  {
+    operationId: 'listarCategoriasDoBlog',
+    operacao: 'GET /blog/categorias',
+    resposta: { arquivo: blog, schema: CategoriasDoBlogSchema },
+    fixturesDeResposta: ['blog-categorias.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog/categorias.get.ts',
+    chamarMock: () =>
+      responderCategoriasDoBlog({ query: {}, instancia: `${BASE}/blog/categorias` }),
+  },
+  {
+    operationId: 'obterCategoriaDoBlog',
+    operacao: 'GET /blog/categorias/{slug}',
+    resposta: { arquivo: blog, schema: CategoriaDoBlogSchema },
+    fixturesDeResposta: ['blog-categoria.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog/categorias/[slug].get.ts',
+    chamarMock: () =>
+      responderCategoriaDoBlog({
+        query: {},
+        instancia: `${BASE}/blog/categorias/pneus`,
+        slug: 'pneus',
+      }),
+  },
+  {
+    operationId: 'listarAutoresDoBlog',
+    operacao: 'GET /blog/autores',
+    resposta: { arquivo: blog, schema: AutoresSchema },
+    fixturesDeResposta: ['blog-autores.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog/autores.get.ts',
+    chamarMock: () => responderAutoresDoBlog({ query: {}, instancia: `${BASE}/blog/autores` }),
+  },
+  {
+    operationId: 'obterAutorDoBlog',
+    operacao: 'GET /blog/autores/{slug}',
+    resposta: { arquivo: blog, schema: AutorSchema },
+    fixturesDeResposta: ['blog-autor.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog/autores/[slug].get.ts',
+    chamarMock: () =>
+      responderAutorDoBlog({
+        query: {},
+        instancia: `${BASE}/blog/autores/tireshop`,
+        slug: 'tireshop',
+      }),
+  },
+  {
+    operationId: 'obterSitemapDoBlog',
+    operacao: 'GET /blog/sitemap',
+    resposta: { arquivo: blog, schema: SitemapDoBlogSchema },
+    fixturesDeResposta: ['blog-sitemap.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/blog/sitemap.get.ts',
+    chamarMock: () => responderSitemapDoBlog({ query: {}, instancia: `${BASE}/blog/sitemap` }),
+  },
   // ------------------------------------------------------------------ Conteúdo
   {
     operationId: 'obterNavegacao',

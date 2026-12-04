@@ -1,0 +1,79 @@
+{
+  "itens": [
+    {
+      "tipo": "artigo",
+      "slug": "pneu-ressecado",
+      "atualizadoEm": "2026-10-13"
+    },
+    {
+      "tipo": "artigo",
+      "slug": "pneus-at-ht-e-mt-diferencas-para-suv-ou-pick-up",
+      "atualizadoEm": "2026-08-14"
+    },
+    {
+      "tipo": "artigo",
+      "slug": "rodizio-de-pneus",
+      "atualizadoEm": "2026-07-31"
+    },
+    {
+      "tipo": "artigo",
+      "slug": "conheca-30-carros-de-corrida-mais-famosos-da-historia",
+      "atualizadoEm": "2026-03-23"
+    },
+    {
+      "tipo": "artigo",
+      "slug": "carro-hibrido-o-que-e-e-como-funciona-essa-tecnologia",
+      "atualizadoEm": "2026-10-27"
+    },
+    {
+      "tipo": "artigo",
+      "slug": "bolha-no-pneu-o-que-e-causas-dicas-para-evitar-e-mais",
+      "atualizadoEm": "2026-08-14"
+    },
+    {
+      "tipo": "artigo",
+      "slug": "aquaplanagem-saiba-por-que-acontece-e-o-que-fazer",
+      "atualizadoEm": "2025-03-05"
+    },
+    {
+      "tipo": "artigo",
+      "slug": "como-ler-as-medidas-do-pneu",
+      "atualizadoEm": "2025-12-19"
+    },
+    {
+      "tipo": "categoria",
+      "slug": "automobilismo",
+      "atualizadoEm": "2026-03-23"
+    },
+    {
+      "tipo": "categoria",
+      "slug": "automotivo",
+      "atualizadoEm": "2026-10-27"
+    },
+    {
+      "tipo": "categoria",
+      "slug": "curiosidades",
+      "atualizadoEm": "2025-03-05"
+    },
+    {
+      "tipo": "categoria",
+      "slug": "dicas",
+      "atualizadoEm": "2026-08-14"
+    },
+    {
+      "tipo": "categoria",
+      "slug": "informacoes-tecnicas",
+      "atualizadoEm": "2025-12-19"
+    },
+    {
+      "tipo": "categoria",
+      "slug": "pneus",
+      "atualizadoEm": "2026-10-13"
+    },
+    {
+      "tipo": "autor",
+      "slug": "tireshop",
+      "atualizadoEm": "2026-10-27"
+    }
+  ]
+}

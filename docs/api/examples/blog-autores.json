@@ -1,0 +1,13 @@
+{
+  "itens": [
+    {
+      "slug": "tireshop",
+      "nome": "TireShop",
+      "tipo": "organizacao",
+      "foto": null,
+      "credencial": null,
+      "bio": "Conteúdo publicado pela equipe da TireShop.",
+      "totalDeArtigos": 8
+    }
+  ]
+}

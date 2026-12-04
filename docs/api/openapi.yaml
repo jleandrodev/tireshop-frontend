@@ -23,6 +23,7 @@ tags:
   - { name: Lojas, description: 'Lojas físicas: hub e página de cada loja.' }
   - { name: Carrinho, description: Itens e totais da sessão. }
   - { name: Relacionamento, description: 'Newsletter, Avise-me e Fale conosco.' }
+  - { name: Blog, description: 'PROPOSTA ao time de backend: artigos, autores, categorias e avaliações.' }
   - { name: Conta, description: 'PROPOSTA ao time de backend (ADR 0015): sessão por cookie, perfil, pedidos e endereços.' }
 
 paths:
@@ -755,6 +756,163 @@ paths:
               examples: { padrao: { externalValue: ./examples/contato.json } }
         '422': { $ref: '#/components/responses/Invalido' }
         default: { $ref: '#/components/responses/Erro' }
+  /blog:
+    get:
+      tags: [Blog]
+      operationId: obterPaginaDoBlog
+      summary: 'Home do blog (proposta)'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDoBlog' }
+              examples: { padrao: { externalValue: ./examples/blog.json } }
+        default: { $ref: '#/components/responses/Erro' }
+  /blog/artigos:
+    get:
+      tags: [Blog]
+      operationId: listarArtigosDoBlog
+      summary: 'Artigos, do mais novo ao mais antigo (proposta)'
+      parameters:
+        - { name: categoria, in: query, schema: { type: string } }
+        - { name: autor, in: query, schema: { type: string } }
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: porPagina, in: query, schema: { type: integer, minimum: 1, maximum: 48 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeArtigos' }
+              examples: { padrao: { externalValue: ./examples/blog-artigos.json } }
+        default: { $ref: '#/components/responses/Erro' }
+  /blog/artigos/{slug}:
+    get:
+      tags: [Blog]
+      operationId: obterArtigoDoBlog
+      summary: 'Um artigo (proposta)'
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Artigo' }
+              examples: { padrao: { externalValue: ./examples/blog-artigo.json } }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        default: { $ref: '#/components/responses/Erro' }
+  /blog/artigos/{slug}/avaliacoes:
+    get:
+      tags: [Blog]
+      operationId: listarAvaliacoesDoArtigo
+      summary: 'Avaliações aprovadas de um artigo (proposta)'
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvaliacoesDoArtigo' }
+              examples: { padrao: { externalValue: ./examples/blog-avaliacoes.json } }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        default: { $ref: '#/components/responses/Erro' }
+    post:
+      tags: [Blog]
+      operationId: avaliarArtigo
+      summary: 'Envia nota e comentário para moderação (proposta)'
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnvioDeAvaliacao' }
+            examples: { padrao: { externalValue: ./examples/blog-avaliacao.requisicao.json } }
+      responses:
+        '202':
+          description: Recebida, aguarda moderação
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Confirmacao' }
+              examples: { padrao: { externalValue: ./examples/blog-avaliacao.json } }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '422': { $ref: '#/components/responses/Invalido' }
+        default: { $ref: '#/components/responses/Erro' }
+  /blog/categorias:
+    get:
+      tags: [Blog]
+      operationId: listarCategoriasDoBlog
+      summary: 'Categorias do blog (proposta)'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoriasDoBlog' }
+              examples: { padrao: { externalValue: ./examples/blog-categorias.json } }
+        default: { $ref: '#/components/responses/Erro' }
+  /blog/categorias/{slug}:
+    get:
+      tags: [Blog]
+      operationId: obterCategoriaDoBlog
+      summary: 'Uma categoria do blog (proposta)'
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoriaDoBlog' }
+              examples: { padrao: { externalValue: ./examples/blog-categoria.json } }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        default: { $ref: '#/components/responses/Erro' }
+  /blog/autores:
+    get:
+      tags: [Blog]
+      operationId: listarAutoresDoBlog
+      summary: 'Autores (proposta)'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AutoresDoBlog' }
+              examples: { padrao: { externalValue: ./examples/blog-autores.json } }
+        default: { $ref: '#/components/responses/Erro' }
+  /blog/autores/{slug}:
+    get:
+      tags: [Blog]
+      operationId: obterAutorDoBlog
+      summary: 'Um autor (proposta)'
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Autor' }
+              examples: { padrao: { externalValue: ./examples/blog-autor.json } }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        default: { $ref: '#/components/responses/Erro' }
+  /blog/sitemap:
+    get:
+      tags: [Blog]
+      operationId: obterSitemapDoBlog
+      summary: 'O que o blog publica, para o sitemap (proposta)'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SitemapDoBlog' }
+              examples: { padrao: { externalValue: ./examples/blog-sitemap.json } }
+        default: { $ref: '#/components/responses/Erro' }
 
 components:
   securitySchemes:
@@ -1212,6 +1370,9 @@ components:
           required: [tipo, itens]
           properties: { tipo: { const: faq }, itens: { type: array, items: { $ref: '#/components/schemas/ItemDeFaq' } } }
         - type: object
+          required: [tipo, imagem, legenda]
+          properties: { tipo: { const: imagem }, imagem: { $ref: '#/components/schemas/Imagem' }, legenda: { type: [string, 'null'] } }
+        - type: object
           required: [tipo, video]
           properties:
             tipo: { const: video }
@@ -1298,6 +1459,139 @@ components:
         total: { $ref: '#/components/schemas/Dinheiro' }
         parcelas: { type: integer, minimum: 1, maximum: 12 }
         valorParcela: { $ref: '#/components/schemas/Dinheiro' }
+    CategoriaResumida:
+      type: object
+      required: [slug, nome]
+      properties: { slug: { type: string }, nome: { type: string } }
+    AutorResumo:
+      type: object
+      required: [slug, nome, tipo, foto]
+      properties:
+        slug: { type: string }
+        nome: { type: string }
+        tipo: { type: string, enum: [pessoa, organizacao] }
+        foto: { oneOf: [{ $ref: '#/components/schemas/Imagem' }, { type: 'null' }] }
+    Autor:
+      allOf:
+        - { $ref: '#/components/schemas/AutorResumo' }
+        - type: object
+          required: [credencial, bio, totalDeArtigos]
+          properties:
+            credencial: { type: [string, 'null'] }
+            bio: { type: [string, 'null'] }
+            totalDeArtigos: { type: integer, minimum: 0 }
+    AutoresDoBlog:
+      type: object
+      required: [itens]
+      properties: { itens: { type: array, items: { $ref: '#/components/schemas/Autor' } } }
+    ArtigoResumo:
+      type: object
+      required: [slug, titulo, resumo, categoria, autor, publicadoEm, imagem]
+      properties:
+        slug: { type: string, description: "Nunca 'categoria', 'autores' ou 'autor'." }
+        titulo: { type: string }
+        resumo: { type: string }
+        categoria: { $ref: '#/components/schemas/CategoriaResumida' }
+        autor: { $ref: '#/components/schemas/AutorResumo' }
+        publicadoEm: { type: string, format: date }
+        imagem: { $ref: '#/components/schemas/Imagem' }
+    Artigo:
+      type: object
+      required: [slug, titulo, resumo, categoria, autor, publicadoEm, imagem, linhaDeApoio, atualizadoEm, blocos, produtosRelacionados, relacionados, seo]
+      properties:
+        slug: { type: string }
+        titulo: { type: string, description: H1 da página. }
+        resumo: { type: string }
+        categoria: { $ref: '#/components/schemas/CategoriaResumida' }
+        autor: { $ref: '#/components/schemas/Autor' }
+        publicadoEm: { type: string, format: date }
+        imagem: { $ref: '#/components/schemas/Imagem' }
+        linhaDeApoio: { type: [string, 'null'] }
+        atualizadoEm: { type: string, format: date }
+        blocos: { type: array, items: { $ref: '#/components/schemas/BlocoDeTexto' }, description: 'Os títulos começam no nível 2.' }
+        produtosRelacionados: { type: array, items: { $ref: '#/components/schemas/ProdutoResumo' } }
+        relacionados: { type: array, items: { $ref: '#/components/schemas/ArtigoResumo' } }
+        seo: { $ref: '#/components/schemas/Seo' }
+    PaginaDeArtigos:
+      type: object
+      required: [itens, pagina, porPagina, total, totalPaginas]
+      properties:
+        itens: { type: array, items: { $ref: '#/components/schemas/ArtigoResumo' } }
+        pagina: { type: integer, minimum: 1 }
+        porPagina: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        totalPaginas: { type: integer, minimum: 0 }
+    PaginaDoBlog:
+      type: object
+      required: [titulo, introducaoHtml, destaque, maisLidos, categorias, autores, seo]
+      properties:
+        titulo: { type: string, description: H1 da página. }
+        introducaoHtml: { type: string }
+        destaque: { oneOf: [{ $ref: '#/components/schemas/ArtigoResumo' }, { type: 'null' }] }
+        maisLidos: { type: array, items: { $ref: '#/components/schemas/ArtigoResumo' } }
+        categorias: { type: array, items: { $ref: '#/components/schemas/CategoriaResumida' } }
+        autores: { type: array, items: { $ref: '#/components/schemas/AutorResumo' } }
+        seo: { $ref: '#/components/schemas/Seo' }
+    CategoriasDoBlog:
+      type: object
+      required: [itens]
+      properties: { itens: { type: array, items: { $ref: '#/components/schemas/CategoriaResumida' } } }
+    CategoriaDoBlog:
+      type: object
+      required: [slug, nome, introducaoHtml, seo]
+      properties:
+        slug: { type: string }
+        nome: { type: string }
+        introducaoHtml: { type: string }
+        seo: { $ref: '#/components/schemas/Seo' }
+    AvaliacoesDoArtigo:
+      type: object
+      required: [resumo, itens, pagina, porPagina, total, totalPaginas, ilustrativo]
+      properties:
+        resumo:
+          type: object
+          required: [media, total, totalComentarios]
+          properties:
+            media: { type: [number, 'null'], minimum: 1, maximum: 5 }
+            total: { type: integer, minimum: 0 }
+            totalComentarios: { type: integer, minimum: 0 }
+        itens:
+          type: array
+          items:
+            type: object
+            required: [id, nome, nota, comentario, publicadoEm]
+            properties:
+              id: { type: string }
+              nome: { type: string }
+              nota: { type: integer, minimum: 1, maximum: 5 }
+              comentario: { type: [string, 'null'] }
+              publicadoEm: { type: string, format: date }
+        pagina: { type: integer, minimum: 1 }
+        porPagina: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        totalPaginas: { type: integer, minimum: 0 }
+        ilustrativo: { type: boolean, description: Dado de exemplo; não vira dado estruturado. }
+    EnvioDeAvaliacao:
+      type: object
+      required: [nome, email, nota, comentario]
+      properties:
+        nome: { type: string, minLength: 2, maxLength: 60 }
+        email: { type: string, format: email, description: Nunca é devolvido pela API. }
+        nota: { type: integer, minimum: 1, maximum: 5 }
+        comentario: { type: [string, 'null'], maxLength: 1500 }
+    SitemapDoBlog:
+      type: object
+      required: [itens]
+      properties:
+        itens:
+          type: array
+          items:
+            type: object
+            required: [tipo, slug, atualizadoEm]
+            properties:
+              tipo: { type: string, enum: [artigo, categoria, autor] }
+              slug: { type: string }
+              atualizadoEm: { type: string, format: date }
     ProdutoResumo:
       type: object
       required: [id, slug, nome, marca, medida, departamento, imagem, preco, promocao, freteGratis, tem360, avaliacao, disponibilidade, runFlat, terreno, desenho]

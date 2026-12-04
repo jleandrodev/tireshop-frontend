@@ -1,0 +1,49 @@
+{
+  "resumo": {
+    "media": 4.6,
+    "total": 7,
+    "totalComentarios": 5
+  },
+  "itens": [
+    {
+      "id": "av-1",
+      "nome": "Marina",
+      "nota": 5,
+      "comentario": "Explicou o que eu precisava saber antes de trocar os pneus.",
+      "publicadoEm": "2026-11-28"
+    },
+    {
+      "id": "av-2",
+      "nome": "Carlos",
+      "nota": 5,
+      "comentario": "Conferi os meus depois de ler e achei rachaduras na lateral.",
+      "publicadoEm": "2026-11-25"
+    },
+    {
+      "id": "av-3",
+      "nome": "Juliana",
+      "nota": 4,
+      "comentario": null,
+      "publicadoEm": "2026-11-22"
+    },
+    {
+      "id": "av-4",
+      "nome": "Rafael",
+      "nota": 4,
+      "comentario": "Texto direto. Faltou falar do estepe.",
+      "publicadoEm": "2026-11-19"
+    },
+    {
+      "id": "av-5",
+      "nome": "Beatriz",
+      "nota": 5,
+      "comentario": "Gostei das fotos e da explicação sobre a idade do pneu.",
+      "publicadoEm": "2026-11-16"
+    }
+  ],
+  "pagina": 1,
+  "porPagina": 5,
+  "total": 7,
+  "totalPaginas": 2,
+  "ilustrativo": true
+}

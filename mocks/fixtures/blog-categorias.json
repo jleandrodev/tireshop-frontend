@@ -1,0 +1,28 @@
+{
+  "itens": [
+    {
+      "slug": "automobilismo",
+      "nome": "Automobilismo"
+    },
+    {
+      "slug": "automotivo",
+      "nome": "Automotivo"
+    },
+    {
+      "slug": "curiosidades",
+      "nome": "Curiosidades"
+    },
+    {
+      "slug": "dicas",
+      "nome": "Dicas"
+    },
+    {
+      "slug": "informacoes-tecnicas",
+      "nome": "Informações técnicas"
+    },
+    {
+      "slug": "pneus",
+      "nome": "Pneus"
+    }
+  ]
+}
