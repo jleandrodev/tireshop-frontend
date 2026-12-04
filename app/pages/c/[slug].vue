@@ -104,7 +104,20 @@ function abrirOrdenacao(): void {
 // T-0318 · REQ-03-15: a ordem nunca conta pra canônica (variações de ordenação da mesma lista
 // contam como a mesma página, pro buscador); filtro marcado vira `noindex`.
 const origem = useOrigemDoSite()
-const metadados = computed(() => metadadosDaCategoria(categoriaResolvida, criterio.value, origem))
+
+// T-1506 · REQ-15-02: a marca está no menu mesmo sem pneu no catálogo.
+const semPneusDaMarca = computed(
+  () =>
+    categoriaResolvida.tipo === 'marca' && estado.value === 'vazio' && !criterio.value.temFiltro(),
+)
+const nomeDaMarcaSemPneus = computed(() =>
+  semPneusDaMarca.value ? categoriaResolvida.migalhas.at(-1)?.rotulo : undefined,
+)
+const metadados = computed(() =>
+  metadadosDaCategoria(categoriaResolvida, criterio.value, origem, {
+    semProdutos: semPneusDaMarca.value,
+  }),
+)
 
 useMetadados(() => metadados.value)
 </script>
@@ -155,6 +168,8 @@ useMetadados(() => metadados.value)
             :estado="estado"
             :lista="lista"
             :erro="erro"
+            :marca-sem-produtos="nomeDaMarcaSemPneus"
+            :href-do-whatsapp="contato ? linkDoWhatsapp(contato) : undefined"
             @comprar="comprarPorId"
             @tentar="tentarDeNovo"
             @limpar="limpar"

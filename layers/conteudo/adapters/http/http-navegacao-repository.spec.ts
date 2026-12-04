@@ -71,9 +71,20 @@ describe('paraNavegacao', () => {
     expect(alliance?.logo.altura).toBe(25)
   })
 
+  // T-1505/T-1509 · REQ-15-03, REQ-15-04: o que a fixture do contrato diz.
+  test('cada marca tem a própria página, e "Oficinas Conveniadas" saiu do menu', () => {
+    const resultado = paraNavegacao(NavegacaoSchema.parse(fixture()))
+    if (!resultado.ok) throw new Error('esperava sucesso: ' + JSON.stringify(resultado.erro))
+
+    for (const marca of resultado.valor.marcas) expect(marca.href).toBe(`/c/${marca.slug}`)
+    expect(resultado.valor.menu.map((item) => item.rotulo)).not.toContain('Oficinas Conveniadas')
+  })
+
   // T-1439: "Meus Pedidos" ganhou destino (área da conta); o caso de `href` nulo fica na marca.
   test('href: null (marca sem página) é aceito e vira ausência de link', () => {
-    const validado = NavegacaoSchema.parse(fixture())
+    const navegacao = fixture() as { marcas: { href: string | null }[] }
+    navegacao.marcas[0]!.href = null
+    const validado = NavegacaoSchema.parse(navegacao)
     const resultado = paraNavegacao(validado)
     if (!resultado.ok) throw new Error('esperava sucesso: ' + JSON.stringify(resultado.erro))
 

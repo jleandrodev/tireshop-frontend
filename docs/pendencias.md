@@ -104,7 +104,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 - [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · **Como saber qual item do menu é mega menu.** O protótipo decide pelo rótulo ("Lojas Físicas", "Marcas"). Aqui a decisão é pelo destino (`tipoDoItemDeMenu`). Proposta ao TI: um campo `tipo` (`link`, `lojas`, `marcas`) em `menu[]`; seria mudança de contrato (a seção 5 do `AGENTS.md`).
 - [04-catalogo-produto](../specs/04-catalogo-produto/tasks.md) · **Relacionados no mock completam com outros departamentos.** A regra do contrato é "mesmo aro e departamento; se faltar, completa com o departamento". Pick-ups e SUVs só tem 3 produtos no mock, então o 3016 recebe também pneus de carro para chegar aos 4 cards do protótipo. Confirmar com o TI o que a API faz quando o departamento não tem 4.
 - [04-catalogo-produto](../specs/04-catalogo-produto/tasks.md) · **Giro com menos de 12 quadros.** O `openapi.yaml` diz `minItems: 2` em `giro360.quadros`; o endpoint e o domínio dizem 12 a 36. Hoje o mapper trata giro fora de 12 a 36 como "sem giro" (mostra a foto). Alinhar o `openapi.yaml` (12) com o TI.
-- [04-catalogo-produto](../specs/04-catalogo-produto/tasks.md) · **Marca sem categoria.** O link da marca na cabeça usa `rotas.categoria(marca.slug)`; no mock só a Hankook tem categoria (Yokohama e Nexen dão 404). O backend real precisa ter a categoria de cada marca, ou mandar o link.
+- [04-catalogo-produto](../specs/04-catalogo-produto/tasks.md) · **Marca sem categoria.** O link da marca na cabeça usa `rotas.categoria(marca.slug)`; no mock só a Hankook tem categoria (Yokohama e Nexen dão 404). O backend real precisa ter a categoria de cada marca, ou mandar o link. **No mock, resolvido pela T-1504.**
 - [05-busca-pneu](../specs/05-busca-pneu/tasks.md) · **`GET /busca/veiculos` é proposta.** Validar com o TI o formato (fabricante → modelo → versões com ano e medidas) e de onde vem a base. Afeta T-0503, T-0505, T-0506, T-0509 e um caso da T-0513.
 - [05-busca-pneu](../specs/05-busca-pneu/tasks.md) · **Campos da aba de veículo.** O protótipo mostra Marca, Modelo, Ano e Versão. O contrato proposto entrega versão e ano juntos e uma lista de medidas por versão; por isso a spec usa Marca, Modelo, "Versão e ano" e Medida. O `catalogo.md` do domínio fala em "fabricantes, modelos, anos". Alinhar os três quando o contrato for validado.
 - [05-busca-pneu](../specs/05-busca-pneu/tasks.md) · **Destino da busca só por aro.** As categorias de aro são por departamento (`carros-aro-17`), e `/busca/medidas` não diz o departamento nem o slug de destino. Premissa da T-0504: a busca só por aro leva à categoria de aro de Carros. Proposta ao TI: `/busca/medidas` devolver o destino de cada medida e de cada aro, ou existir uma categoria de aro sem departamento.
@@ -153,7 +153,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 ### D14
 
-- [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · **Marcas sem página.** No protótipo, marca sem página leva a `home.html#marcas`; no contrato vem `href: null`, e aqui fica só o logotipo. Confirmar.
+- [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · **Marcas sem página.** No protótipo, marca sem página leva a `home.html#marcas`; no contrato vem `href: null`, e aqui fica só o logotipo. Confirmar. **No mock, todas as marcas têm página desde a T-1505.**
 - [05-busca-pneu](../specs/05-busca-pneu/tasks.md) · **Aba "Por aro" exige a medida.** No protótipo o campo "Largura / altura" é obrigatório; a busca só por aro acontece quando o aro não tem medida listada. Confirmar com o cliente se "só o aro" deve ser permitido sempre.
 - [09-home](../specs/09-home/tasks.md) · **Falha de `GET /home`.** Sem ela não há H1 nem metadados; a página mostra a tela de erro. Se o cliente preferir a Home parcial, é mudança de requisito.
 - [09-home](../specs/09-home/tasks.md) · **Telefone do cartão de loja com 22 px de altura.** `.ts-loja__tel` (CSS do protótipo) é link de texto em `inline-block`; os invariantes ganharam a exceção (o `verify.py` do protótipo não media links de texto). Se o cliente quiser 44 px em todo alvo de toque, é mudança de CSS do cartão validado.
@@ -168,6 +168,12 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 ### D15
 
 - [13-seo-a11y-entrega](../specs/13-seo-a11y-entrega/tasks.md) · **Consentimento de cookies de terceiros.** Um consentimento por categoria não está no escopo; confirmar com o jurídico. Desde 02/12/2026 (T-1431, ADR 0012) o mapa das páginas de loja e do hub aparece direto, como no protótipo: o navegador contata o Google (e recebe os cookies dele) ao carregar a seção, antes de qualquer ação. Ponto de LGPD e cookies para o cliente aceitar.
+
+### D16
+
+- [15-marcas](../specs/15-marcas/tasks.md) · **Constellation.** O site atual tem `/3/47/Constellation`; a marca não está no menu e a URL fica em 404.
+- [15-marcas](../specs/15-marcas/tasks.md) · **Textos das marcas.** As 16 páginas novas não têm texto de apoio nem perguntas frequentes.
+- [15-marcas](../specs/15-marcas/tasks.md) · **Oficina conveniada no rodapé.** O link "Entrega em oficina conveniada" continua no rodapé.
 
 ## Backlog pós-entrega
 

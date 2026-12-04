@@ -142,6 +142,7 @@ function rotuloDoCarrinho(quantidade: number): string {
       :aberto="gavetaAberta"
       :departamentos="navegacao.departamentos"
       :menu="navegacao.menu"
+      :marcas="navegacao.marcas"
       :ajuda="navegacao.ajuda"
       :extras="navegacao.extras"
       :telefone="navegacao.contato.telefone"

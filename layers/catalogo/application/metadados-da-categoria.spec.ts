@@ -34,6 +34,17 @@ function umaCategoria(sobrescritas: Partial<Categoria> = {}): Categoria {
 }
 
 describe('metadadosDaCategoria', () => {
+  test('T-1506: categoria sem produto nenhum fica noindex, follow', () => {
+    const metadados = metadadosDaCategoria(
+      umaCategoria({ tipo: 'marca' }),
+      CriterioDeListagem.inicial('pirelli'),
+      ORIGEM,
+      { semProdutos: true },
+    )
+
+    expect(metadados.robots).toBe('noindex, follow')
+  })
+
   test('título e descrição vêm de seo da categoria', () => {
     const categoria = umaCategoria()
     const criterio = CriterioDeListagem.inicial('carros-aro-17')

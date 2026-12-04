@@ -1,0 +1,52 @@
+import { describe, expect, test } from 'vitest'
+import { redirecionamentoLegado } from './legado'
+
+// T-1502 · REQ-15-05 (RF-23, ADR 0008): as URLs de marca do site atual levam à página da marca.
+
+const MARCAS_DE_PRODUCAO: readonly [url: string, slug: string][] = [
+  ['/3/36/Alliance', 'alliance'],
+  ['/3/39/Apollo', 'apollo'],
+  ['/3/37/Barum-by-Continental', 'barum'],
+  ['/3/29/Bridgestone', 'bridgestone'],
+  ['/3/25/Continental', 'continental'],
+  ['/3/40/Cooper', 'cooper'],
+  ['/3/32/Firestone', 'firestone'],
+  ['/3/34/Fortune', 'fortune'],
+  ['/3/41/Galaxy', 'galaxy'],
+  ['/3/35/General-Tire', 'general-tire'],
+  ['/3/43/Goodyear', 'goodyear'],
+  ['/3/22/Hankook', 'hankook'],
+  ['/3/38/Nexen', 'nexen'],
+  ['/3/13/Pirelli', 'pirelli'],
+  ['/3/33/Prinx', 'prinx'],
+  ['/3/45/Vredestein', 'vredestein'],
+  ['/3/1/Yokohama', 'yokohama'],
+]
+
+describe('redirecionamentoLegado: marcas', () => {
+  test.each(MARCAS_DE_PRODUCAO)('%s leva a /c/%s', (url, slug) => {
+    expect(redirecionamentoLegado(url)).toBe(`/c/${slug}`)
+  })
+
+  test('vale o id: nome em outra caixa e barra no fim levam ao mesmo lugar', () => {
+    expect(redirecionamentoLegado('/3/22/HANKOOK/')).toBe('/c/hankook')
+  })
+
+  test('a consulta (campanha) segue junto', () => {
+    expect(redirecionamentoLegado('/3/13/Pirelli?utm_source=x&gclid=y')).toBe(
+      '/c/pirelli?utm_source=x&gclid=y',
+    )
+  })
+
+  test.each([
+    '/3/47/Constellation',
+    '/3/999/Qualquer',
+    '/0/5/Pneus-Pick-ups-e-SUVs',
+    '/3/22',
+    '/c/hankook',
+    '/3016/Pneu-Yokohama',
+    '/',
+  ])('%s não é redirecionado', (url) => {
+    expect(redirecionamentoLegado(url)).toBeNull()
+  })
+})

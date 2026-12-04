@@ -1,10 +1,10 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, test } from 'vitest'
-import { umaNavegacao } from '../../domain/__fabricas__/navegacao'
+import { asMarcasDaNavegacao, umaNavegacao } from '../../domain/__fabricas__/navegacao'
 import MenuCelular from './MenuCelular.vue'
 
-// T-0209 · REQ-02-09: a gaveta do celular, com o `Dialogo` (T-0112) pela esquerda. Lojas e Marcas
-// não ganham painel aqui (fora do escopo): são links simples, como o resto do menu principal.
+// T-0209 · REQ-02-09: a gaveta do celular, com o `Dialogo` (T-0112) pela esquerda. Lojas é um link
+// simples; Marcas (T-1508) abre a lista com a página de cada uma.
 
 const navegacao = umaNavegacao()
 
@@ -14,6 +14,7 @@ function montar(aberto = true) {
       aberto,
       departamentos: navegacao.departamentos,
       menu: navegacao.menu,
+      marcas: asMarcasDaNavegacao(),
       ajuda: navegacao.ajuda,
       telefone: navegacao.contato.telefone,
       whatsapp: navegacao.contato.whatsapp,
@@ -58,13 +59,28 @@ describe('MenuCelular', () => {
   test('os itens do menu principal aparecem na ordem recebida, cada um com a seta à direita', async () => {
     const wrapper = await montar()
 
-    const itens = wrapper.findAll('.ts-menu__lista:not(.ts-menu__lista--conta) > li > a')
+    const itens = wrapper.findAll(
+      '.ts-menu__lista:not(.ts-menu__lista--conta) > li > a, .ts-menu__marcas > summary',
+    )
     expect(itens.map((item) => item.text().replace(/\s+/g, ' ').trim())).toEqual(
       navegacao.menu.map((item) => item.rotulo),
     )
     for (const item of itens) {
       expect(item.find('svg').exists()).toBe(true)
     }
+  })
+
+  test('"Marcas" abre as 17 marcas, cada uma para a própria página, e "Ver todas as marcas"', async () => {
+    const wrapper = await montar()
+
+    const links = wrapper.findAll('.ts-menu__marcas a')
+
+    expect(links.map((link) => link.attributes('href'))).toEqual([
+      ...asMarcasDaNavegacao().map((marca) => `/c/${marca.slug}`),
+      '/#marcas',
+    ])
+    expect(links[0]!.text()).toBe('Alliance')
+    expect(links.at(-1)!.text()).toBe('Ver todas as marcas')
   })
 
   test('"Ajuda para escolher" abre os links de ajuda que têm href', async () => {

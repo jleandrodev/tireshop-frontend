@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import { classificarHref, linkDoWhatsapp, rotas } from '#layers/shared'
-import { linksVisiveis, temAros, type Departamento, type Link } from '../../domain/navegacao'
+import {
+  linksVisiveis,
+  temAros,
+  tipoDoItemDeMenu,
+  type Departamento,
+  type Link,
+  type Marca,
+} from '../../domain/navegacao'
 import { iconeDoDepartamento } from '../icone-do-departamento'
 
 // T-0209 · REQ-02-09 (RF-01, RNF-02): a gaveta do celular — Departamentos e cada departamento em
-// acordeão (`<details>`, como o `MegaMenu` do computador); Lojas e Marcas, aqui, são links
-// simples (fora do escopo um painel próprio no celular).
+// acordeão (`<details>`, como o `MegaMenu` do computador); Lojas, aqui, é um link simples.
+// T-1508 · REQ-15-03: Marcas é um acordeão com a página de cada uma.
 // T-1439 · REQ-14-09: a lista de conta leva ao login; com alguém na conta, à conta e a "Sair".
 defineProps<{
   aberto: boolean
   departamentos: readonly Departamento[]
   menu: readonly Link[]
+  marcas: readonly Marca[]
   ajuda: readonly Link[]
   telefone: string
   whatsapp: string
@@ -122,8 +130,44 @@ function sair(): void {
           </details>
         </li>
         <li v-for="item in menu" :key="item.rotulo">
+          <details
+            v-if="tipoDoItemDeMenu(item) === 'marcas' && marcas.length"
+            class="ts-menu__grupo ts-menu__marcas"
+          >
+            <summary>
+              {{ item.rotulo }}
+              <Icone nome="chevron-down" />
+            </summary>
+            <ul class="ts-menu__sublista">
+              <li v-for="marca in marcas" :key="marca.slug">
+                <NuxtLink
+                  v-if="classificarHref(marca.href) === 'interno'"
+                  :to="marca.href!"
+                  class="ts-menu__link"
+                  @click="emit('fechar')"
+                >
+                  {{ marca.nome }}
+                </NuxtLink>
+                <a
+                  v-else-if="marca.href"
+                  :href="marca.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ts-menu__link"
+                  @click="emit('fechar')"
+                >
+                  {{ marca.nome }}
+                </a>
+              </li>
+              <li>
+                <NuxtLink :to="item.href!" class="ts-menu__link" @click="emit('fechar')">
+                  Ver todas as marcas
+                </NuxtLink>
+              </li>
+            </ul>
+          </details>
           <NuxtLink
-            v-if="classificarHref(item.href) === 'interno'"
+            v-else-if="classificarHref(item.href) === 'interno'"
             :to="item.href!"
             @click="emit('fechar')"
           >

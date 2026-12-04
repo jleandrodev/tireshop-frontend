@@ -666,6 +666,8 @@ html:has(.ts-menu[open]) { overflow: hidden; }
 .ts-menu__lista .ts-menu__aros li:first-child { grid-column: 1 / -1; }
 .ts-menu__lista .ts-menu__aros li:first-child a { border: 0; background: none; padding: 0; font-weight: var(--w-bold); text-decoration: underline; }
 .ts-menu__lista .ts-menu__link { min-height: 48px; padding-left: var(--ts-s-6); font-size: var(--ts-fs-md); font-weight: var(--w-medium); }
+/* T-1508: o acordeão de Marcas é um item do menu principal; os links são os da sublista */
+.ts-menu__marcas .ts-menu__sublista .ts-menu__link { justify-content: flex-start; }
 .ts-menu__lista--conta { border-top: 1px solid var(--ts-line); }
 .ts-menu__lista--conta a { justify-content: flex-start; font-size: var(--ts-fs-md); font-weight: var(--w-medium); }
 .ts-menu__lista--conta a svg { width: 20px; height: 20px; color: var(--ts-ink); }

@@ -11,6 +11,10 @@ O protótipo usa nomes amigáveis (`categoria-carros-aro-17`), o site atual usa 
 
 Toda URL interna é gerada por funções de `layers/shared/routing` (`rotas.produto(p)`, `rotas.categoria(c)`, `rotas.loja(l)`, `rotas.politica(p)`…). As páginas em `app/pages/` usam parâmetros genéricos e um resolvedor de rota (`resolverRota(caminho)`) que pode consultar a API para caminhos legados. Componentes nunca montam URL com string.
 
+As URLs do site atual que já têm destino respondem **301** em
+`server/middleware/redirecionamentos.ts`, com o mapa em `layers/shared/routing/legado.ts`. Hoje: as
+marcas (`/3/<id>/<Nome>` → `/c/<slug>`, pelo id; T-1502).
+
 ## Alternativas consideradas
 
 | Alternativa | Por que não |

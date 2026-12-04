@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { CategoriaSchema } from '../../layers/catalogo/adapters/http/categoria.schema'
 import { ListaDeProdutosSchema } from '../../layers/catalogo/adapters/http/lista-de-produtos.schema'
 import { lerFixtureJson } from './mock'
 import {
@@ -170,6 +171,18 @@ describe('encontrarCategoria', () => {
 
     for (const slug of ['pneus-para-carros', 'carros-aro-17', '225-45-r17', 'hankook']) {
       expect(encontrarCategoria(categorias, slug)).toBeDefined()
+    }
+  })
+
+  test('T-1504: toda marca da navegação tem categoria do tipo marca, válida no contrato', async () => {
+    const { produtos, categorias } = await dados()
+    const { marcas } = (await lerFixtureJson('navegacao')) as { marcas: { slug: string }[] }
+
+    for (const { slug } of marcas) {
+      const categoria = encontrarCategoria(categorias, slug)
+      expect(categoria?.tipo, slug).toBe('marca')
+      expect(CategoriaSchema.safeParse(categoria).success, slug).toBe(true)
+      expect(montarListaDeProdutos(produtos, categorias, { categoria: slug }).ok, slug).toBe(true)
     }
   })
 

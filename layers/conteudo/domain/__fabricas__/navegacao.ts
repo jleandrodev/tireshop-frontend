@@ -151,7 +151,7 @@ export function umaNavegacao(sobrescritas: Partial<Navegacao> = {}): Navegacao {
   }
 }
 
-// T-0910: as 17 marcas de `navegacao.json`, na ordem do contrato (só a Hankook tem página).
+// T-0910/T-1505: as 17 marcas de `navegacao.json`, na ordem do contrato, todas com página.
 const MARCAS: readonly [slug: string, nome: string, largura: number, altura: number][] = [
   ['alliance', 'Alliance', 152, 25],
   ['apollo', 'Apollo', 117, 40],
@@ -176,6 +176,6 @@ export function asMarcasDaNavegacao(): Marca[] {
   return MARCAS.map(([slug, nome, largura, altura]) => {
     const logo = Imagem.de({ src: `/img/marcas-web/${slug}.webp`, largura, altura, alt: nome })
     if (!logo.ok) throw new Error(`asMarcasDaNavegacao: ${logo.erro.motivo}`)
-    return { slug, nome, logo: logo.valor, href: slug === 'hankook' ? '/c/hankook' : null }
+    return { slug, nome, logo: logo.valor, href: `/c/${slug}` }
   })
 }
