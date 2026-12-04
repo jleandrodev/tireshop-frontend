@@ -15,8 +15,7 @@ import SimuladorFrete from './SimuladorFrete.vue'
 function montar(gateway: FreteGatewayFalso, props: Record<string, unknown> = {}) {
   return mountSuspended(SimuladorFrete, {
     props: {
-      produtoId: '3084',
-      quantidade: 4,
+      itens: [{ produtoId: '3084', quantidade: 4 }],
       hrefComoFunciona: 'https://www.tireshop.com.br/EntregaLojaFisica',
       hrefPrazoDeEntrega: '/ajuda/prazo-de-entrega',
       ...props,
@@ -158,7 +157,7 @@ describe('SimuladorFrete', () => {
     await calcular(wrapper)
     expect(wrapper.get('[role="status"]').text()).not.toBe('')
 
-    await wrapper.setProps({ quantidade: 2 })
+    await wrapper.setProps({ itens: [{ produtoId: '3084', quantidade: 2 }] })
 
     expect(wrapper.get('[role="status"]').text()).toBe('')
   })

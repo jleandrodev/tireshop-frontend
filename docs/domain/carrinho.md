@@ -1,10 +1,11 @@
 # Contexto: Carrinho (suporte)
 
 Guardar o que o cliente quer comprar e os totais. O checkout está fora do escopo: este contexto vai
-até o minicart.
+até a página `/cart`; "Finalizar compra" leva a uma URL configurável.
 
-**Dentro:** itens, quantidade, totais à vista e parcelado, contagem no cabeçalho, minicart.
-**Fora:** frete (Entrega), cupom, pagamento, pedido.
+**Dentro:** itens, quantidade, totais à vista e parcelado, contagem no cabeçalho, minicart e a
+página `/cart`.
+**Fora:** frete (Entrega; a página junta os dois), cupom, pagamento, pedido.
 
 ## Modelo
 
@@ -52,5 +53,6 @@ de URL (dúvida D1 do PRD: autenticação e sessão).
 
 ## Telas
 
-Minicart (em todas as páginas do e-commerce), botão "Comprar" do card, da página de produto, da barra
+Minicart (em todas as páginas do e-commerce), a página `/cart` (itens, frete do carrinho inteiro e
+resumo), botão "Comprar" do card, da página de produto, da barra
 fixa do celular e do Comparar. **Não existe** na página de loja física.

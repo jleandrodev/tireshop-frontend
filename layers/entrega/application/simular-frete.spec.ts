@@ -7,8 +7,7 @@ import { simularFrete } from './simular-frete'
 
 const ENTRADA = {
   cep: '80010000',
-  produtoId: '3084',
-  quantidade: 4,
+  itens: [{ produtoId: '3084', quantidade: 4 }],
   tipo: 'endereco' as const,
 }
 
@@ -42,7 +41,10 @@ describe('simularFrete', () => {
     async (quantidade) => {
       const gateway = criarFreteGatewayFalso()
 
-      const resultado = await simularFrete(gateway, { ...ENTRADA, quantidade })
+      const resultado = await simularFrete(gateway, {
+        ...ENTRADA,
+        itens: [{ produtoId: '3084', quantidade }],
+      })
 
       expect(resultado.ok).toBe(false)
       if (resultado.ok) throw new Error('esperava falha')
@@ -50,6 +52,29 @@ describe('simularFrete', () => {
       expect(gateway.chamadas).toHaveLength(0)
     },
   )
+
+  // T-1443: o carrinho inteiro vai numa simulação só.
+  test('com vários itens, todos chegam à porta numa chamada', async () => {
+    const gateway = criarFreteGatewayFalso()
+    const itens = [
+      { produtoId: '3084', quantidade: 4 },
+      { produtoId: '2917', quantidade: 2 },
+    ]
+
+    await simularFrete(gateway, { ...ENTRADA, itens })
+
+    expect(gateway.chamadas).toHaveLength(1)
+    expect(gateway.chamadas[0]?.itens).toEqual(itens)
+  })
+
+  test('sem itens devolve ErroDeValidacao sem chamar a porta', async () => {
+    const gateway = criarFreteGatewayFalso()
+
+    const resultado = await simularFrete(gateway, { ...ENTRADA, itens: [] })
+
+    expect(!resultado.ok && resultado.erro.tipo).toBe('ErroDeValidacao')
+    expect(gateway.chamadas).toHaveLength(0)
+  })
 
   test('repassa "oficina" quando o cliente escolhe a oficina conveniada', async () => {
     const gateway = criarFreteGatewayFalso()
