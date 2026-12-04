@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { formatarDataCurta } from '#layers/shared'
+import { formatarDataCurta, rotas } from '#layers/shared'
 import type { ArtigoDoBlog } from '../../domain/pagina-inicial'
 
-// T-0912 · REQ-09-12: "Guia do Pneu" — os 3 artigos mais recentes, com link para o blog atual
-// (fora deste site). Grade de 3 no computador; no celular, o `home.css` torna a `ul.ts-blog` um
+// T-0912 · REQ-09-12: "Guia do Pneu" — os 3 artigos mais recentes, com link para o blog.
+// Grade de 3 no computador; no celular, o `home.css` torna a `ul.ts-blog` um
 // carrossel manual, com as setas "Artigo anterior" e "Próximo artigo" (sobre o `Carrossel` de
-// shared/ui). A arte já traz o título escrito: `alt` vazio, para não ler duas vezes. O destino de
-// "Ver todos os artigos" vem por prop (não está no contrato; ver Pendências).
-defineProps<{ artigos: readonly ArtigoDoBlog[]; hrefTodos: string | null }>()
+// shared/ui). A arte já traz o título escrito: `alt` vazio, para não ler duas vezes. T-1624: o blog é
+// deste site, e os links abrem na mesma aba.
+defineProps<{ artigos: readonly ArtigoDoBlog[] }>()
 </script>
 
 <template>
@@ -15,7 +15,7 @@ defineProps<{ artigos: readonly ArtigoDoBlog[]; hrefTodos: string | null }>()
     <div class="ts-container">
       <div class="ts-secao__cabeca">
         <h2 id="t-blog" class="ts-secao__titulo">Guia do Pneu</h2>
-        <a v-if="hrefTodos" class="ts-link" :href="hrefTodos">Ver todos os artigos</a>
+        <NuxtLink class="ts-link" :to="rotas.blog()">Ver todos os artigos</NuxtLink>
       </div>
       <Carrossel
         :slides="artigos"
@@ -41,7 +41,7 @@ defineProps<{ artigos: readonly ArtigoDoBlog[]; hrefTodos: string | null }>()
               {{ formatarDataCurta(slide.data) }}
             </p>
             <h3>
-              <a :href="slide.href">{{ slide.titulo }}</a>
+              <NuxtLink :to="slide.href">{{ slide.titulo }}</NuxtLink>
             </h3>
             <p>{{ slide.resumo }}</p>
           </article>

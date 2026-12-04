@@ -22,10 +22,6 @@ const {
 
 const { pagina } = usePaginaInicial()
 const artigos = computed(() => pagina.value?.blog ?? [])
-const hrefDoBlog = computed(() => {
-  const primeiro = artigos.value[0]
-  return primeiro ? new URL('.', primeiro.href).toString() : null
-})
 </script>
 
 <template>
@@ -47,6 +43,6 @@ const hrefDoBlog = computed(() => {
         @carregar-veiculos="carregarVeiculos"
       />
     </div>
-    <BlogDaHome :artigos="artigos" :href-todos="hrefDoBlog" />
+    <BlogDaHome :artigos="artigos" />
   </div>
 </template>

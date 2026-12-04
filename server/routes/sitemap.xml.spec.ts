@@ -13,6 +13,7 @@ const ARQUIVO_POR_CAMINHO: Record<string, string> = {
   '/navegacao': 'navegacao.json',
   '/politicas': 'politicas.json',
   '/lojas': 'lojas.json',
+  '/blog/sitemap': 'blog-sitemap.json',
 }
 
 function fetchDasFixtures(falhar?: string): typeof fetch {
@@ -92,6 +93,28 @@ describe('sitemap.xml', () => {
     expect(new Set(urls).size).toBe(urls.length)
   })
 
+  // T-1625 · REQ-16-06 (RF-27): o que o blog publica vem de `GET /blog/sitemap`.
+  test('tem /blog, /blog/autores e cada artigo, categoria e autor publicado', async () => {
+    const urls = locs((await sitemap()).corpo)
+    const itens = lerFixture('blog-sitemap.json').itens as Array<{ tipo: string; slug: string }>
+    const caminho: Record<string, string> = {
+      artigo: '/blog',
+      categoria: '/blog/categoria',
+      autor: '/blog/autor',
+    }
+
+    expect(new Set(itens.map((item) => item.tipo))).toEqual(
+      new Set(['artigo', 'categoria', 'autor']),
+    )
+    for (const esperado of [
+      '/blog',
+      '/blog/autores',
+      ...itens.map((item) => `${caminho[item.tipo]}/${item.slug}`),
+    ]) {
+      expect(urls).toContain(`${SITE}${esperado}`)
+    }
+  })
+
   test('toda URL é absoluta, no domínio do site', async () => {
     for (const url of locs((await sitemap()).corpo)) {
       expect(new URL(url).origin).toBe(SITE)
@@ -112,7 +135,7 @@ describe('sitemap.xml', () => {
     expect((await sitemap({ indexavel: false })).status).toBe(404)
   })
 
-  test.each(['/navegacao', '/politicas', '/lojas'])(
+  test.each(['/navegacao', '/politicas', '/lojas', '/blog/sitemap'])(
     'se %s falhar, responde 503, e não um sitemap pela metade',
     async (caminho) => {
       const resposta = await sitemap({ falhar: caminho })

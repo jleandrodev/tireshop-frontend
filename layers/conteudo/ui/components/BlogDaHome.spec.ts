@@ -5,14 +5,12 @@ import BlogDaHome from './BlogDaHome.vue'
 
 // T-0912 · REQ-09-12: "Guia do Pneu" com os 3 artigos de `home.json`.
 
-const BLOG = 'https://www.tireshop.com.br/Blog/'
-
 function texto(valor: string): string {
   return valor.replace(/\s+/g, ' ').trim()
 }
 
 function montar(artigos = osArtigosDaHome()) {
-  return mountSuspended(BlogDaHome, { props: { artigos, hrefTodos: BLOG } })
+  return mountSuspended(BlogDaHome, { props: { artigos } })
 }
 
 describe('BlogDaHome', () => {
@@ -23,12 +21,13 @@ describe('BlogDaHome', () => {
     expect(wrapper.findAll('ul.ts-blog > li > article.ts-artigo')).toHaveLength(3)
   })
 
-  test('o título fica em H3, com link para a URL externa do artigo', async () => {
+  test('o título fica em H3, com link para o artigo no blog do site', async () => {
     const wrapper = await montar()
 
     const link = wrapper.findAll('.ts-artigo')[0]!.get('h3 a')
     expect(link.text()).toBe('Pneu ressecado: causas, riscos e como identificar')
-    expect(link.attributes('href')).toBe('https://www.tireshop.com.br/Blog/pneu-ressecado')
+    expect(link.attributes('href')).toBe('/blog/pneu-ressecado')
+    expect(link.attributes('target')).toBeUndefined()
   })
 
   test('mostra "Pneus · 08/09/2026" e o resumo', async () => {
@@ -60,11 +59,13 @@ describe('BlogDaHome', () => {
     expect(controles.find('button[aria-label="Próximo artigo"]').exists()).toBe(true)
   })
 
-  test('o link "Ver todos os artigos" recebe o destino por props', async () => {
+  // T-1624 · REQ-16-08 (CA-16-08)
+  test('o link "Ver todos os artigos" leva a /blog, na mesma aba', async () => {
     const link = (await montar()).get('.ts-secao__cabeca a.ts-link')
 
     expect(link.text()).toBe('Ver todos os artigos')
-    expect(link.attributes('href')).toBe(BLOG)
+    expect(link.attributes('href')).toBe('/blog')
+    expect(link.attributes('target')).toBeUndefined()
   })
 
   test('sem artigos, a seção não é renderizada', async () => {

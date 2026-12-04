@@ -41,7 +41,7 @@ const MENU_COM_LINKS_SIMPLES = [
   { rotulo: 'Lojas Físicas', href: '/lojas' },
   { rotulo: 'Marcas', href: '/#marcas' },
   { rotulo: 'Promoções', href: '/#ofertas' },
-  { rotulo: 'Blog', href: 'https://www.tireshop.com.br/Blog' },
+  { rotulo: 'Blog', href: '/blog' },
   { rotulo: 'Sobre Nós', href: '/sobre-nos' },
 ]
 
@@ -146,7 +146,8 @@ describe('SiteCabecalho: mega menus de Lojas Físicas e de Marcas', () => {
     const promocoes = wrapper.findAll('a').find((a) => a.text() === 'Promoções')
     expect(promocoes?.attributes('href')).toBe('/#ofertas')
     const blog = wrapper.findAll('a').find((a) => a.text() === 'Blog')
-    expect(blog?.attributes('target')).toBe('_blank')
+    expect(blog?.attributes('href')).toBe('/blog')
+    expect(blog?.attributes('target')).toBeUndefined()
   })
 
   test('abrir "Marcas" com "Departamentos" aberto fecha "Departamentos"', async () => {

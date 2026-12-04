@@ -14,6 +14,25 @@ export function caminhoDeCategoria(href: string | null): string | undefined {
   return rota.tipo === 'categoria' && rota.pagina === 1 ? rotas.categoria(rota.slug) : undefined
 }
 
+export type ItemDoBlog = {
+  readonly tipo: 'artigo' | 'categoria' | 'autor'
+  readonly slug: string
+}
+
+/** T-1625 · REQ-16-06: a home do blog, a lista de autores e o que `GET /blog/sitemap` publica. */
+export function caminhosDoBlog(itens: readonly ItemDoBlog[]): string[] {
+  const caminhoDe = {
+    artigo: (slug: string) => rotas.blogArtigo(slug),
+    categoria: (slug: string) => rotas.blogCategoria(slug),
+    autor: (slug: string) => rotas.blogAutor(slug),
+  }
+  return [
+    rotas.blog(),
+    rotas.blogAutores(),
+    ...itens.map((item) => caminhoDe[item.tipo](item.slug)),
+  ]
+}
+
 /** URLs absolutas a partir da origem do site, sem repetição, na ordem em que chegaram. */
 export function urlsDoSitemap(siteUrl: string, caminhos: readonly string[]): string[] {
   const origem = origemDoSite(siteUrl)
