@@ -39,14 +39,28 @@ describe('CarrosselMarcas', () => {
     })
   })
 
-  test('marca com href é link; com href: null, é só a imagem', async () => {
-    const wrapper = await montar()
+  test('cada uma das 17 marcas leva à própria página, sem abrir outra aba', async () => {
+    const links = (await montar()).findAll('a.ts-marca')
 
-    const links = wrapper.findAll('a.ts-marca')
-    expect(links).toHaveLength(1)
-    expect(links[0]!.attributes('href')).toBe('/c/hankook')
-    expect(links[0]!.get('img').attributes('alt')).toBe('Hankook')
-    expect(wrapper.findAll('span.ts-marca')).toHaveLength(16)
+    expect(links).toHaveLength(17)
+    expect(links.map((link) => link.attributes('href'))).toEqual(
+      asMarcasDaNavegacao().map((marca) => `/c/${marca.slug}`),
+    )
+    expect(links.every((link) => link.attributes('target') === undefined)).toBe(true)
+  })
+
+  test('marca externa abre em outra aba; com href: null, é só a imagem', async () => {
+    const [primeira, segunda] = asMarcasDaNavegacao()
+    const wrapper = await montar([
+      { ...primeira!, href: 'https://exemplo.com.br/marca' },
+      { ...segunda!, href: null },
+    ])
+
+    expect(wrapper.get('a.ts-marca').attributes()).toMatchObject({
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    })
+    expect(wrapper.findAll('span.ts-marca')).toHaveLength(1)
   })
 
   test('as setas "Marcas anteriores" e "Próximas marcas" movem o trilho', async () => {

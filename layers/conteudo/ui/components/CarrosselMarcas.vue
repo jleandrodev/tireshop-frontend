@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { classificarHref } from '#layers/shared'
 import type { Marca } from '../../domain/navegacao'
 
 // T-0910 · REQ-09-09: os logos das marcas em carrossel **manual** (`Carrossel` de shared/ui, sem
@@ -50,10 +51,26 @@ defineProps<{ marcas: readonly Marca[] }>()
           </div>
         </template>
         <template #slide="{ slide }">
+          <NuxtLink
+            v-if="classificarHref(slide.href) === 'interno'"
+            class="ts-marca"
+            :to="slide.href!"
+          >
+            <img
+              :src="slide.logo.src"
+              :width="slide.logo.largura"
+              :height="slide.logo.altura"
+              loading="lazy"
+              :alt="slide.nome"
+            />
+          </NuxtLink>
           <component
             :is="slide.href ? 'a' : 'span'"
+            v-else
             class="ts-marca"
             :href="slide.href ?? undefined"
+            :target="slide.href ? '_blank' : undefined"
+            :rel="slide.href ? 'noopener noreferrer' : undefined"
           >
             <img
               :src="slide.logo.src"

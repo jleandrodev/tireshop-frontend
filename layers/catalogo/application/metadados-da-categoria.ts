@@ -10,6 +10,7 @@ export function metadadosDaCategoria(
   categoria: Categoria,
   criterio: CriterioDeListagem,
   origem: string,
+  opcoes?: { semProdutos?: boolean },
 ): Metadados {
   const titulo =
     criterio.pagina > 1
@@ -40,7 +41,8 @@ export function metadadosDaCategoria(
     titulo,
     descricao: categoria.seo.descricao,
     canonica,
-    robots: criterio.temFiltro() ? 'noindex, follow' : 'index, follow',
+    // T-1506 · REQ-15-02: página de marca sem nenhum pneu não vale indexar.
+    robots: criterio.temFiltro() || opcoes?.semProdutos ? 'noindex, follow' : 'index, follow',
     jsonLd,
   }
 }
