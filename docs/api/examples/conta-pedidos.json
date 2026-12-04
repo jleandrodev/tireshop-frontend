@@ -1,0 +1,212 @@
+{
+  "itens": [
+    {
+      "numero": "TS-100418",
+      "feitoEm": "2026-11-30",
+      "situacao": "aguardando_pagamento",
+      "total": {
+        "centavos": 205010,
+        "moeda": "BRL"
+      },
+      "itens": [
+        {
+          "produtoId": "3016",
+          "slug": "pneu-yokohama-g058-cv-235-55-r18-100v",
+          "nome": "Pneu Yokohama G058 CV 235/55 R18 100V",
+          "medida": "235/55 R18",
+          "imagem": {
+            "src": "/img/produtos/3016-320.webp",
+            "largura": 320,
+            "altura": 284,
+            "alt": "Pneu Yokohama G058 CV 235/55 R18 100V"
+          },
+          "quantidade": 2,
+          "subtotal": {
+            "centavos": 205010,
+            "moeda": "BRL"
+          }
+        }
+      ],
+      "previsaoDeEntrega": null,
+      "entregueEm": null,
+      "documentos": [
+        {
+          "tipo": "nota_fiscal",
+          "url": null
+        },
+        {
+          "tipo": "termo_garantia",
+          "url": null
+        }
+      ]
+    },
+    {
+      "numero": "TS-100377",
+      "feitoEm": "2026-11-27",
+      "situacao": "em_transporte",
+      "total": {
+        "centavos": 201020,
+        "moeda": "BRL"
+      },
+      "itens": [
+        {
+          "produtoId": "3084",
+          "slug": "pneu-hankook-ventus-prime-2-k115-225-45-r17-91v-pneu-original-hyundai-i30-e-vw-golf",
+          "nome": "Pneu Hankook Ventus Prime 2 K115 225/45 R17 91V (Pneu Original Hyundai i30 e VW Golf)",
+          "medida": "225/45 R17",
+          "imagem": {
+            "src": "/img/produtos/3084-320.webp",
+            "largura": 320,
+            "altura": 284,
+            "alt": "Pneu Hankook Ventus Prime 2 K115 225/45 R17 91V (Pneu Original Hyundai i30 e VW Golf)"
+          },
+          "quantidade": 4,
+          "subtotal": {
+            "centavos": 201020,
+            "moeda": "BRL"
+          }
+        }
+      ],
+      "previsaoDeEntrega": "2026-12-04",
+      "entregueEm": null,
+      "documentos": [
+        {
+          "tipo": "nota_fiscal",
+          "url": "/demo/documento-de-demonstracao.pdf"
+        },
+        {
+          "tipo": "termo_garantia",
+          "url": null
+        }
+      ]
+    },
+    {
+      "numero": "TS-100342",
+      "feitoEm": "2026-11-25",
+      "situacao": "em_separacao",
+      "total": {
+        "centavos": 145400,
+        "moeda": "BRL"
+      },
+      "itens": [
+        {
+          "produtoId": "4589",
+          "slug": "pneu-hankook-dynapro-hp2-ra33-215-60-r17-96v",
+          "nome": "Pneu Hankook Dynapro HP2 RA33 215/60 R17 96V",
+          "medida": "215/60 R17",
+          "imagem": {
+            "src": "/img/produtos/4589-320.webp",
+            "largura": 320,
+            "altura": 284,
+            "alt": "Pneu Hankook Dynapro HP2 RA33 215/60 R17 96V"
+          },
+          "quantidade": 2,
+          "subtotal": {
+            "centavos": 140410,
+            "moeda": "BRL"
+          }
+        }
+      ],
+      "previsaoDeEntrega": "2026-12-09",
+      "entregueEm": null,
+      "documentos": [
+        {
+          "tipo": "nota_fiscal",
+          "url": null
+        },
+        {
+          "tipo": "termo_garantia",
+          "url": null
+        }
+      ]
+    },
+    {
+      "numero": "TS-099871",
+      "feitoEm": "2026-08-11",
+      "situacao": "entregue",
+      "total": {
+        "centavos": 340290,
+        "moeda": "BRL"
+      },
+      "itens": [
+        {
+          "produtoId": "2648",
+          "slug": "pneu-bridgestone-dueler-a-t-revo-2-225-65-r17-102t",
+          "nome": "Pneu Bridgestone Dueler A/T Revo 2 225/65 R17 102T",
+          "medida": "225/65 R17",
+          "imagem": {
+            "src": "/img/produtos/2648-320.webp",
+            "largura": 320,
+            "altura": 284,
+            "alt": "Pneu Bridgestone Dueler A/T Revo 2 225/65 R17 102T"
+          },
+          "quantidade": 2,
+          "subtotal": {
+            "centavos": 191710,
+            "moeda": "BRL"
+          }
+        },
+        {
+          "produtoId": "4368",
+          "slug": "pneu-prinx-xnex-sport-ev-235-45-r20-96v",
+          "nome": "Pneu Prinx XNEX SPORT EV 235/45 R20 96V",
+          "medida": "235/45 R20",
+          "imagem": {
+            "src": "/img/produtos/4368-320.webp",
+            "largura": 320,
+            "altura": 284,
+            "alt": "Pneu Prinx XNEX SPORT EV 235/45 R20 96V"
+          },
+          "quantidade": 2,
+          "subtotal": {
+            "centavos": 148580,
+            "moeda": "BRL"
+          }
+        }
+      ],
+      "previsaoDeEntrega": "2026-08-18",
+      "entregueEm": "2026-08-17",
+      "documentos": [
+        {
+          "tipo": "nota_fiscal",
+          "url": "/demo/documento-de-demonstracao.pdf"
+        },
+        {
+          "tipo": "termo_garantia",
+          "url": "/demo/documento-de-demonstracao.pdf"
+        }
+      ]
+    },
+    {
+      "numero": "TS-098205",
+      "feitoEm": "2026-03-02",
+      "situacao": "cancelado",
+      "total": {
+        "centavos": 32345,
+        "moeda": "BRL"
+      },
+      "itens": [
+        {
+          "produtoId": "4360",
+          "slug": "pneu-nexen-nfera-su4-185-60-r14-82h",
+          "nome": "Pneu Nexen Nfera-SU4 185/60 R14 82H",
+          "medida": "185/60 R14",
+          "imagem": {
+            "src": "/img/produtos/4360-320.webp",
+            "largura": 320,
+            "altura": 284,
+            "alt": "Pneu Nexen Nfera-SU4 185/60 R14 82H"
+          },
+          "quantidade": 1,
+          "subtotal": {
+            "centavos": 29355,
+            "moeda": "BRL"
+          }
+        }
+      ],
+      "previsaoDeEntrega": null,
+      "entregueEm": null,
+      "documentos": []
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+/* ============================================================================
+   conta.css — acesso e área logada (T-1439..T-1442, P10 a P14). Só var(--...).
+   ============================================================================ */
+.ts-conta__sobre { font-size: var(--ts-fs-xs); font-weight: var(--w-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ts-text-soft); }
+
+/* --- Entrar e criar conta ------------------------------------------------ */
+.ts-acesso__cartao { display: grid; gap: var(--ts-s-5); align-content: start; padding: var(--ts-s-8) var(--ts-s-8) var(--ts-s-10); background: var(--ts-paper); }
+.ts-acesso__cartao h2 { font-size: var(--ts-fs-2xl); }
+.ts-acesso__cartao--sozinho { max-width: 560px; margin: var(--ts-s-8) auto 0; border: 1px solid var(--ts-line-strong); border-top: 8px solid var(--ts-brand); border-radius: var(--ts-r-lg); }
+.ts-acesso__cartao--sozinho h1 { font-size: var(--ts-fs-2xl); }
+.ts-alternador { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ts-s-2); }
+.ts-alternador button { min-height: 48px; border: 2px solid var(--ts-line-strong); border-radius: var(--ts-r-sm); background: var(--ts-paper); font-weight: var(--w-bold); color: var(--ts-text); }
+.ts-alternador button:hover { border-color: var(--ts-ink); }
+.ts-alternador button[aria-pressed="true"] { border-color: var(--ts-brand); background: var(--ts-brand); color: var(--ts-on-brand); }
+
+/* --- Moldura da conta ---------------------------------------------------- */
+.ts-conta { display: grid; grid-template-columns: var(--ts-lateral) minmax(0, 1fr); gap: var(--ts-s-10); align-items: start; margin-top: var(--ts-s-6); }
+.ts-conta__lado { position: sticky; top: calc(var(--ts-header-h) + var(--ts-s-4)); min-width: 0; border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-md); overflow: hidden; background: var(--ts-paper); }
+.ts-conta__quem { display: flex; align-items: center; gap: var(--ts-s-3); padding: var(--ts-s-4) var(--ts-s-5); background: var(--ts-ink); color: var(--ts-paper); }
+.ts-conta__quem p { display: grid; min-width: 0; }
+.ts-conta__quem p span { font-size: var(--ts-fs-xs); color: var(--ts-on-ink-soft); overflow-wrap: anywhere; }
+.ts-conta__iniciais { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: var(--ts-r-pill); background: var(--ts-brand); color: var(--ts-on-brand); font-weight: var(--w-black); }
+.ts-conta__menu { display: grid; padding: var(--ts-s-2) 0; }
+.ts-conta__menu a, .ts-conta__menu button { display: flex; align-items: center; gap: var(--ts-s-3); width: 100%; min-height: 48px; padding: 0 var(--ts-s-5); border: 0; border-left: 4px solid transparent; background: transparent; color: var(--ts-ink); font-weight: var(--w-medium); text-decoration: none; text-align: left; }
+.ts-conta__menu a:hover, .ts-conta__menu button:hover { background: var(--ts-surface); }
+.ts-conta__menu svg { width: 20px; height: 20px; flex: none; }
+.ts-conta__menu .ts-conta__atual { border-left-color: var(--ts-brand); background: var(--ts-brand-wash); font-weight: var(--w-bold); }
+.ts-conta__corpo { display: grid; gap: var(--ts-s-8); min-width: 0; align-content: start; }
+.ts-conta__cabeca h1 { margin-top: var(--ts-s-1); font-size: var(--ts-fs-3xl); font-weight: var(--w-black); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.ts-conta__descricao { margin-top: var(--ts-s-2); color: var(--ts-text-soft); }
+.ts-conta__bloco { display: grid; gap: var(--ts-s-4); align-content: start; min-width: 0; }
+.ts-conta__bloco > h2, .ts-conta__titulo-linha h2 { font-size: var(--ts-fs-xl); }
+.ts-conta__titulo-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ts-s-3); }
+.ts-conta__par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ts-s-5); }
+.ts-conta__par .ts-conta__bloco { padding: var(--ts-s-5); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-md); gap: var(--ts-s-2); }
+.ts-conta__vazio { color: var(--ts-text-soft); }
+.ts-conta__ajuda { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ts-s-4); padding: var(--ts-s-5); border-radius: var(--ts-r-md); background: var(--ts-surface); }
+.ts-conta__ajuda h2 { width: 100%; font-size: var(--ts-fs-lg); }
+.ts-conta__ajuda .ts-link { display: inline-flex; align-items: center; min-height: var(--ts-tap); }
+
+.ts-atalhos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ts-s-3); }
+.ts-atalhos a { display: grid; gap: var(--ts-s-1); align-content: start; height: 100%; padding: var(--ts-s-4); border: 1px solid var(--ts-line-strong); border-bottom: 4px solid var(--ts-brand); border-radius: var(--ts-r-md); color: var(--ts-ink); text-decoration: none; }
+.ts-atalhos a:hover { border-color: var(--ts-ink); border-bottom-color: var(--ts-brand); background: var(--ts-surface); }
+.ts-atalhos svg { width: 28px; height: 28px; }
+.ts-atalhos span { font-size: var(--ts-fs-sm); color: var(--ts-text-soft); }
+
+/* --- Pedidos ------------------------------------------------------------- */
+.ts-filtro-pedidos { display: flex; flex-wrap: wrap; gap: var(--ts-s-2); }
+.ts-filtro-pedidos a { display: inline-flex; align-items: center; min-height: var(--ts-tap); padding: 0 var(--ts-s-4); border: 2px solid var(--ts-line-strong); border-radius: var(--ts-r-pill); color: var(--ts-ink); font-weight: var(--w-bold); font-size: var(--ts-fs-sm); text-decoration: none; }
+.ts-filtro-pedidos a:hover { border-color: var(--ts-ink); }
+.ts-filtro-pedidos a[aria-current="true"] { border-color: var(--ts-ink); background: var(--ts-ink); color: var(--ts-paper); }
+.ts-pedidos { display: grid; gap: var(--ts-s-5); }
+.ts-pedido { display: grid; gap: var(--ts-s-4); padding: var(--ts-s-5); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-md); background: var(--ts-paper); }
+.ts-pedido__cabeca { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--ts-s-3); padding-bottom: var(--ts-s-3); border-bottom: 1px solid var(--ts-line); }
+.ts-pedido__numero { font-size: var(--ts-fs-lg); }
+.ts-pedido__data { font-size: var(--ts-fs-sm); color: var(--ts-text-soft); }
+.ts-pedido__itens { display: grid; gap: var(--ts-s-3); }
+.ts-pedido__itens li { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: var(--ts-s-4); align-items: center; }
+.ts-pedido__itens img { width: 72px; height: 64px; object-fit: contain; }
+.ts-pedido__itens p { display: grid; gap: 2px; font-size: var(--ts-fs-sm); }
+.ts-pedido__itens p strong { font-size: var(--ts-fs-md); color: var(--ts-ink); }
+.ts-pedido__itens .ts-link { display: inline-flex; align-items: center; min-height: var(--ts-tap); }
+.ts-pedido__itens--detalhe li { padding-bottom: var(--ts-s-3); border-bottom: 1px solid var(--ts-line); }
+.ts-pedido__itens--detalhe li > span { font-weight: var(--w-bold); color: var(--ts-ink); }
+.ts-pedido__rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ts-s-3); }
+.ts-pedido__total { display: grid; font-size: var(--ts-fs-sm); color: var(--ts-text-soft); }
+.ts-pedido__total strong { font-size: var(--ts-fs-xl); color: var(--ts-ink); }
+.ts-pedido__total span { color: var(--ts-ink); font-weight: var(--w-medium); }
+
+.ts-situacao { display: inline-flex; align-items: center; gap: var(--ts-s-2); padding: var(--ts-s-1) var(--ts-s-3); border: 2px solid var(--ts-ink); border-radius: var(--ts-r-pill); font-size: var(--ts-fs-sm); font-weight: var(--w-bold); color: var(--ts-ink); white-space: nowrap; }
+.ts-situacao--aguardando-pagamento { border-style: dashed; }
+.ts-situacao--em-separacao { border-color: var(--ts-brand); background: var(--ts-brand-wash); }
+.ts-situacao--em-transporte { border-color: var(--ts-brand); background: var(--ts-brand); color: var(--ts-on-brand); }
+.ts-situacao--entregue { background: var(--ts-ink); color: var(--ts-paper); }
+.ts-situacao--cancelado { border-color: var(--ts-line-strong); background: var(--ts-surface-2); color: var(--ts-text); }
+
+.ts-documentos { display: flex; flex-wrap: wrap; gap: var(--ts-s-3); }
+.ts-documento { display: inline-flex; align-items: center; gap: var(--ts-s-2); min-height: var(--ts-tap); padding: 0 var(--ts-s-4); border: 2px solid var(--ts-ink); border-radius: var(--ts-r-sm); color: var(--ts-ink); font-size: var(--ts-fs-sm); font-weight: var(--w-bold); text-decoration: none; }
+a.ts-documento:hover { background: var(--ts-ink); color: var(--ts-paper); }
+.ts-documento--espera { border-style: dashed; border-color: var(--ts-line-strong); color: var(--ts-text-soft); font-weight: var(--w-medium); }
+.ts-documento svg { width: 18px; height: 18px; flex: none; }
+
+/* a linha do tempo é a banda do pneu: um trilho com um bloco por etapa */
+.ts-trilha { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.ts-trilha__etapa { position: relative; display: grid; gap: var(--ts-s-1); align-content: start; padding: 40px var(--ts-s-3) 0 0; }
+.ts-trilha__etapa::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 6px; background: var(--ts-line); }
+.ts-trilha__etapa--feita::before { background: var(--ts-ink); }
+.ts-trilha__marca { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border: 4px solid var(--ts-line-strong); border-radius: var(--ts-r-pill); background: var(--ts-paper); }
+.ts-trilha__etapa--feita .ts-trilha__marca { border-color: var(--ts-ink); background: var(--ts-brand); }
+.ts-trilha__etapa[aria-current="step"] .ts-trilha__marca { box-shadow: 0 0 0 5px var(--ts-brand-wash); }
+.ts-trilha__titulo { font-weight: var(--w-bold); color: var(--ts-ink); font-size: var(--ts-fs-sm); }
+.ts-trilha__texto, .ts-trilha__data { font-size: var(--ts-fs-xs); color: var(--ts-text-soft); }
+.ts-rastreio { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ts-s-3); padding: var(--ts-s-3) var(--ts-s-4); border-left: 4px solid var(--ts-brand); border-radius: var(--ts-r-sm); background: var(--ts-surface); }
+.ts-rastreio svg { width: 22px; height: 22px; }
+.ts-rastreio .ts-link { display: inline-flex; align-items: center; min-height: var(--ts-tap); }
+
+.ts-valores { display: grid; gap: var(--ts-s-1); margin: var(--ts-s-2) 0 0; }
+.ts-valores div { display: flex; justify-content: space-between; gap: var(--ts-s-4); }
+.ts-valores dd { margin: 0; color: var(--ts-ink); }
+.ts-valores__total { padding-top: var(--ts-s-2); border-top: 2px solid var(--ts-ink); font-weight: var(--w-black); font-size: var(--ts-fs-lg); }
+
+/* --- Endereços ----------------------------------------------------------- */
+.ts-enderecos { display: grid; gap: var(--ts-s-5); justify-items: start; }
+.ts-enderecos > .ts-form, .ts-enderecos__lista, .ts-enderecos > .ts-form__sucesso { justify-self: stretch; }
+.ts-enderecos__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--ts-s-4); }
+.ts-endereco { display: grid; gap: var(--ts-s-1); align-content: start; padding: var(--ts-s-5); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-md); font-size: var(--ts-fs-sm); }
+.ts-endereco__apelido { display: flex; align-items: center; gap: var(--ts-s-2); font-size: var(--ts-fs-lg); font-weight: var(--w-bold); color: var(--ts-ink); }
+.ts-endereco__principal { padding: 2px var(--ts-s-2); border-radius: var(--ts-r-sm); background: var(--ts-brand); color: var(--ts-on-brand); font-size: var(--ts-fs-xs); }
+.ts-endereco__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ts-s-3); margin-top: var(--ts-s-3); }
+.ts-endereco__remover { display: inline-flex; align-items: center; gap: var(--ts-s-2); min-height: var(--ts-tap); padding: 0 var(--ts-s-2); border: 0; background: transparent; font-weight: var(--w-bold); text-decoration: underline; color: var(--ts-ink); }
+.ts-endereco__remover svg { width: 18px; height: 18px; }
+
+@media (max-width: 899px) {
+  .ts-acesso__cartao { padding: var(--ts-s-5) var(--ts-s-4) var(--ts-s-6); }
+  .ts-conta { grid-template-columns: minmax(0, 1fr); gap: var(--ts-s-6); margin-top: var(--ts-s-4); }
+  .ts-conta__lado { position: static; }
+  .ts-conta__menu { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--ts-s-1); }
+  .ts-conta__menu a, .ts-conta__menu button { padding: 0 var(--ts-s-3); border-left-width: 3px; font-size: var(--ts-fs-sm); }
+  .ts-conta__cabeca h1 { font-size: var(--ts-fs-2xl); }
+  .ts-conta__par, .ts-atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ts-conta__par { grid-template-columns: minmax(0, 1fr); }
+  .ts-pedido { padding: var(--ts-s-4); }
+  .ts-pedido__rodape .ts-btn { width: 100%; }
+  .ts-trilha { grid-auto-flow: row; }
+  .ts-trilha__etapa { padding: 0 0 var(--ts-s-5) 44px; }
+  .ts-trilha__etapa::before { left: 11px; right: auto; top: 0; bottom: 0; width: 6px; height: auto; }
+  .ts-trilha__etapa:last-child::before { display: none; }
+  .ts-trilha__marca { z-index: 1; }
+}

@@ -1,0 +1,12 @@
+{
+  "apelido": "Trabalho",
+  "destinatario": "Marina Exemplo",
+  "cep": "93510000",
+  "logradouro": "Avenida do Exemplo",
+  "numero": "1500",
+  "complemento": null,
+  "bairro": "Centro",
+  "cidade": "Novo Hamburgo",
+  "uf": "RS",
+  "principal": false
+}
