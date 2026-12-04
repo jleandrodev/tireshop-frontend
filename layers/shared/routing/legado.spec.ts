@@ -50,3 +50,50 @@ describe('redirecionamentoLegado: marcas', () => {
     expect(redirecionamentoLegado(url)).toBeNull()
   })
 })
+
+// T-1623 · REQ-16-07 (RF-27): as URLs do blog atual valem no endereço novo, em minúsculas.
+describe('redirecionamentoLegado: blog', () => {
+  test.each([
+    ['/Blog', '/blog'],
+    ['/Blog/', '/blog'],
+    ['/Blog/pneu-ressecado', '/blog/pneu-ressecado'],
+    ['/Blog/Categoria/pneus', '/blog/categoria/pneus'],
+    ['/Blog/Categoria', '/blog'],
+    ['/autor/tireshop', '/blog/autor/tireshop'],
+  ])('%s leva a %s', (url, destino) => {
+    expect(redirecionamentoLegado(url)).toBe(destino)
+  })
+
+  test.each([
+    ['/Blog?pg=3', '/blog?pagina=3'],
+    ['/Blog?pg=1', '/blog'],
+    ['/Blog/Categoria/pneus?pg=2&utm_source=x', '/blog/categoria/pneus?pagina=2&utm_source=x'],
+    ['/Blog/pneu-ressecado?utm_source=x&gclid=y', '/blog/pneu-ressecado?utm_source=x&gclid=y'],
+  ])('%s leva a %s: a página muda de nome e a campanha segue', (url, destino) => {
+    expect(redirecionamentoLegado(url)).toBe(destino)
+  })
+
+  // Três artigos de produção têm slug fora do formato do contrato (D18).
+  test.each([
+    ['/Blog/direcao_defensiva', '/blog/direcao-defensiva'],
+    [
+      '/Blog/icenciament--saiba-quando-fazer-valor-e-mais',
+      '/blog/icenciament-saiba-quando-fazer-valor-e-mais',
+    ],
+  ])('%s leva ao slug no formato do contrato', (url, destino) => {
+    expect(redirecionamentoLegado(url)).toBe(destino)
+  })
+
+  // Sem isso o 301 apontaria para a própria URL, em laço.
+  test.each([
+    '/blog',
+    '/blog?pagina=2',
+    '/blog/pneu-ressecado',
+    '/blog/categoria/pneus',
+    '/blog/autor/tireshop',
+    '/Blogger',
+    '/autor',
+  ])('%s não é redirecionado', (url) => {
+    expect(redirecionamentoLegado(url)).toBeNull()
+  })
+})
