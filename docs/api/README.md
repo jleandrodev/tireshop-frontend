@@ -47,6 +47,7 @@ registra um erro de contrato com o endpoint e o campo, e a tela mostra o estado 
 | | `POST /carrinho/itens` | Botão Comprar | sem cache |
 | | `PATCH /carrinho/itens/{id}` | Quantidade no minicart | sem cache |
 | | `DELETE /carrinho/itens/{id}` | Remover do minicart | sem cache |
+| [Blog](endpoints/blog.md) (proposta) | `/blog/**` | Home do blog, categoria, artigo, autores e avaliações | 1 h; avaliações sem cache |
 | [Relacionamento](endpoints/relacionamento.md) | `POST /newsletter` | Rodapé | sem cache |
 | | `POST /produtos/{id}/avise-me` | Produto sem estoque | sem cache |
 | | `POST /contato` (proposta) | Página de contato | sem cache |
@@ -146,7 +147,7 @@ Dados que o protótipo simula e que precisam de fonte real. Vêm marcados com `"
 ## Fora desta versão
 
 Sem contrato detalhado, porque não há tela no escopo: checkout e pagamento, login e cadastro, Meus
-Pedidos, cupom, rastreio, blog (a Home só lista três artigos com link externo), calculadora de pneus.
+Pedidos, cupom, rastreio, calculadora de pneus.
 Quando entrarem, seguem as mesmas convenções.
 
 ## Mudanças no contrato
