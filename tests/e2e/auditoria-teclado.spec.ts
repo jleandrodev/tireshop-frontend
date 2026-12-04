@@ -28,7 +28,7 @@ async function abrir(page: Page, caminho: string): Promise<void> {
   // encobre o foco até o aceite — Pendência do módulo 13 (backlog T-1422).
   await page.addInitScript(() => {
     try {
-      localStorage.setItem('ts-cookies', '1')
+      localStorage.setItem('ts-cookies', '{"v":2,"medicao":false}')
     } catch {
       // sem localStorage: o aviso aparece, e o teste acusa
     }

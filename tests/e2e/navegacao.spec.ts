@@ -139,14 +139,14 @@ test.describe('moldura do site: computador', () => {
     await expect(email).toBeFocused()
   })
 
-  test('CA-02-08: "Entendi" esconde o aviso de cookies, e ele não volta ao recarregar', async ({
+  test('CA-02-08: "Aceitar" esconde o aviso de cookies, e ele não volta ao recarregar', async ({
     page,
   }) => {
     await page.goto('/')
     const aviso = page.locator('[aria-label="Aviso de cookies"]')
     await expect(aviso).toBeVisible()
 
-    await page.getByRole('button', { name: 'Entendi' }).click()
+    await page.getByRole('button', { name: 'Aceitar' }).click()
     await expect(aviso).toBeHidden()
 
     await page.reload()
