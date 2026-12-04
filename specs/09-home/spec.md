@@ -32,7 +32,7 @@ página junta. Nenhum contexto importa o outro (Conteúdo não conhece Catálogo
 | REQ-09-09 | A seção de marcas mostra os logos das marcas em carrossel manual. | RF-17 |
 | REQ-09-10 | A faixa de avaliações "O que dizem os clientes" (módulo 07) aparece como seção da página, e não repetida acima do rodapé. | RF-17, RF-10 |
 | REQ-09-11 | "Compre com segurança" mostra os 4 itens da API e o botão do WhatsApp. | RF-17 |
-| REQ-09-12 | "Guia do Pneu" mostra os 3 artigos mais recentes (arte, categoria, data, título e resumo), com link para o blog atual. No celular é um carrossel manual. | RF-17 |
+| REQ-09-12 | "Guia do Pneu" mostra os 3 artigos mais recentes (arte, categoria, data, título e resumo), com link para o artigo no blog do site (módulo 16). No celular é um carrossel manual. | RF-17 |
 | REQ-09-13 | O texto de apoio aparece recolhido, com "Ler mais" e a imagem fixa ao lado, e **o H1 da página é o título dele** (pedido da liveSEO). Nenhum outro bloco tem H1. | RF-17, RNF-01 |
 | REQ-09-14 | As perguntas frequentes aparecem em acordeão, com o convite ao WhatsApp ao lado. | RF-17 |
 | REQ-09-15 | Os blocos aparecem na ordem do protótipo: banner e filtro, ofertas, benefícios, lojas, departamentos, entrega, marcas, avaliações, segurança, blog, texto de apoio, perguntas. | RF-17 |
@@ -76,7 +76,7 @@ página junta. Nenhum contexto importa o outro (Conteúdo não conhece Catálogo
 **CA-09-07 · Blog**
 - **Dado** os 3 artigos da API
 - **Quando** olho "Guia do Pneu"
-- **Então** vejo 3 artigos, o primeiro "Pneu ressecado: causas, riscos e como identificar", com link para `https://www.tireshop.com.br/Blog/pneu-ressecado`
+- **Então** vejo 3 artigos, o primeiro "Pneu ressecado: causas, riscos e como identificar", com link para `/blog/pneu-ressecado`
 
 **CA-09-08 · Ordem e composição**
 - **Dado** a Home carregada
@@ -131,7 +131,7 @@ Exemplos: `home.json`, `produtos-vitrine-ofertas.json`, `lojas.json`, `avaliacoe
   "1 de 3"; o ponto atual leva `aria-current`; pontos com alvo de 24 px, setas com 44 px.
 - **Nenhum carrossel anda sozinho** (banners, lojas, marcas, depoimentos, blog). Respeita `prefers-reduced-motion`.
 - O banner usa `picture`, com a arte de celular até 899 px. O primeiro tem `fetchpriority="high"`; os outros, `loading="lazy"`.
-- As artes do blog têm `alt` vazio (o título já está escrito na arte e no H3 ao lado). Os links do blog são externos.
+- As artes do blog têm `alt` vazio (o título já está escrito na arte e no H3 ao lado). Os links do blog são internos.
 - Texto de apoio e respostas das perguntas só entram por `v-html` como `HtmlSeguro`.
 - Regra herdada de `_home` em `tools/hifi/verify.py`: no celular, o primeiro campo da medida fica acima da dobra (844 px).
 - Nenhuma URL montada à mão: `rotas.categoria`, `rotas.loja`, `rotas.lojas` (antipadrão A11).

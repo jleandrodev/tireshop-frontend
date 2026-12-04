@@ -539,7 +539,7 @@ com `/` mas não `//`, âncora `#...`), não só um bloqueio de `javascript:` �
   82% de mutação, a maior parte na regex de tag/atributo/href (`REGEX_TAG`, `REGEX_HREF`) — regex
   mutada costuma precisar de entrada adversarial específica pra matar cada mutante, não só os
   casos de uso normais já cobertos. Abrir task própria quando chegar a vez deste arquivo.
-- [task T-1410] **`Paginacao` sem reticências.** Com mais de 7 páginas a linha não cabe em 390 px. Abrir task quando o catálogo real passar disso.
+- [task T-1614] **`Paginacao` sem reticências.** Com mais de 7 páginas a linha não cabe em 390 px. Abrir task quando o catálogo real passar disso.
 - [cliente D2] **Caminhos legados.** `resolverRota` reconhece o padrão do site atual (`/1/5/…`) mas não sabe o destino; a consulta à API prevista no ADR 0008 depende da decisão D2.
 - [encerrada: decisão registrada] **`formatar()` com espaço inseparável.** Escolha nossa, para o preço não quebrar de linha; os testes de tela comparam texto com espaço normalizado.
 - [encerrada: `specs/roadmap.md` existe] O [specs/README.md](../README.md) cita `roadmap.md`, que ainda não existe na pasta `specs/`.
