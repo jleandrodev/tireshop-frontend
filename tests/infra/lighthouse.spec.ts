@@ -31,12 +31,14 @@ const pacote = JSON.parse(ler('package.json')) as {
 }
 
 describe('lighthouserc.json', () => {
-  test('lista a Home, /c/pneus-para-carros e a página do produto 3084', () => {
+  test('lista a Home, /c/pneus-para-carros, a página do produto 3084 e o blog', () => {
     const caminhos = rc.ci.collect.url.map((url) => new URL(url).pathname)
 
     expect(caminhos).toContain('/')
     expect(caminhos).toContain('/c/pneus-para-carros')
     expect(caminhos.some((c) => c.startsWith('/p/3084/'))).toBe(true)
+    expect(caminhos).toContain('/blog')
+    expect(caminhos).toContain('/blog/pneu-ressecado')
   })
 
   test('orçamento: LCP até 2.500 ms e CLS até 0,1, em nível warn; nenhum error', () => {

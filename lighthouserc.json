@@ -7,7 +7,9 @@
       "url": [
         "http://localhost:3000/",
         "http://localhost:3000/c/pneus-para-carros",
-        "http://localhost:3000/p/3084/pneu-hankook-ventus-prime-2-k115-225-45-r17-91v-pneu-original-hyundai-i30-e-vw-golf"
+        "http://localhost:3000/p/3084/pneu-hankook-ventus-prime-2-k115-225-45-r17-91v-pneu-original-hyundai-i30-e-vw-golf",
+        "http://localhost:3000/blog",
+        "http://localhost:3000/blog/pneu-ressecado"
       ],
       "numberOfRuns": 3,
       "settings": {
