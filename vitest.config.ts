@@ -13,6 +13,11 @@ const ALIAS_LAYERS_SHARED = {
   '#layers/shared': fileURLToPath(new URL('./layers/shared', import.meta.url)),
   '#layers/catalogo': fileURLToPath(new URL('./layers/catalogo', import.meta.url)),
   '#layers/conta': fileURLToPath(new URL('./layers/conta', import.meta.url)),
+  // T-1602: o Blog reaproveita valores de Conteúdo, Avaliações e Relacionamento.
+  '#layers/conteudo': fileURLToPath(new URL('./layers/conteudo', import.meta.url)),
+  '#layers/avaliacoes': fileURLToPath(new URL('./layers/avaliacoes', import.meta.url)),
+  '#layers/relacionamento': fileURLToPath(new URL('./layers/relacionamento', import.meta.url)),
+  '#layers/blog': fileURLToPath(new URL('./layers/blog', import.meta.url)),
 }
 
 // Dois projetos (T-0003): "unidade" roda em node, sem carregar o Nuxt — domínio, aplicação e os
