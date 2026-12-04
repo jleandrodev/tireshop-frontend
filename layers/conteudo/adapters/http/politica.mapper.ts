@@ -74,6 +74,13 @@ export function paraBlocos(
         })
         return itens.ok ? ok({ tipo: 'faq', itens: itens.valor }) : itens
       }
+      case 'imagem': {
+        const imagem = Imagem.de(dto.imagem)
+        if (!imagem.ok) {
+          return falha(erroDeContrato(endpoint, `${caminho}.imagem`, imagem.erro.motivo))
+        }
+        return ok({ tipo: 'imagem', imagem: imagem.valor, legenda: dto.legenda })
+      }
       case 'video': {
         const capa = Imagem.de(dto.video.capa)
         if (!capa.ok) {

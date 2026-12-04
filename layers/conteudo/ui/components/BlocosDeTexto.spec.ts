@@ -96,6 +96,17 @@ describe('BlocosDeTexto', () => {
     expect(wrapper.findAll('h2.ts-faq__pergunta')).toHaveLength(0)
   })
 
+  test('imagem vira figure com dimensões e alt; a legenda só aparece quando existe', async () => {
+    const wrapper = await montar([umBloco.imagem('Banda de rodagem'), umBloco.imagem()])
+
+    const figuras = wrapper.findAll('figure')
+    expect(figuras).toHaveLength(2)
+    expect(figuras[0]!.get('img').attributes()).toMatchObject({ width: '800', height: '450' })
+    expect(figuras[0]!.get('img').attributes('alt')).toBe('Pneu')
+    expect(figuras[0]!.get('figcaption').text()).toBe('Banda de rodagem')
+    expect(figuras[1]!.find('figcaption').exists()).toBe(false)
+  })
+
   test('os blocos saem na ordem recebida', async () => {
     const wrapper = await montar()
 

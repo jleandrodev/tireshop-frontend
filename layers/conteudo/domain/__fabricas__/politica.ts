@@ -1,7 +1,8 @@
-import { HtmlSeguro, type Result } from '#layers/shared'
+import { HtmlSeguro, Imagem, type Result } from '#layers/shared'
 import type {
   BlocoAviso,
   BlocoFaq,
+  BlocoImagem,
   BlocoLista,
   BlocoParagrafo,
   BlocoPassos,
@@ -32,6 +33,11 @@ export const umBloco = {
   passos: (itens: readonly string[]): BlocoPassos => ({ tipo: 'passos', itens: itens.map(umHtml) }),
   aviso: (texto: string): BlocoAviso => ({ tipo: 'aviso', html: umHtml(texto) }),
   faq: (itens: readonly PerguntaFrequente[]): BlocoFaq => ({ tipo: 'faq', itens }),
+  imagem: (legenda: string | null = null): BlocoImagem => ({
+    tipo: 'imagem',
+    imagem: valor(Imagem.de({ src: '/img/x.webp', largura: 800, altura: 450, alt: 'Pneu' })),
+    legenda,
+  }),
 }
 
 export const CONTATO_DE_TROCAS =
