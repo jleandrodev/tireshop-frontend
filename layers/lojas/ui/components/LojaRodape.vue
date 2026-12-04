@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatarNumeroDeWhatsapp, linkDeTelefone, linkDoWhatsapp, rotas } from '#layers/shared'
+import {
+  formatarNumeroDeWhatsapp,
+  linkDeTelefone,
+  linkDoWhatsapp,
+  rotas,
+  useConsentimento,
+} from '#layers/shared'
 import type { Loja } from '../../domain/loja'
 
 // T-1217 · REQ-12-20 (ADR 0009): o rodapé curto da página de loja (`rodape-loja.html.j2`): só os
@@ -9,6 +15,7 @@ import type { Loja } from '../../domain/loja'
 // link interno é a Política de Privacidade (exceção registrada nas Pendências). Sem newsletter nem
 // texto fiscal do site.
 const props = defineProps<{ loja: Loja }>()
+const { reabrir } = useConsentimento()
 
 const telefone = computed(() => props.loja.contato.telefone.split('/')[0]!.trim())
 </script>
@@ -73,6 +80,11 @@ const telefone = computed(() => props.loja.contato.telefone.split('/')[0]!.trim(
         <p class="ts-rodapeloja__titulo">Informações</p>
         <ul class="ts-rodapeloja__links">
           <li><a :href="rotas.politica('privacidade')">Política de Privacidade</a></li>
+          <li>
+            <button type="button" class="ts-rodape__cookies" @click="reabrir">
+              Preferências de cookies
+            </button>
+          </li>
         </ul>
       </div>
     </div>
