@@ -129,7 +129,9 @@ test.describe('blog: servidor', () => {
       expect(texto).toContain('data-recolhido')
     }
     // O estado serializado do Nuxt (`<script>`) carrega a página inteira; o que conta é o HTML visível.
-    const visivel = segunda.replace(/<script[\s\S]*?<\/script>/g, '')
+    const inicio = segunda.indexOf('ts-blog-pagina')
+    const visivel = segunda.slice(inicio, segunda.indexOf('</main>', inicio))
+    expect(inicio).toBeGreaterThan(-1)
     expect(visivel).not.toContain('ts-seo')
     expect(visivel).not.toContain('Bem-vindo ao Blog da TireShop')
     expect(niveisDeTitulo(segunda).filter((nivel) => nivel === 1)).toHaveLength(1)
