@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { HtmlSeguro, Imagem } from '#layers/shared'
 import type { BlocoDeTexto } from '#layers/conteudo'
 import { iniciaisDoAutor } from './autor'
-import { minutosDeLeitura, sumarioDe } from './texto-do-artigo'
+import { dividirCorpoNaIntroducao, minutosDeLeitura, sumarioDe } from './texto-do-artigo'
 
 // T-1604 · REQ-16-03
 const titulo = (texto: string, nivel: 2 | 3 = 2): BlocoDeTexto => ({ tipo: 'titulo', nivel, texto })
@@ -32,6 +32,46 @@ describe('sumarioDe', () => {
     const itens = sumarioDe([titulo('Dica'), titulo('Dica'), titulo('dica 2'), titulo('???')])
 
     expect(itens.map((item) => item.ancora)).toEqual(['dica', 'dica-2', 'dica-2-2', 'secao'])
+  })
+})
+
+// T-1803 · REQ-18-03
+describe('dividirCorpoNaIntroducao', () => {
+  test('a introdução são os blocos antes do primeiro H2; o resto começa nele', () => {
+    const corpo = [paragrafo(1), paragrafo(2), titulo('Um'), paragrafo(3), titulo('Dois')]
+
+    const { introducao, resto } = dividirCorpoNaIntroducao(corpo)
+
+    expect(introducao).toEqual(corpo.slice(0, 2))
+    expect(resto).toEqual(corpo.slice(2))
+  })
+
+  test('um H3 antes do primeiro H2 continua na introdução', () => {
+    const corpo = [paragrafo(1), titulo('Detalhe', 3), titulo('Um')]
+
+    expect(dividirCorpoNaIntroducao(corpo).introducao).toHaveLength(2)
+  })
+
+  test('corpo que começa no H2 tem introdução vazia', () => {
+    const corpo = [titulo('Um'), paragrafo(1)]
+
+    expect(dividirCorpoNaIntroducao(corpo)).toEqual({ introducao: [], resto: corpo })
+  })
+
+  test('sem nenhum H2, tudo é introdução', () => {
+    const corpo = [paragrafo(1), titulo('Detalhe', 3)]
+
+    expect(dividirCorpoNaIntroducao(corpo)).toEqual({ introducao: corpo, resto: [] })
+  })
+
+  test('as âncoras do resto são as mesmas do corpo inteiro', () => {
+    const corpo = [paragrafo(1), titulo('Um'), paragrafo(1), titulo('Dois')]
+
+    const { resto } = dividirCorpoNaIntroducao(corpo)
+
+    expect(sumarioDe(resto).map((item) => item.ancora)).toEqual(
+      sumarioDe(corpo).map((item) => item.ancora),
+    )
   })
 })
 

@@ -42,10 +42,11 @@ export async function avaliarArtigo(
   gateway: AvaliacoesDoArtigoGateway,
   slug: string,
   dados: DadosDoEnvio,
+  agora: number = Date.now(),
 ): Promise<Result<ConfirmacaoDaAvaliacao, ErroDoEnvio>> {
   const valido = Slug.de(slug)
   if (!valido.ok) return falha(naoEncontrado(ARTIGO))
-  const envio = criarEnvioDeAvaliacao(dados)
+  const envio = criarEnvioDeAvaliacao(dados, agora)
   if (!envio.ok) return envio
   return gateway.enviar(valido.valor, envio.valor)
 }

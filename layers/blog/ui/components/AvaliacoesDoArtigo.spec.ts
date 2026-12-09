@@ -1,6 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { criarMedidorFalso, erroDeRede, SIMBOLO_MEDIDOR } from '#layers/shared'
 import { criarAvaliacoesDoArtigoGatewayFalso } from '../../application/__falsos__/blog-falso'
 import { umaAvaliacaoDoArtigo, umasAvaliacoes } from '../../domain/__fabricas__/blog'
@@ -35,7 +35,12 @@ async function preencher(wrapper: VueWrapper): Promise<void> {
   await wrapper.get('input[name="email"]').setValue('marina@exemplo.com.br')
 }
 
-async function enviar(wrapper: VueWrapper): Promise<void> {
+afterEach(() => vi.restoreAllMocks())
+
+/** T-1802: o formulário só aceita envio 3 s depois de aberto; `espera` avança o relógio. */
+async function enviar(wrapper: VueWrapper, espera = 4000): Promise<void> {
+  const agora = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(agora + espera)
   await wrapper.get('form').trigger('submit')
   await flushPromises()
 }
@@ -113,12 +118,58 @@ describe('AvaliacoesDoArtigo', () => {
     expect((wrapper.get('input[name="nome"]').element as HTMLInputElement).value).toBe('Marina')
   })
 
+  test('o campo-isca fica fora da tela, do teclado e dos leitores de tela', async () => {
+    const wrapper = await montar()
+    const isca = wrapper.get('input[name="website"]')
+
+    expect(isca.attributes('tabindex')).toBe('-1')
+    expect(isca.element.closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(isca.element.closest('.ts-blog-isca')).not.toBeNull()
+  })
+
+  test('o envio leva o campo-isca vazio e a hora em que o formulário abriu', async () => {
+    const gateway = criarAvaliacoesDoArtigoGatewayFalso()
+    const wrapper = await montar({}, gateway)
+
+    await preencher(wrapper)
+    await enviar(wrapper)
+
+    expect(gateway.chamadas[0]!.argumentos[1]).toMatchObject({
+      website: '',
+      renderizadoEm: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+    })
+  })
+
+  test('com menos de 3 segundos, avisa para esperar e não envia', async () => {
+    const gateway = criarAvaliacoesDoArtigoGatewayFalso()
+    const wrapper = await montar({}, gateway)
+
+    await preencher(wrapper)
+    await enviar(wrapper, 500)
+
+    expect(gateway.chamadas).toEqual([])
+    expect(wrapper.get('.ts-form__falha').text()).toContain('espere alguns segundos')
+    expect((wrapper.get('input[name="nome"]').element as HTMLInputElement).value).toBe('Marina')
+  })
+
+  test('comentário com link é apontado no campo e não é enviado', async () => {
+    const gateway = criarAvaliacoesDoArtigoGatewayFalso()
+    const wrapper = await montar({}, gateway)
+
+    await preencher(wrapper)
+    await wrapper.get('textarea[name="comentario"]').setValue('veja www.exemplo.com')
+    await enviar(wrapper)
+
+    expect(gateway.chamadas).toEqual([])
+    expect(wrapper.text()).toContain('Não é possível enviar links no comentário.')
+  })
+
   test('o campo-isca preenchido não sai do navegador', async () => {
     const gateway = criarAvaliacoesDoArtigoGatewayFalso()
     const wrapper = await montar({}, gateway)
 
     await preencher(wrapper)
-    await wrapper.get('input[name="site"]').setValue('http://robo.example')
+    await wrapper.get('input[name="website"]').setValue('http://robo.example')
     await enviar(wrapper)
 
     expect(gateway.chamadas).toEqual([])

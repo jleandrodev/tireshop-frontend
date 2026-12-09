@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { blocosDeJsonLd, canonicas, niveisDeTitulo } from './_html'
 import { carregarImagensPreguicosas, conferirInvariantes } from './_invariantes'
 
@@ -9,6 +9,21 @@ const ARTIGO = '/blog/pneu-ressecado'
 const REGRAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const NOME = 'Joana Prova'
 const EMAIL = 'joana.prova@exemplo.com'
+
+/** T-1802: o formulário só aceita envio 3 s depois de aberto. */
+async function esperarOTempoMinimo(page: Page): Promise<void> {
+  await page.waitForTimeout(3200)
+}
+
+/** Clica de novo até a nota ficar marcada: um clique antes da hidratação se perde. */
+async function escolherNota(formulario: Locator, indice: number): Promise<void> {
+  await expect(async () => {
+    await formulario.locator('.ts-blog-nota__opcao').nth(indice).click()
+    await expect(formulario.locator('input[type="radio"]').nth(indice)).toBeChecked({
+      timeout: 500,
+    })
+  }).toPass()
+}
 
 async function abrir(page: Page, caminho: string): Promise<void> {
   await page.goto(caminho)
@@ -38,6 +53,97 @@ test.describe('blog: servidor', () => {
     expect(artigo).not.toHaveProperty('aggregateRating')
     expect(artigo).not.toHaveProperty('comment')
     expect(html).toContain('Avaliações de exemplo')
+  })
+
+  // T-1805 · REQ-18-01, REQ-18-03: resumo abaixo das datas e o sumário depois dele (ou da introdução)
+  test('CA-18-01: o resumo vem abaixo das datas e antes do sumário e do primeiro H2', async ({
+    request,
+  }) => {
+    const html = await (await request.get(ARTIGO)).text()
+    const datas = html.indexOf('Publicado em')
+    const resumo = html.indexOf('data-resumo')
+    const sumario = html.indexOf('ts-blog-sumario')
+    const corpo = html.indexOf('ts-politica__texto')
+
+    expect(datas).toBeGreaterThan(-1)
+    expect(resumo).toBeGreaterThan(datas)
+    expect(sumario).toBeGreaterThan(resumo)
+    expect(corpo).toBeGreaterThan(sumario)
+    expect(html.slice(resumo, sumario)).toContain('Pneu ressecado é aquele em que a borracha')
+    expect(html.match(/data-resumo/g)).toHaveLength(1)
+  })
+
+  test('CA-18-02: sem resumo, nada é renderizado no lugar e o sumário vem depois da introdução', async ({
+    request,
+  }) => {
+    const html = await (await request.get('/blog/rodizio-de-pneus')).text()
+    const sumario = html.indexOf('ts-blog-sumario')
+    const ancora = html.match(/ts-blog-sumario[\s\S]*?<a href="#([^"]+)"/)![1]!
+    const primeiroH2 = html.indexOf(`id="${ancora}"`)
+
+    expect(html).not.toContain('data-resumo')
+    expect(html).not.toContain('ts-artigo-pagina__resumo')
+    expect(html.match(/ts-politica__texto/g)).toHaveLength(2)
+    expect(html.indexOf('ts-politica__texto')).toBeLessThan(sumario)
+    expect(primeiroH2).toBeGreaterThan(sumario)
+    expect(html.slice(sumario, primeiroH2).match(/ts-politica__texto/g)).toHaveLength(1)
+  })
+
+  test('CA-18-03: o sumário tem links âncora no HTML do servidor, um para cada H2', async ({
+    request,
+  }) => {
+    const html = await (await request.get(ARTIGO)).text()
+    const bloco = html.match(/<nav class="ts-blog-sumario"[\s\S]*?<\/nav>/)![0]
+    const ancoras = [...bloco.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]!)
+
+    expect(ancoras.length).toBeGreaterThan(5)
+    expect(new Set(ancoras).size).toBe(ancoras.length)
+    for (const ancora of ancoras) expect(html).toContain(`<h2 id="${ancora}"`)
+  })
+
+  test('CA-18-04: a nota média e as avaliações aprovadas saem no HTML do servidor', async ({
+    request,
+  }) => {
+    const html = await (await request.get(ARTIGO)).text()
+
+    expect(html).toContain('Nota 4,6 de 5')
+    expect(html).toContain('id="avaliacoes"')
+    for (const nome of ['Marina', 'Carlos', 'Juliana']) expect(html).toContain(nome)
+    expect(html).toContain('Explicou o que eu precisava saber')
+  })
+
+  test('CA-18-05: o texto de apresentação da home do blog sai completo, com links, só na primeira página', async ({
+    request,
+  }) => {
+    const primeira = await (await request.get('/blog')).text()
+    const explicita = await (await request.get('/blog?pagina=1')).text()
+    const segunda = await (await request.get('/blog?pagina=2')).text()
+
+    for (const html of [primeira, explicita]) {
+      const texto = html.match(/class="ts-seo__corpo"[\s\S]*?<\/div>/)![0]
+      expect(texto.match(/<p>/g)).toHaveLength(2)
+      expect(texto).toContain('href="/c/pneus-para-carros"')
+      expect(texto).toContain('href="/c/carros-aro-17"')
+      expect(texto).toContain('Pneus-Pick-ups-e-SUVs')
+      expect(texto).toContain('Pneus-para-Caminhao')
+      expect(texto).toContain('data-recolhido')
+    }
+    // O estado serializado do Nuxt (`<script>`) carrega a página inteira; o que conta é o HTML visível.
+    const inicio = segunda.indexOf('ts-blog-pagina')
+    const visivel = segunda.slice(inicio, segunda.indexOf('</main>', inicio))
+    expect(inicio).toBeGreaterThan(-1)
+    expect(visivel).not.toContain('ts-seo')
+    expect(visivel).not.toContain('Bem-vindo ao Blog da TireShop')
+    expect(niveisDeTitulo(segunda).filter((nivel) => nivel === 1)).toHaveLength(1)
+  })
+
+  test('CA-18-05: os dados estruturados da home do blog continuam válidos', async ({ request }) => {
+    const html = await (await request.get('/blog')).text()
+    const blocos = blocosDeJsonLd(html).map((texto) => JSON.parse(texto) as Record<string, unknown>)
+
+    expect(blocos.length).toBeGreaterThan(0)
+    expect(blocos.map((bloco) => bloco['@type'])).toContain('BreadcrumbList')
+    expect(JSON.stringify(blocos)).not.toContain('Bem-vindo')
   })
 
   test('a página 2 tem canônica própria', async ({ request }) => {
@@ -131,17 +237,75 @@ test('CA-16-04: a avaliação vai para moderação, e nada fica no navegador', a
   await abrir(page, ARTIGO)
 
   const formulario = page.locator('.ts-blog-avaliacoes__enviar')
-  await formulario.locator('.ts-blog-nota__opcao').nth(3).click()
+  await escolherNota(formulario, 3)
   await formulario.getByLabel('Nome').fill(NOME)
   await formulario.getByLabel('E-mail (não é publicado)').fill(EMAIL)
+  await esperarOTempoMinimo(page)
   await formulario.getByRole('button', { name: 'Enviar avaliação' }).click()
 
-  await expect(formulario.getByRole('status')).toContainText('moderação')
+  await expect(formulario.getByRole('status')).toContainText('passar pela moderação')
   const guardado = await page.evaluate(() =>
     JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]),
   )
   expect(guardado).not.toMatch(/Joana|joana\.prova/)
   expect(enderecos.join('\n')).not.toMatch(/Joana|joana\.prova/)
+})
+
+// T-1802 · REQ-18-05
+test('CA-18-06: link no comentário é recusado no campo e nada é publicado', async ({ page }) => {
+  const envios: string[] = []
+  page.on('request', (pedido) => {
+    if (pedido.method() === 'POST') envios.push(pedido.url())
+  })
+  await abrir(page, ARTIGO)
+
+  const formulario = page.locator('.ts-blog-avaliacoes__enviar')
+  await escolherNota(formulario, 3)
+  await formulario.getByLabel('Nome').fill(NOME)
+  await formulario.getByLabel('E-mail (não é publicado)').fill(EMAIL)
+  await formulario.getByLabel('Comentário (opcional)').fill('Compre em www.exemplo.com.br')
+  await esperarOTempoMinimo(page)
+  await formulario.getByRole('button', { name: 'Enviar avaliação' }).click()
+
+  await expect(formulario.getByText('Não é possível enviar links no comentário.')).toBeVisible()
+  expect(envios).toEqual([])
+})
+
+test('CA-18-07: o envio antes de 3 segundos pede para esperar e não sai do navegador', async ({
+  page,
+}) => {
+  const envios: string[] = []
+  page.on('request', (pedido) => {
+    if (pedido.method() === 'POST') envios.push(pedido.url())
+  })
+  await abrir(page, ARTIGO)
+
+  const formulario = page.locator('.ts-blog-avaliacoes__enviar')
+  await escolherNota(formulario, 3)
+  await formulario.getByLabel('Nome').fill(NOME)
+  await formulario.getByLabel('E-mail (não é publicado)').fill(EMAIL)
+  // O relógio volta ao passado: para o formulário, nenhum tempo passou desde que abriu.
+  await page.evaluate(() => {
+    Date.now = () => 0
+  })
+  await formulario.getByRole('button', { name: 'Enviar avaliação' }).click()
+
+  await expect(formulario.getByRole('alert')).toContainText('espere alguns segundos')
+  expect(envios).toEqual([])
+})
+
+test('o campo-isca fica fora da tela, fora do teclado e escondido dos leitores de tela', async ({
+  page,
+}) => {
+  await abrir(page, ARTIGO)
+
+  const isca = page.locator('.ts-blog-avaliacoes__enviar input[name="website"]')
+  const caixa = (await isca.boundingBox())!
+
+  await expect(isca).toHaveAttribute('tabindex', '-1')
+  await expect(page.locator('.ts-blog-isca')).toHaveAttribute('aria-hidden', 'true')
+  expect(caixa.x + caixa.width).toBeLessThan(0)
+  await expect(page.locator('.ts-blog-avaliacoes__enviar').getByLabel('website')).toHaveCount(0)
 })
 
 test('CA-16-05: sem nota, o erro aparece no campo e nada é enviado', async ({ page }) => {

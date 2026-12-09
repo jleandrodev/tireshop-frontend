@@ -8,6 +8,7 @@ import { useBuscaPneu } from '~~/layers/catalogo'
 import { useCarrinho } from '~~/layers/carrinho'
 import {
   metadadosDoArtigo,
+  dividirCorpoNaIntroducao,
   minutosDeLeitura,
   sumarioDe,
   useAvaliacoesDoArtigo,
@@ -43,7 +44,16 @@ if (busca.data.value?.inexistente) {
 }
 
 const artigo = computed(() => busca.data.value?.artigo ?? null)
-const sumario = computed(() => (artigo.value ? sumarioDe(artigo.value.corpo) : []))
+// T-1803 · REQ-18-03: com resumo, o sumário vem logo depois dele e antes do corpo inteiro; sem
+// resumo, vem depois da introdução (os blocos antes do primeiro H2). Os índices das âncoras são os
+// do trecho que vem depois do sumário.
+const partes = computed(() => {
+  const corpo = artigo.value?.corpo ?? []
+  return artigo.value?.resumoDoTexto
+    ? { introducao: [], resto: corpo }
+    : dividirCorpoNaIntroducao(corpo)
+})
+const sumario = computed(() => sumarioDe(partes.value.resto))
 const ancoras = computed(() =>
   Object.fromEntries(sumario.value.map((item) => [item.indice, item.ancora])),
 )
@@ -107,6 +117,9 @@ useMetadados(() => seo.value?.metadados, { tituloPadrao: 'Blog | TireShop' })
             Nota {{ media.media.toLocaleString('pt-BR') }} de 5 ({{ media.total }})
           </a>
         </p>
+        <p v-if="artigo.resumoDoTexto" class="ts-artigo-pagina__resumo" data-resumo>
+          {{ artigo.resumoDoTexto }}
+        </p>
       </header>
       <img
         class="ts-artigo-pagina__capa"
@@ -116,8 +129,9 @@ useMetadados(() => seo.value?.metadados, { tituloPadrao: 'Blog | TireShop' })
         :alt="artigo.imagem.alt"
         fetchpriority="high"
       />
+      <BlocosDeTexto :blocos="partes.introducao" prefixo-id="intro" />
       <SumarioDoArtigo :itens="sumario" />
-      <BlocosDeTexto :blocos="artigo.corpo" :ancoras="ancoras" prefixo-id="art" />
+      <BlocosDeTexto :blocos="partes.resto" :ancoras="ancoras" prefixo-id="art" />
       <CardAutor :autor="artigo.autor" />
       <section
         v-if="artigo.produtosRelacionados.length"

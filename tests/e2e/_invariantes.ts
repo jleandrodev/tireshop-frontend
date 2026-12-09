@@ -135,7 +135,10 @@ const ALVO_MINIMO_PX = 44
 // grande, o botão "Conheça a loja" (44 px) é o alvo principal; mudar a altura mudaria o cartão.
 // `.ts-banner__ponto` (T-0915): o mesmo caso de `.ts-carrossel__ponto`, nos pontos do banner da
 // Home (spec 09, seção 6: "pontos com alvo de 24 px, setas com 44 px").
+// `.ts-blog-isca input` (T-1805): o campo-isca do formulário de avaliação não é alvo de ninguém:
+// fica a 10000 px fora da tela, com `aria-hidden` e `tabindex="-1"`; só um robô o preenche.
 const EXCECOES_ALVO_PEQUENO = [
+  '.ts-blog-isca input',
   '.ts-carrossel__ponto',
   '.ts-banner__ponto',
   '.ts-loja__tel',

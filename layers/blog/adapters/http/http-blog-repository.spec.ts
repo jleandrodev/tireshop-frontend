@@ -70,6 +70,32 @@ describe('HttpBlogRepository', () => {
     expect(resultado.valor.autor.totalDeArtigos).toBeGreaterThan(0)
   })
 
+  // T-1801 · REQ-18-01
+  test('o resumo do texto chega como texto, e sumido ou em branco vira null', async () => {
+    const mapear = async (resumoDoTexto: unknown) => {
+      const corpo = { ...ler('blog-artigo'), resumoDoTexto }
+      const resultado = await criarHttpBlogRepository(cliente(corpo).http).artigo(slug('x'))
+      return resultado.ok ? resultado.valor.resumoDoTexto : resultado
+    }
+
+    expect(await mapear('Primeira frase. Segunda frase.')).toBe('Primeira frase. Segunda frase.')
+    expect(await mapear('   ')).toBeNull()
+    expect(await mapear(null)).toBeNull()
+    expect(await mapear(undefined)).toMatchObject({ ok: false, erro: { tipo: 'ErroDeContrato' } })
+  })
+
+  test('o exemplo do artigo tem resumo de 2 a 3 frases, e o corpo não repete o resumo', async () => {
+    const resultado = await criarHttpBlogRepository(cliente(ler('blog-artigo')).http).artigo(
+      slug('pneu-ressecado'),
+    )
+
+    if (!resultado.ok) throw new Error(JSON.stringify(resultado.erro))
+    const frases = resultado.valor.resumoDoTexto!.split(/(?<=[.!?])\s+/)
+    expect(frases.length).toBeGreaterThanOrEqual(2)
+    expect(frases.length).toBeLessThanOrEqual(3)
+    expect(resultado.valor.corpo[0]).toMatchObject({ tipo: 'titulo', nivel: 2 })
+  })
+
   test.each([
     ['blocos', [{ tipo: 'paragrafo', html: '<script>x</script>' }], 'blocos.0.html'],
     ['blocos', [{ tipo: 'desconhecido' }], 'blocos.0'],
@@ -106,7 +132,14 @@ describe('HttpBlogRepository', () => {
 })
 
 describe('HttpAvaliacoesDoArtigoGateway', () => {
-  const envio = { nome: 'Marina', email: 'marina@exemplo.com', nota: 5, comentario: null }
+  const envio = {
+    nome: 'Marina',
+    email: 'marina@exemplo.com',
+    nota: 5,
+    comentario: null,
+    website: '' as const,
+    renderizadoEm: '2026-12-08T14:30:00.000Z',
+  }
 
   test('lista a página pedida', async () => {
     const { http, pedidos } = cliente(ler('blog-avaliacoes'))
