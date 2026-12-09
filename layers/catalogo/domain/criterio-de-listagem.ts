@@ -25,14 +25,27 @@ export type Vitrine = 'ofertas'
 /** "Ofertas da semana": 8 produtos (2 linhas de 4 no computador). */
 export const POR_PAGINA_DA_VITRINE = 8
 
-/** Os três filtros do seletor do Comparar; valor vazio é "todos". */
+/** Os filtros que o cliente vê no seletor do Comparar: Largura, Altura e Aro separados (cliente,
+ *  01/12/2026: um `select` só de medidas vira número muito grande de opções), Marca e Preço à
+ *  vista. Valor vazio é "todos". */
 export type FiltroDoSeletor = {
-  readonly medida?: string
+  readonly largura?: string
+  readonly altura?: string
+  readonly aro?: string
   readonly marca?: string
   readonly preco?: string
 }
 
-const FACETAS_DO_SELETOR = ['medida', 'marca', 'preco'] as const
+/** O que o seletor pede à API: as medidas (rótulos, ex.: "225/45 R17") que combinam com
+ *  Largura/Altura/Aro escolhidos, mais marca e faixa de preço. */
+export type PedidoDoSeletor = {
+  readonly medidas?: readonly string[]
+  readonly marca?: string
+  readonly preco?: string
+}
+
+/** Só pneus com estoque aparecem no Comparar (cliente, 01/12/2026). */
+export const DISPONIBILIDADE_DO_SELETOR = 'em_estoque'
 
 function ehOrdemValida(valor: string): valor is Ordenacao {
   return (ORDENS_VALIDAS as readonly string[]).includes(valor)
@@ -71,15 +84,16 @@ export class CriterioDeListagem {
     )
   }
 
-  /** O critério do seletor do Comparar: sem categoria, 48 por página, e só os filtros escolhidos
-   *  (filtro vazio não vai à API). */
-  static doSeletor(filtro: FiltroDoSeletor): CriterioDeListagem {
+  /** O critério do seletor do Comparar: sem categoria, 48 por página, só com estoque
+   *  (`disponibilidade=em_estoque`) e só os filtros escolhidos (filtro vazio não vai à API). */
+  static doSeletor(pedido: PedidoDoSeletor): CriterioDeListagem {
     let criterio = CriterioDeListagem.inicial(undefined, POR_PAGINA_DO_SELETOR)
-    for (const chave of FACETAS_DO_SELETOR) {
-      const valor = filtro[chave]?.trim()
+    for (const medida of pedido.medidas ?? []) criterio = criterio.alternar('medida', medida)
+    for (const chave of ['marca', 'preco'] as const) {
+      const valor = pedido[chave]?.trim()
       if (valor) criterio = criterio.alternar(chave, valor)
     }
-    return criterio
+    return criterio.alternar('disponibilidade', DISPONIBILIDADE_DO_SELETOR)
   }
 
   alternar(chave: string, valor: string): CriterioDeListagem {

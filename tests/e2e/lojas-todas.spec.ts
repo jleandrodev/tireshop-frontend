@@ -146,6 +146,25 @@ test('CA-12-13: em 390 px, cards de contato em 1 coluna, vitrine em 2, nenhum bo
   }
 })
 
+test('Ajuste do cliente (01/12): no celular, o topo da loja mostra "Solicite orçamento" (e só ele)', async ({
+  page,
+  request,
+}) => {
+  test.skip(!noCelular(page), 'só no celular (390 px)')
+  for (const loja of await asLojas(request)) {
+    await abrir(page, loja.slug)
+
+    const topo = page.locator('header.ts-lojahead')
+    const orcamento = topo.getByRole('link', { name: 'Solicite orçamento' })
+    await expect(orcamento, loja.slug).toBeVisible()
+    await expect(orcamento, loja.slug).toHaveAttribute('href', /Orcamento/)
+    const caixa = (await orcamento.boundingBox())!
+    expect(caixa.x + caixa.width, loja.slug).toBeLessThanOrEqual(390)
+    expect(caixa.height, loja.slug).toBeGreaterThanOrEqual(44)
+    await expect(topo.getByRole('link', { name: 'Agendar serviço' }), loja.slug).toBeHidden()
+  }
+})
+
 test('no celular, o carrossel troca pelos pontos (24 px ou mais) e pelo arraste, e não anda sozinho em 6 segundos', async ({
   page,
 }) => {

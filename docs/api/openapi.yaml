@@ -141,6 +141,7 @@ paths:
         - { name: runflat, in: query, schema: { type: array, items: { type: string, enum: [Sim, Não] } }, style: form, explode: true }
         - { name: terreno, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
         - { name: desenho, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: disponibilidade, in: query, schema: { type: array, items: { type: string, enum: [em_estoque] } }, style: form, explode: true, description: 'Proposta (Comparar, 01/12/2026): com `em_estoque`, a lista e as contagens das facetas só consideram pneus com estoque. Sem o parâmetro, o comportamento é o de hoje.' }
         - { name: ordem, in: query, schema: { $ref: '#/components/schemas/Ordenacao' } }
         - { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 } }
         - { name: porPagina, in: query, schema: { type: integer, minimum: 1, maximum: 48, default: 12 } }

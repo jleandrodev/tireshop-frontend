@@ -18,6 +18,7 @@ export type ProdutoBase = {
   readonly runFlat: boolean
   readonly terreno: string
   readonly desenho: string | null
+  readonly disponibilidade?: string
 }
 
 export type CategoriaBase = {
@@ -41,6 +42,8 @@ export type FiltrosDeProdutos = {
   terreno?: readonly string[]
   desenho?: readonly string[]
   preco?: readonly string[]
+  /** Ajuste do cliente (01/12/2026): `em_estoque` tira da lista e das contagens o que não tem estoque. */
+  disponibilidade?: readonly string[]
   ordem?: string
   pagina?: number
   porPagina?: number
@@ -174,7 +177,12 @@ function aplicaFacetas(
   filtros: FiltrosDeProdutos,
   ignorar?: keyof typeof CHAVE_DA_FACETA | 'preco',
 ): readonly ProdutoBase[] {
-  let resultado = ignorar === 'preco' ? produtos : aplicaPreco(produtos, filtros.preco)
+  const disponibilidades = filtros.disponibilidade
+  let resultado =
+    disponibilidades && disponibilidades.length > 0
+      ? produtos.filter((produto) => disponibilidades.includes(produto.disponibilidade ?? ''))
+      : produtos
+  if (ignorar !== 'preco') resultado = aplicaPreco(resultado, filtros.preco)
   for (const chave of Object.keys(CHAVE_DA_FACETA) as (keyof typeof CHAVE_DA_FACETA)[]) {
     if (chave === ignorar) continue
     const valores = filtros[chave]

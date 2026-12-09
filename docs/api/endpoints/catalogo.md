@@ -32,7 +32,7 @@ Schemas em [../openapi.yaml](../openapi.yaml): `Categoria`, `ListaDeProdutos`, `
 e as **facetas com contagem**.
 
 **Telas:** listagem; vitrine "Ofertas da semana" da Home (`?vitrine=ofertas&porPagina=8`); seletor do
-Comparar (`?medida=…&marca=…&preco=…&porPagina=48`).
+Comparar (`?medida=…&marca=…&preco=…&disponibilidade=em_estoque&porPagina=48`; o seletor separa Largura, Altura e Aro a partir do rótulo das opções da faceta `medida`, e pede as medidas que combinam).
 **Exemplos:** [primeira página](../examples/produtos-lista.json), [última](../examples/produtos-lista-pagina-3.json),
 [por medida](../examples/produtos-lista-medida-225-45-r17.json), [vazia](../examples/produtos-lista-vazia.json),
 [vitrine](../examples/produtos-vitrine-ofertas.json).
@@ -41,6 +41,7 @@ Comparar (`?medida=…&marca=…&preco=…&porPagina=48`).
 |---|---|
 | `categoria` | Slug. Aplica a seleção fixa da categoria (departamento, aro, medida ou marca). |
 | `aro`, `medida`, `marca`, `preco`, `runflat`, `terreno`, `desenho` | Repetíveis. O valor é o `valor` da opção da faceta. |
+| `disponibilidade` | **Proposta (Comparar, 01/12/2026).** `em_estoque`: a lista e as contagens das facetas só consideram pneus com estoque. Sem o parâmetro, tudo como hoje. Repetível; outros valores são reservados. |
 | `ordem` | `mais_vendidos` (padrão), `menor_preco`, `maior_preco`, `melhor_avaliados`. |
 | `pagina`, `porPagina` | Padrão 1 e 12. A listagem sempre pede 12. |
 | `vitrine` | `ofertas`: lista curada pelo comercial. Ignora facetas. |

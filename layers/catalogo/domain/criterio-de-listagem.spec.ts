@@ -148,11 +148,12 @@ describe('paraQuery e deQuery', () => {
   })
 })
 
-// T-0806 · REQ-08-03: o critério do seletor do Comparar.
+// T-0806 · REQ-08-03: o critério do seletor do Comparar. Ajuste do cliente (01/12/2026): só com
+// estoque, e a medida vai como lista de rótulos (Largura/Altura/Aro combinados).
 describe('CriterioDeListagem.doSeletor', () => {
-  test('sem categoria, com 48 por página e os três filtros escolhidos', () => {
+  test('sem categoria, com 48 por página, só com estoque e os filtros escolhidos', () => {
     const criterio = CriterioDeListagem.doSeletor({
-      medida: '225/45 R17',
+      medidas: ['225/45 R17', '225/50 R17'],
       marca: 'hankook',
       preco: '0-450',
     })
@@ -163,18 +164,23 @@ describe('CriterioDeListagem.doSeletor', () => {
     expect(criterio.pagina).toBe(1)
     expect(criterio.facetas).toEqual(
       new Map([
-        ['medida', new Set(['225/45 R17'])],
+        ['medida', new Set(['225/45 R17', '225/50 R17'])],
         ['marca', new Set(['hankook'])],
         ['preco', new Set(['0-450'])],
+        ['disponibilidade', new Set(['em_estoque'])],
       ]),
     )
   })
 
-  test('filtro vazio (ou só espaços) não entra', () => {
-    const criterio = CriterioDeListagem.doSeletor({ medida: '225/45 R17', marca: '', preco: ' ' })
+  test('filtro vazio (ou só espaços) não entra; a disponibilidade sempre vai', () => {
+    const criterio = CriterioDeListagem.doSeletor({
+      medidas: ['225/45 R17'],
+      marca: '',
+      preco: ' ',
+    })
 
-    expect([...criterio.facetas.keys()]).toEqual(['medida'])
-    expect(CriterioDeListagem.doSeletor({}).temFiltro()).toBe(false)
+    expect([...criterio.facetas.keys()]).toEqual(['medida', 'disponibilidade'])
+    expect([...CriterioDeListagem.doSeletor({}).facetas.keys()]).toEqual(['disponibilidade'])
   })
 })
 
