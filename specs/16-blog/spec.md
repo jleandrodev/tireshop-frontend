@@ -18,11 +18,11 @@ URLs antigas redirecionadas.
 
 | Id | Requisito | RF do PRD |
 |---|---|---|
-| REQ-16-01 | `/blog` tem H1, introdução com "Ler mais", artigo em destaque, artigos recentes paginados, categorias, mais lidos, autores e a chamada para a busca de pneus. | RF-24, RNF-01, RNF-06 |
+| REQ-16-01 | `/blog` tem H1, introdução com "Ler mais" (só na primeira página: [REQ-18-04](../18-blog-geo/spec.md)), artigo em destaque, artigos recentes paginados, categorias, mais lidos, autores e a chamada para a busca de pneus. | RF-24, RNF-01, RNF-06 |
 | REQ-16-02 | `/blog/categoria/<slug>` tem H1, introdução, grade paginada, as outras categorias, estado vazio e 404. | RF-24, RNF-01, RNF-06 |
-| REQ-16-03 | `/blog/<slug>` tem migalhas, H1, autor, datas, tempo de leitura, capa, sumário, corpo, card do autor, pneus citados, artigos relacionados e a chamada para a busca. | RF-24, RNF-01, RNF-02 |
+| REQ-16-03 | `/blog/<slug>` tem migalhas, H1, autor, datas, tempo de leitura, resumo ([REQ-18-01](../18-blog-geo/spec.md)), capa, sumário (posição em [REQ-18-03](../18-blog-geo/spec.md)), corpo, card do autor, pneus citados, artigos relacionados e a chamada para a busca. | RF-24, RNF-01, RNF-02 |
 | REQ-16-04 | `/blog/autores` lista os autores; `/blog/autor/<slug>` mostra o perfil e os artigos dele. | RF-25, RNF-01 |
-| REQ-16-05 | O artigo mostra a nota média e os comentários aprovados; o visitante envia nome, e-mail, nota de 1 a 5 e comentário opcional, que passa por moderação. | RF-26, RNF-06, RNF-08 |
+| REQ-16-05 | O artigo mostra a nota média e os comentários aprovados; o visitante envia nome, e-mail, nota de 1 a 5 e comentário opcional, que passa por moderação; links e envio apressado são recusados ([REQ-18-05](../18-blog-geo/spec.md)). | RF-26, RNF-06, RNF-08 |
 | REQ-16-06 | As páginas do blog têm metadados e JSON-LD, e entram no sitemap. A marcação só descreve o que está na página, e nota ilustrativa não é marcada. | RF-27, RNF-01 |
 | REQ-16-07 | As URLs do blog atual respondem 301 para as novas, mantendo a consulta. | RF-27, RNF-01 |
 | REQ-16-08 | O menu, o rodapé, a Home e a página 404 levam ao blog novo, na mesma aba. | RF-24, RF-17, RF-01 |
