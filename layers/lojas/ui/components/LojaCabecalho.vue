@@ -6,7 +6,8 @@ import type { Loja } from '../../domain/loja'
 // T-1216 · REQ-12-09 (ADR 0009): o cabeçalho da página de loja (`cabecalho-loja.html.j2`). Só a
 // marca, os contatos e as ações **da loja**: sem barra de topo, busca, menu, carrinho e Entrar. O
 // logo é o único link para o e-commerce (a Home; 26/11: sem o botão "Loja online"). "Agendar
-// serviço" só quando a loja tem URL de agendamento. Nenhum botão usa o verde de ação.
+// serviço" só quando a loja tem URL de agendamento. No celular só "Solicite orçamento" fica no
+// topo (cliente, 01/12/2026); agendamento e redes saem. Nenhum botão usa o verde de ação.
 const props = defineProps<{ loja: Loja }>()
 
 // O protótipo mostra só o primeiro telefone quando a API manda dois ("A / B").
@@ -51,7 +52,7 @@ const whatsapp = computed(() => props.loja.whatsappPrincipal())
           :href="loja.agendamentoUrl"
           >Agendar serviço</a
         >
-        <a class="ts-btn ts-btn--ink ts-lojahead__extra" :href="loja.orcamentoUrl"
+        <a class="ts-btn ts-btn--ink ts-lojahead__orcamento" :href="loja.orcamentoUrl"
           >Solicite orçamento</a
         >
       </nav>

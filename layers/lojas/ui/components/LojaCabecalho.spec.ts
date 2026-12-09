@@ -57,6 +57,17 @@ describe('LojaCabecalho', () => {
     )
   })
 
+  test('"Solicite orçamento" tem a classe que o CSS mantém visível no celular; "Agendar serviço", não', async () => {
+    const wrapper = await montar(umaLojaDeNovoHamburgo())
+
+    const acoes = wrapper.find('nav[aria-label="Ações da loja"]')
+    const orcamento = acoes.findAll('a').find((a) => a.text() === 'Solicite orçamento')
+    const agendar = acoes.findAll('a').find((a) => a.text() === 'Agendar serviço')
+    expect(orcamento?.classes()).toContain('ts-lojahead__orcamento')
+    expect(orcamento?.classes()).not.toContain('ts-lojahead__extra')
+    expect(agendar?.classes()).toContain('ts-lojahead__extra')
+  })
+
   test('o logo leva à Home e é o único link interno; não existe "Loja online"', async () => {
     const wrapper = await montar(umaLojaDeNovoHamburgo())
 
