@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, useTemplateRef } from 'vue'
+import { nextTick, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import { useMedicao } from '#layers/shared'
 import { COMENTARIO_MAXIMO, NOME_MAXIMO } from '../../domain/avaliacao-do-artigo'
 import { useEnvioDeAvaliacao } from '../composables/use-blog'
 
 // T-1618 · REQ-16-05 (RNF-08): nota e comentário de visitante, sem conta. Erro junto do campo, com
 // foco no primeiro; falha de envio mantém o que foi digitado; a confirmação avisa da moderação.
-// Nada vai para o armazenamento do navegador. `site` é um campo-isca: gente não o vê; envio com ele
-// preenchido recebe a mesma resposta e não sai do navegador.
+// Nada vai para o armazenamento do navegador. T-1802 · REQ-18-05: `website` é um campo-isca, fora da
+// tela e fora do teclado e dos leitores de tela; envio com ele preenchido recebe a mesma resposta e
+// não sai do navegador. O domínio recusa links e envio em menos de 3 s desde que o formulário abriu.
 const props = defineProps<{ slug: string; hrefPrivacidade: string }>()
 
 const { avaliar } = useEnvioDeAvaliacao()
@@ -16,6 +17,10 @@ const medidor = useMedicao()
 const VAZIO = { nome: '', email: '', nota: null as number | null, comentario: '' }
 const dados = reactive({ ...VAZIO })
 const isca = ref('')
+const abertoEm = ref(0)
+onMounted(() => {
+  abertoEm.value = Date.now()
+})
 const erros = ref<Record<string, string>>({})
 const falhaGeral = ref('')
 const confirmacao = ref('')
@@ -40,7 +45,7 @@ async function aoEnviar(evento: Event): Promise<void> {
   if (isca.value) return confirmar(CONFIRMACAO_DA_ISCA)
   enviando.value = true
   try {
-    const resultado = await avaliar(props.slug, { ...dados })
+    const resultado = await avaliar(props.slug, { ...dados, renderizadoEm: abertoEm.value })
     if (resultado.ok) {
       // T-1713: só a nota e o artigo; o nome, o e-mail e o comentário ficam de fora.
       medidor.registrar({ nome: 'avaliacao_enviada', artigo: props.slug, nota: dados.nota! })
@@ -51,6 +56,7 @@ async function aoEnviar(evento: Event): Promise<void> {
       return
     }
     erros.value = Object.fromEntries(resultado.erro.campos.map((c) => [c.campo, c.mensagem]))
+    falhaGeral.value = erros.value.geral ?? ''
     await nextTick()
     formulario.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
   } finally {
@@ -97,7 +103,7 @@ async function aoEnviar(evento: Event): Promise<void> {
       />
     </Campo>
     <div class="ts-blog-isca" aria-hidden="true">
-      <input v-model="isca" name="site" type="text" tabindex="-1" autocomplete="off" />
+      <input v-model="isca" name="website" type="text" tabindex="-1" autocomplete="off" />
     </div>
     <p class="ts-form__nota">
       Seu nome e o comentário aparecem depois da moderação.

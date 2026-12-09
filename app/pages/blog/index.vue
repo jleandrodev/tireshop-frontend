@@ -31,7 +31,10 @@ const busca = useAsyncData<{ blog: PaginaDoBlog | null; erro: ErroDoBlog | null 
 await Promise.all([busca, artigos.pronto])
 
 const blog = computed(() => busca.data.value?.blog ?? null)
-const destaque = computed(() => (artigos.pagina.value === 1 ? blog.value?.destaque : null))
+// T-1804 · REQ-18-04: o texto de apresentação e o destaque só na primeira página da listagem
+// (sem `?pagina` ou com `pagina=1`); nas outras, H1 e lista.
+const primeiraPagina = computed(() => artigos.pagina.value === 1)
+const destaque = computed(() => (primeiraPagina.value ? blog.value?.destaque : null))
 
 const origem = useOrigemDoSite()
 const seo = computed(() =>
@@ -47,7 +50,7 @@ useMetadados(() => seo.value?.metadados, { tituloPadrao: 'Blog | TireShop' })
     <Migalhas :migalhas="seo?.migalhas ?? [{ rotulo: 'Blog', href: null }]" />
     <header class="ts-blog-cabeca">
       <h1>{{ blog?.titulo ?? 'Blog TireShop' }}</h1>
-      <TextoDeApoio v-if="blog" nivel-titulo="h2" :corpo="blog.introducao" />
+      <TextoDeApoio v-if="blog && primeiraPagina" nivel-titulo="h2" :corpo="blog.introducao" />
     </header>
     <EstadoDeErro
       v-if="busca.data.value?.erro"
