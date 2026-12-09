@@ -44,7 +44,7 @@ for (const [caso, ids] of [
   })
 }
 
-test('regras de _comparar: 2 a 4 colunas, primeira coluna fixa, melhor valor, INMETRO, 3 filtros, lista com 2 ou mais, etiquetas = colunas', async ({
+test('regras de _comparar: 2 a 4 colunas, primeira coluna fixa, melhor valor, INMETRO, 5 filtros, lista com 2 ou mais, etiquetas = colunas', async ({
   page,
 }) => {
   await abrirComparar(page, TRES)
@@ -60,7 +60,7 @@ test('regras de _comparar: 2 a 4 colunas, primeira coluna fixa, melhor valor, IN
   ).toBe('sticky')
   expect(await page.locator('td.ts-comp__melhor').count()).toBeGreaterThanOrEqual(1)
   await expect(page.locator('tr[data-linha="inmetro"] img')).toHaveCount(3)
-  await expect(page.locator('.ts-seletor__filtros select')).toHaveCount(3)
+  await expect(page.locator('.ts-seletor__filtros select')).toHaveCount(5)
   expect(await itensDaLista(page).count()).toBeGreaterThanOrEqual(2)
   await expect(etiquetas(page)).toHaveCount(quantas)
 })

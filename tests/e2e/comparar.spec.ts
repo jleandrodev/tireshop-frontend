@@ -167,13 +167,18 @@ test('Ajuste do cliente (01/12): Largura, Altura e Aro são filtros separados, e
 })
 
 test('Ajuste do cliente (01/12): só aparecem na lista pneus com estoque', async ({ page }) => {
+  await abrirComparar(page, ['3084'])
+  await expect(itensDaLista(page)).toHaveCount(6)
+
+  // A primeira carga vem do servidor; a seguinte, do navegador, onde a resposta pode ser trocada.
   await page.route('**/api/mock/produtos?**', async (rota) => {
     const resposta = await rota.fetch()
     const corpo = (await resposta.json()) as { itens: Record<string, unknown>[] }
     corpo.itens[0]!.disponibilidade = 'sem_estoque'
     await rota.fulfill({ json: corpo })
   })
-  await abrirComparar(page, ['3084'])
+  await page.locator('#comp-f-marca').selectOption({ label: 'Hankook' })
+  await page.locator('#comp-f-marca').selectOption({ label: 'Todas as marcas' })
 
   await expect(itensDaLista(page)).toHaveCount(5)
   await expect(page.locator('.ts-seletor__lista')).not.toContainText('Sem estoque')
