@@ -50,6 +50,8 @@ export const PaginaDeArtigosSchema = z.object({
 export const ArtigoSchema = ArtigoResumoSchema.extend({
   autor: AutorSchema,
   linhaDeApoio: z.string().nullable(),
+  /** T-1801 · REQ-18-01: texto simples, 2 a 3 frases; `null` quando a liveSEO ainda não escreveu. */
+  resumoDoTexto: z.string().nullable(),
   atualizadoEm: z.iso.date(),
   blocos: z.array(z.unknown()),
   produtosRelacionados: z.array(z.unknown()),
@@ -103,6 +105,10 @@ export const EnvioDeAvaliacaoSchema = z.object({
   email: z.email(),
   nota: z.number().int().min(1).max(5),
   comentario: z.string().max(1500).nullable(),
+  /** T-1802 · REQ-18-05: campo-isca, sempre vazio; o backend descarta quem o preencher. */
+  website: z.string().max(200),
+  /** T-1802: quando o formulário apareceu; o backend recusa envio com menos de 3 s. */
+  renderizadoEm: z.iso.datetime(),
 })
 
 export const ConfirmacaoDaAvaliacaoSchema = z.object({ mensagem: z.string() })

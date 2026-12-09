@@ -35,6 +35,19 @@ export function sumarioDe(corpo: readonly BlocoDeTexto[]): ItemDoSumario[] {
   return itens
 }
 
+/**
+ * T-1803 · REQ-18-03: onde o sumário entra quando o artigo não tem resumo — depois da introdução,
+ * isto é, dos blocos que vêm antes do primeiro título de nível 2. Sem nenhum H2, tudo é introdução.
+ */
+export function dividirCorpoNaIntroducao(corpo: readonly BlocoDeTexto[]): {
+  readonly introducao: readonly BlocoDeTexto[]
+  readonly resto: readonly BlocoDeTexto[]
+} {
+  const posicao = corpo.findIndex((bloco) => bloco.tipo === 'titulo' && bloco.nivel === 2)
+  if (posicao === -1) return { introducao: corpo, resto: [] }
+  return { introducao: corpo.slice(0, posicao), resto: corpo.slice(posicao) }
+}
+
 function semTags(html: string): string {
   return html.replace(/<[^<>]*>/g, ' ')
 }

@@ -1,7 +1,7 @@
 {
   "pagina": {
     "titulo": "Blog TireShop: tudo sobre pneus, manutenção e automobilismo",
-    "introducaoHtml": "<p>Aqui no Blog da TireShop você acessa os melhores conteúdos sobre automobilismo e conhece tudo desse universo. Acesse para conferir!</p>",
+    "introducaoHtml": "<p>Bem-vindo ao Blog da TireShop, o espaço onde reunimos guias, dicas de manutenção e explicações técnicas para você escolher e cuidar bem dos seus pneus. Aqui você aprende a ler as medidas, a saber a hora certa de trocar e a evitar os problemas mais comuns, seja nos <a href=\"/c/pneus-para-carros\">pneus para carros</a> do dia a dia, seja nos <a href=\"https://www.tireshop.com.br/0/5/Pneus-Pick-ups-e-SUVs\">pneus para SUVs e pick-ups</a> que enfrentam estrada e terra.</p><p>Na hora de comprar, vá direto às categorias da loja: veja os <a href=\"/c/carros-aro-17\">pneus para carros aro 17</a>, os <a href=\"https://www.tireshop.com.br/0/21/Pneus-para-Caminhao\">pneus para caminhão</a> e os <a href=\"https://www.tireshop.com.br/0/20/Pneus-Agricola\">pneus agrícolas</a>. Se preferir, comece pelos artigos abaixo e depois procure a medida certa para o seu veículo.</p>",
     "destaque": "pneu-ressecado",
     "maisLidos": [
       "como-ler-as-medidas-do-pneu",
@@ -95,15 +95,8 @@
         "alt": ""
       },
       "linhaDeApoio": "Pneu ressecado: como identificar, riscos e o que fazer",
+      "resumoDoTexto": "Pneu ressecado é aquele em que a borracha perdeu elasticidade por causa do sol, do tempo e do envelhecimento, e isso reduz a aderência e a segurança. Este guia mostra como identificar rachaduras e sulcos craquelados e quais são os riscos de rodar assim. Também explica por que a troca por pneus novos é a solução segura e como prevenir o problema.",
       "blocos": [
-        {
-          "tipo": "paragrafo",
-          "html": "Resumo do conteúdo:"
-        },
-        {
-          "tipo": "paragrafo",
-          "html": "Entenda o que é o pneu ressecado, como a degradação da borracha afeta a segurança e os principais fatores que aceleram o problema, como sol e tempo parado. Veja como identificar rachaduras, confira a tabela comparativa e saiba por que a troca por pneus novos é a única solução segura. Aproveite dicas práticas de prevenção e garanta a melhor escolha."
-        },
         {
           "tipo": "titulo",
           "nivel": 2,
@@ -382,6 +375,7 @@
         "alt": ""
       },
       "linhaDeApoio": "Pneus A/T, H/T e M/T: guia completo para SUVs e picapes",
+      "resumoDoTexto": null,
       "blocos": [
         {
           "tipo": "paragrafo",
@@ -576,6 +570,7 @@
         "alt": ""
       },
       "linhaDeApoio": "Aprenda como o rodízio de pneus ajuda a economizar combustível, evita o desgaste irregular!",
+      "resumoDoTexto": null,
       "blocos": [
         {
           "tipo": "paragrafo",
@@ -776,6 +771,7 @@
         "alt": ""
       },
       "linhaDeApoio": "30 carros de corris mais famosos da história!",
+      "resumoDoTexto": null,
       "blocos": [
         {
           "tipo": "paragrafo",
@@ -1226,6 +1222,7 @@
         "alt": ""
       },
       "linhaDeApoio": "Carro híbrido: entenda o conceito e as diferenças para outros tipos",
+      "resumoDoTexto": null,
       "blocos": [
         {
           "tipo": "paragrafo",
@@ -1445,6 +1442,7 @@
         "alt": ""
       },
       "linhaDeApoio": "O que é, causas, dicas para evitar e mais",
+      "resumoDoTexto": null,
       "blocos": [
         {
           "tipo": "paragrafo",
@@ -1652,6 +1650,7 @@
         "alt": ""
       },
       "linhaDeApoio": "Afinal, o que pode ocasionar uma aquaplanagem?",
+      "resumoDoTexto": null,
       "blocos": [
         {
           "tipo": "paragrafo",
@@ -1805,6 +1804,7 @@
         "alt": ""
       },
       "linhaDeApoio": "O que significa cada código presente nos pneus?",
+      "resumoDoTexto": null,
       "blocos": [
         {
           "tipo": "paragrafo",

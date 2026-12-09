@@ -25,6 +25,7 @@ type ArtigoBase = {
   atualizadoEm: string
   imagem: ImagemBase
   linhaDeApoio: string | null
+  resumoDoTexto?: string | null
   blocos: unknown[]
   produtos: string[]
   seo: SeoBase
@@ -192,6 +193,7 @@ export function montarArtigoDoBlog(
     ...resumoDoArtigo(base, artigo),
     autor: montarAutorDoBlog(base, artigo.autor)!,
     linhaDeApoio: artigo.linhaDeApoio,
+    resumoDoTexto: artigo.resumoDoTexto ?? null,
     atualizadoEm: artigo.atualizadoEm,
     blocos: artigo.blocos,
     produtosRelacionados: citados,

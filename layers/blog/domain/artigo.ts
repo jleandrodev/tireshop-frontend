@@ -27,6 +27,8 @@ export type ArtigoResumo = {
 export type Artigo = Omit<ArtigoResumo, 'autor'> & {
   readonly autor: Autor
   readonly linhaDeApoio: string | null
+  /** T-1801: resumo do texto (2 a 3 frases, texto simples) que a página mostra antes do primeiro H2. */
+  readonly resumoDoTexto: string | null
   readonly atualizadoEm: string
   readonly corpo: readonly BlocoDeTexto[]
   readonly produtosRelacionados: readonly ProdutoResumo[]

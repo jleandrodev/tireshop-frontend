@@ -1497,7 +1497,7 @@ components:
         imagem: { $ref: '#/components/schemas/Imagem' }
     Artigo:
       type: object
-      required: [slug, titulo, resumo, categoria, autor, publicadoEm, imagem, linhaDeApoio, atualizadoEm, blocos, produtosRelacionados, relacionados, seo]
+      required: [slug, titulo, resumo, categoria, autor, publicadoEm, imagem, linhaDeApoio, resumoDoTexto, atualizadoEm, blocos, produtosRelacionados, relacionados, seo]
       properties:
         slug: { type: string }
         titulo: { type: string, description: H1 da página. }
@@ -1507,6 +1507,7 @@ components:
         publicadoEm: { type: string, format: date }
         imagem: { $ref: '#/components/schemas/Imagem' }
         linhaDeApoio: { type: [string, 'null'] }
+        resumoDoTexto: { type: [string, 'null'], description: 'Resumo do texto (2 a 3 frases, texto simples), campo do painel. A página o mostra abaixo das datas, antes do primeiro H2. Diferente de `resumo`, que é o texto curto do card. `null` quando ainda não foi escrito. (PROPOSTA, solicitação de GEO 1)' }
         atualizadoEm: { type: string, format: date }
         blocos: { type: array, items: { $ref: '#/components/schemas/BlocoDeTexto' }, description: 'Os títulos começam no nível 2.' }
         produtosRelacionados: { type: array, items: { $ref: '#/components/schemas/ProdutoResumo' } }
@@ -1526,7 +1527,7 @@ components:
       required: [titulo, introducaoHtml, destaque, maisLidos, categorias, autores, seo]
       properties:
         titulo: { type: string, description: H1 da página. }
-        introducaoHtml: { type: string }
+        introducaoHtml: { type: string, description: 'Texto de apresentação, editável no painel (HTML da lista branca). A home do blog o mostra abaixo do H1 só na primeira página da listagem. Sem H1 nem H2 de abertura; links internos para as principais categorias de pneus. (PROPOSTA, solicitação de GEO 4)' }
         destaque: { oneOf: [{ $ref: '#/components/schemas/ArtigoResumo' }, { type: 'null' }] }
         maisLidos: { type: array, items: { $ref: '#/components/schemas/ArtigoResumo' } }
         categorias: { type: array, items: { $ref: '#/components/schemas/CategoriaResumida' } }
@@ -1573,12 +1574,14 @@ components:
         ilustrativo: { type: boolean, description: Dado de exemplo; não vira dado estruturado. }
     EnvioDeAvaliacao:
       type: object
-      required: [nome, email, nota, comentario]
+      required: [nome, email, nota, comentario, website, renderizadoEm]
       properties:
-        nome: { type: string, minLength: 2, maxLength: 60 }
+        nome: { type: string, minLength: 2, maxLength: 60, description: 'Sem endereço de site (http, https, www ou domínio solto): 422 em `nome`.' }
         email: { type: string, format: email, description: Nunca é devolvido pela API. }
         nota: { type: integer, minimum: 1, maximum: 5 }
-        comentario: { type: [string, 'null'], maxLength: 1500 }
+        comentario: { type: [string, 'null'], maxLength: 1500, description: 'Sem links: 422 em `comentario`.' }
+        website: { type: string, maxLength: 200, description: 'Campo-isca (honeypot), invisível para pessoas. O frontend envia sempre vazio. Preenchido, o backend responde 202 como se tivesse aceito e descarta, sem publicar. (PROPOSTA, solicitação de GEO 2)' }
+        renderizadoEm: { type: string, format: date-time, description: 'Quando o formulário apareceu para o leitor. Menos de 3 segundos até o envio: 422 com o campo `geral`. (PROPOSTA, solicitação de GEO 2)' }
     SitemapDoBlog:
       type: object
       required: [itens]

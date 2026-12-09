@@ -169,6 +169,7 @@ export function paraArtigo(endpoint: string, dto: ArtigoDTO): Result<Artigo, Err
     atualizadoEm: dto.atualizadoEm,
     imagem: imagem.valor,
     linhaDeApoio: dto.linhaDeApoio,
+    resumoDoTexto: dto.resumoDoTexto?.trim() || null,
     corpo: corpo.valor,
     produtosRelacionados: produtos.valor,
     relacionados: relacionados.valor,

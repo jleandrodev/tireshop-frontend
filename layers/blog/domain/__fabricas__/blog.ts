@@ -51,6 +51,7 @@ export function umArtigo(sobrescritas: Partial<Artigo> = {}): Artigo {
     ...umArtigoResumo(),
     autor: umAutor(),
     linhaDeApoio: 'Olhe o sulco, a idade e as bolhas.',
+    resumoDoTexto: null,
     atualizadoEm: '2026-04-02',
     corpo: [
       { tipo: 'paragrafo', html: html('O pneu avisa antes de falhar.') },
