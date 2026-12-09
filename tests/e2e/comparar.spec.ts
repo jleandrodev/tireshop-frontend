@@ -92,7 +92,9 @@ test('CA-08-04: vindo do produto (?p=3084), o seletor abre na medida dele; marca
 }) => {
   await abrirComparar(page, ['3084'])
 
-  await expect(page.locator('#comp-f-medida')).toHaveValue('225/45 R17')
+  await expect(page.locator('#comp-f-largura')).toHaveValue('225')
+  await expect(page.locator('#comp-f-altura')).toHaveValue('45')
+  await expect(page.locator('#comp-f-aro')).toHaveValue('17')
   await expect(itensDaLista(page)).toHaveCount(6)
   await expect(caixaDe(page, /Hankook Ventus Prime 2 K115/)).toBeChecked()
   expect(texto(await contador(page).textContent())).toBe('1 de 4 escolhidos')
@@ -129,10 +131,52 @@ test('CA-08-05: os filtros de marca e de preço; sem pneu na combinação, a men
     const corpo = (await resposta.json()) as Record<string, unknown>
     await rota.fulfill({ json: { ...corpo, itens: [], total: 0, totalPaginas: 1 } })
   })
-  await page.locator('#comp-f-medida').selectOption({ label: 'Todas as medidas' })
+  await page.locator('#comp-f-largura').selectOption({ label: 'Todas as larguras' })
   await expect(page.locator('.ts-seletor__nenhum')).toHaveText(
-    'Nenhum pneu com esses filtros. Mude a medida, a marca ou o preço.',
+    'Nenhum pneu com esses filtros. Mude a largura, a altura, o aro, a marca ou o preço.',
   )
+})
+
+test('Ajuste do cliente (01/12): Largura, Altura e Aro são filtros separados, em cascata', async ({
+  page,
+}) => {
+  await abrirComparar(page)
+
+  const opcoes = (id: string) => page.locator(`#${id} option`).allTextContents()
+  const larguras = (await opcoes('comp-f-largura')).slice(1)
+  expect(larguras.length).toBeGreaterThan(3)
+  expect(await opcoes('comp-f-altura')).toContain('45')
+  expect(await opcoes('comp-f-aro')).toContain('17')
+  const alturasAntes = await opcoes('comp-f-altura')
+  const todos = await itensDaLista(page).count()
+
+  await page.locator('#comp-f-largura').selectOption({ label: '225' })
+  await expect.poll(() => itensDaLista(page).count()).toBeLessThan(todos)
+  for (const nome of await itensDaLista(page).locator('.ts-seletor__marca').allTextContents()) {
+    expect(nome).toContain(' 225/')
+  }
+  // a altura só oferece o que existe com a largura 225
+  await expect
+    .poll(async () => (await opcoes('comp-f-altura')).length)
+    .toBeLessThan(alturasAntes.length)
+
+  await page.locator('#comp-f-altura').selectOption({ label: '45' })
+  await page.locator('#comp-f-aro').selectOption({ label: '17' })
+  await expect(itensDaLista(page)).toHaveCount(6)
+  await expect(itensDaLista(page).locator('.ts-seletor__marca').first()).toContainText('225/45 R17')
+})
+
+test('Ajuste do cliente (01/12): só aparecem na lista pneus com estoque', async ({ page }) => {
+  await page.route('**/api/mock/produtos?**', async (rota) => {
+    const resposta = await rota.fetch()
+    const corpo = (await resposta.json()) as { itens: Record<string, unknown>[] }
+    corpo.itens[0]!.disponibilidade = 'sem_estoque'
+    await rota.fulfill({ json: corpo })
+  })
+  await abrirComparar(page, ['3084'])
+
+  await expect(itensDaLista(page)).toHaveCount(5)
+  await expect(page.locator('.ts-seletor__lista')).not.toContainText('Sem estoque')
 })
 
 test('CA-08-06: com 4 escolhidos, as caixas dos outros ficam desativadas; ao remover um, voltam', async ({

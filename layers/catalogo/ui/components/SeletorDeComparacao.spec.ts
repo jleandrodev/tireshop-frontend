@@ -33,7 +33,12 @@ const CANDIDATOS: readonly ProdutoResumo[] = [
 ]
 
 const OPCOES: OpcoesDoSeletor = {
-  medida: [{ valor: '225/45 R17', rotulo: '225/45 R17', total: 6 }],
+  largura: [
+    { valor: '205', rotulo: '205', total: 2 },
+    { valor: '225', rotulo: '225', total: 6 },
+  ],
+  altura: [{ valor: '45', rotulo: '45', total: 6 }],
+  aro: [{ valor: '17', rotulo: '17', total: 6 }],
   marca: [{ valor: 'hankook', rotulo: 'Hankook', total: 1 }],
   preco: [{ valor: '0-450', rotulo: 'Até R$ 450', total: 2 }],
 }
@@ -56,7 +61,7 @@ function montar(
 ) {
   return mountSuspended(SeletorDeComparacao, {
     props: {
-      filtro: { medida: '225/45 R17', marca: '', preco: '' },
+      filtro: { largura: '225', altura: '45', aro: '17', marca: '', preco: '' },
       opcoes: OPCOES,
       candidatos: CANDIDATOS,
       estado: 'sucesso',
@@ -69,18 +74,20 @@ function montar(
 }
 
 describe('SeletorDeComparacao', () => {
-  test('há o H2 "1. Escolha os pneus" e três select com label: Medida, Marca e Preço à vista', async () => {
+  test('há o H2 "1. Escolha os pneus" e cinco select com label: Largura, Altura, Aro, Marca e Preço à vista', async () => {
     const wrapper = await montar()
 
     expect(wrapper.find('h2').text()).toBe('1. Escolha os pneus')
     const selects = wrapper.findAll('select')
-    expect(selects).toHaveLength(3)
+    expect(selects).toHaveLength(5)
     const rotulos = selects.map((select) =>
       wrapper.find(`label[for="${select.attributes('id')}"]`).text(),
     )
-    expect(rotulos).toEqual(['Medida', 'Marca', 'Preço à vista'])
+    expect(rotulos).toEqual(['Largura', 'Altura', 'Aro', 'Marca', 'Preço à vista'])
     expect(selects.map((select) => select.find('option').text())).toEqual([
-      'Todas as medidas',
+      'Todas as larguras',
+      'Todas as alturas',
+      'Todos os aros',
       'Todas as marcas',
       'Qualquer preço',
     ])
@@ -89,21 +96,28 @@ describe('SeletorDeComparacao', () => {
   test('o filtro vem com o valor escolhido e as opções recebidas', async () => {
     const wrapper = await montar()
 
-    const medida = wrapper.find('#comp-f-medida').element as HTMLSelectElement
-    expect(medida.value).toBe('225/45 R17')
+    const valor = (id: string) => (wrapper.find(id).element as HTMLSelectElement).value
+    expect(valor('#comp-f-largura')).toBe('225')
+    expect(valor('#comp-f-altura')).toBe('45')
+    expect(valor('#comp-f-aro')).toBe('17')
+    expect(wrapper.findAll('#comp-f-largura option').map((opcao) => opcao.text())).toEqual([
+      'Todas as larguras',
+      '205',
+      '225',
+    ])
     expect(wrapper.findAll('#comp-f-preco option').map((opcao) => opcao.text())).toEqual([
       'Qualquer preço',
       'Até R$ 450',
     ])
   })
 
-  test('mudar um filtro emite filtrar com os três valores', async () => {
+  test('mudar um filtro emite filtrar com todos os valores', async () => {
     const wrapper = await montar()
 
     await wrapper.find('#comp-f-marca').setValue('hankook')
 
     expect(wrapper.emitted('filtrar')).toEqual([
-      [{ medida: '225/45 R17', marca: 'hankook', preco: '' }],
+      [{ largura: '225', altura: '45', aro: '17', marca: 'hankook', preco: '' }],
     ])
   })
 
@@ -189,11 +203,11 @@ describe('SeletorDeComparacao', () => {
     expect(wrapper.emitted('limpar')).toHaveLength(1)
   })
 
-  test('sem itens, mostra "Nenhum pneu com esses filtros. Mude a medida, a marca ou o preço."', async () => {
+  test('sem itens, mostra "Nenhum pneu com esses filtros. Mude a largura, a altura, o aro, a marca ou o preço."', async () => {
     const wrapper = await montar({ estado: 'vazio', candidatos: [] })
 
     expect(wrapper.find('.ts-seletor__nenhum').text()).toBe(
-      'Nenhum pneu com esses filtros. Mude a medida, a marca ou o preço.',
+      'Nenhum pneu com esses filtros. Mude a largura, a altura, o aro, a marca ou o preço.',
     )
     expect(wrapper.find('.ts-seletor__lista').exists()).toBe(false)
   })

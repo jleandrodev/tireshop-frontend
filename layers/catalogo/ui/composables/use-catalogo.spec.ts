@@ -154,7 +154,7 @@ describe('useCatalogo (composable)', () => {
     const comparados = await vm.compararProdutos(['4223', '3084'])
     if (!comparados.ok) throw new Error('esperava sucesso')
     expect(comparados.valor.produtos.map((p) => p.id)).toEqual(['4223', '3084'])
-    const candidatos = await vm.listarCandidatos({ medida: '225/45 R17' })
+    const candidatos = await vm.listarCandidatos({ largura: '225' })
     if (!candidatos.ok) throw new Error('esperava sucesso')
     expect(produtoRepository.chamadas[0]?.porPagina).toBe(48)
   })

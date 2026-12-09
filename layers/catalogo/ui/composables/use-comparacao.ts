@@ -8,6 +8,7 @@ import {
 } from '../../domain/analise-da-comparacao'
 import { Comparacao } from '../../domain/comparacao'
 import type { FiltroDoSeletor } from '../../domain/criterio-de-listagem'
+import type { PartesDaMedida } from '../../domain/partes-da-medida'
 import type { OpcaoDeFaceta } from '../../domain/faceta'
 import {
   linhasDaComparacao,
@@ -49,7 +50,9 @@ type DadosDaComparacao = {
 type DadosDaLista = { readonly candidatos: Candidatos | null; readonly erro: ErroDeCatalogo | null }
 
 const SEM_PRODUTOS: DadosDaComparacao = { produtos: [], naoEncontrados: [], erro: null }
-const CHAVES_DO_FILTRO = ['medida', 'marca', 'preco'] as const
+const CHAVES_DO_FILTRO = ['largura', 'altura', 'aro', 'marca', 'preco'] as const
+const SEM_OPCOES: OpcoesDoSeletor = { largura: [], altura: [], aro: [], marca: [], preco: [] }
+const SEM_FILTRO: FiltroDoSeletor = { largura: '', altura: '', aro: '', marca: '', preco: '' }
 
 /** O nome na etiqueta, como no protótipo: sem o "Pneu " do começo. */
 function nomeCurto(nome: string): string {
@@ -179,21 +182,25 @@ export async function useComparacao(): Promise<Comparar> {
 
   // --- O seletor ------------------------------------------------------------------------------
   // "A medida já vem filtrada pela do primeiro pneu escolhido": enquanto o cliente não mexe nos
-  // filtros, a medida é a sugerida — a do primeiro escolhido, fixada na primeira vez que há um
-  // (inclusive quando a escolha chega da sessão, depois de montar). `useState` para a sugestão
-  // feita no servidor chegar igual ao navegador (sem divergência de hidratação).
-  const medidaSugerida = useState('comparar:medida-sugerida', () => '')
+  // filtros, Largura, Altura e Aro são os sugeridos — os do primeiro escolhido, fixados na primeira
+  // vez que há um (inclusive quando a escolha chega da sessão, depois de montar). `useState` para a
+  // sugestão feita no servidor chegar igual ao navegador (sem divergência de hidratação).
+  const medidaSugerida = useState<PartesDaMedida | null>('comparar:medida-sugerida', () => null)
   const filtroMexido = ref(false)
-  const filtroEscolhido = ref<FiltroDoSeletor>({ medida: '', marca: '', preco: '' })
+  const filtroEscolhido = ref<FiltroDoSeletor>(SEM_FILTRO)
   const filtro = computed<FiltroDoSeletor>(() =>
-    filtroMexido.value
-      ? filtroEscolhido.value
-      : { medida: medidaSugerida.value, marca: '', preco: '' },
+    filtroMexido.value ? filtroEscolhido.value : { ...SEM_FILTRO, ...medidaSugerida.value },
   )
 
   function sugerirMedida(): void {
     if (filtroMexido.value || medidaSugerida.value) return
-    medidaSugerida.value = produtos.value[0]?.medida.rotulo ?? ''
+    const medida = produtos.value[0]?.medida
+    if (!medida) return
+    medidaSugerida.value = {
+      largura: String(medida.largura),
+      altura: String(medida.altura),
+      aro: medida.aro,
+    }
   }
   watch(() => produtos.value[0]?.medida.rotulo, sugerirMedida)
 
@@ -226,7 +233,7 @@ export async function useComparacao(): Promise<Comparar> {
     { immediate: true },
   )
   const opcoes = computed<OpcoesDoSeletor>(() => {
-    const recebidas = dadosDaLista.value?.candidatos?.opcoes ?? { medida: [], marca: [], preco: [] }
+    const recebidas = dadosDaLista.value?.candidatos?.opcoes ?? SEM_OPCOES
     const completar = (chave: (typeof CHAVES_DO_FILTRO)[number]): readonly OpcaoDeFaceta[] => {
       const lista = recebidas[chave]
       const escolhido = filtro.value[chave]
@@ -234,7 +241,13 @@ export async function useComparacao(): Promise<Comparar> {
       const rotulo = rotulosConhecidos.get(`${chave}:${escolhido}`) ?? escolhido
       return [...lista, { valor: escolhido, rotulo, total: 0 }]
     }
-    return { medida: completar('medida'), marca: completar('marca'), preco: completar('preco') }
+    return {
+      largura: completar('largura'),
+      altura: completar('altura'),
+      aro: completar('aro'),
+      marca: completar('marca'),
+      preco: completar('preco'),
+    }
   })
 
   const candidatos = computed(() => dadosDaLista.value?.candidatos?.itens ?? [])
@@ -300,11 +313,7 @@ export async function useComparacao(): Promise<Comparar> {
     tentarDeNovo: () => refresh(),
     filtro,
     filtrar: (novo) => {
-      filtroEscolhido.value = {
-        medida: novo.medida ?? '',
-        marca: novo.marca ?? '',
-        preco: novo.preco ?? '',
-      }
+      filtroEscolhido.value = { ...SEM_FILTRO, ...novo }
       filtroMexido.value = true
     },
     candidatos,

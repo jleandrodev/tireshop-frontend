@@ -37,6 +37,7 @@ function filtrosDaQuery(query: Record<string, unknown>): FiltrosDeProdutos {
     terreno: comoLista(query.terreno),
     desenho: comoLista(query.desenho),
     preco: comoLista(query.preco),
+    disponibilidade: comoLista(query.disponibilidade),
     ordem: comoTexto(query.ordem),
     pagina: comoNumero(query.pagina),
     porPagina: comoNumero(query.porPagina),

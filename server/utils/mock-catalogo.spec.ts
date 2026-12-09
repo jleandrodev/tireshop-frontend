@@ -223,6 +223,30 @@ describe('montarListaDeProdutos: o seletor do Comparar', () => {
     )
   })
 
+  test('?disponibilidade=em_estoque tira da lista e das contagens o que não tem estoque', async () => {
+    const { produtos, categorias } = await dados()
+    const semEstoque = produtos.map((produto) =>
+      produto.id === '3084' ? { ...produto, disponibilidade: 'sem_estoque' } : produto,
+    )
+
+    const todos = montarListaDeProdutos(semEstoque, categorias, { medida: ['225/45 R17'] })
+    const comEstoque = montarListaDeProdutos(semEstoque, categorias, {
+      medida: ['225/45 R17'],
+      disponibilidade: ['em_estoque'],
+    })
+
+    if (!todos.ok || !comEstoque.ok) throw new Error('esperava sucesso')
+    expect(todos.corpo.itens.map((item) => item.id)).toContain('3084')
+    expect(comEstoque.corpo.itens.map((item) => item.id)).not.toContain('3084')
+    expect(comEstoque.corpo.total).toBe(todos.corpo.total - 1)
+    const marca = (corpo: typeof todos.corpo) =>
+      corpo.facetas
+        .find((faceta) => faceta.chave === 'marca')!
+        .opcoes.find((o) => o.valor === 'hankook')
+    expect(marca(todos.corpo)?.total).toBe(1)
+    expect(marca(comEstoque.corpo)).toBeUndefined()
+  })
+
   test('a faceta "Preço à vista" vem depois de Marca, com as faixas "min-max" e a contagem', async () => {
     const { produtos, categorias } = await dados()
 

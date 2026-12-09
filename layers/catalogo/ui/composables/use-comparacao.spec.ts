@@ -226,8 +226,8 @@ describe('useComparacao: a tabela', () => {
         nome: 'Hankook Ventus Prime 2 K115 225/45 R17 91V (Pneu Original Hyundai i30 e VW Golf)',
       },
     ])
-    expect(comparar.filtro.value.medida).toBe('225/45 R17')
-    expect(repositorio.chamadas[0]?.facetas.get('medida')).toEqual(new Set(['225/45 R17']))
+    expect(comparar.filtro.value).toMatchObject({ largura: '225', altura: '45', aro: '17' })
+    expect(repositorio.chamadas.at(-1)?.facetas.get('medida')).toEqual(new Set(['225/45 R17']))
   })
 
   test('código que volta em naoEncontrados sai da escolha e da URL', async () => {
@@ -316,9 +316,15 @@ describe('useComparacao: o seletor', () => {
     expect(comparar.estadoDaLista.value).toBe('sucesso')
     expect(comparar.candidatos.value.map((item) => item.id)).toEqual(['3084', '3343'])
     expect(comparar.opcoes.value.marca.map((opcao) => opcao.rotulo)).toEqual(['Hankook'])
-    expect(comparar.filtro.value).toEqual({ medida: '', marca: '', preco: '' })
+    expect(comparar.filtro.value).toEqual({
+      largura: '',
+      altura: '',
+      aro: '',
+      marca: '',
+      preco: '',
+    })
 
-    comparar.filtrar({ medida: '225/45 R17', marca: 'hankook', preco: '' })
+    comparar.filtrar({ largura: '225', altura: '45', aro: '17', marca: 'hankook', preco: '' })
     await flushPromises()
 
     expect(repositorio.chamadas.at(-1)?.facetas.get('marca')).toEqual(new Set(['hankook']))
@@ -329,7 +335,7 @@ describe('useComparacao: o seletor', () => {
     const { comparar } = await montar({ rota: '/', repositorio })
 
     repositorio.programarSucesso({ ...umaLista(), itens: [], facetas: [] })
-    comparar.filtrar({ medida: '', marca: 'hankook', preco: '0-450' })
+    comparar.filtrar({ marca: 'hankook', preco: '0-450' })
     await flushPromises()
 
     expect(comparar.estadoDaLista.value).toBe('vazio')
@@ -351,12 +357,20 @@ describe('useComparacao: o seletor', () => {
     expect(comparar.estadoDaLista.value).toBe('sucesso')
   })
 
-  test('a escolha vinda da sessão filtra a medida, se o cliente não mexeu no filtro', async () => {
+  test('a escolha vinda da sessão filtra Largura, Altura e Aro, se o cliente não mexeu no filtro', async () => {
     const sessao = criarComparacaoStoreFalsa(['3084', '4223'])
 
     const { comparar } = await montar({ rota: '/', sessao })
     await flushPromises()
 
-    expect(comparar.filtro.value.medida).toBe('225/45 R17')
+    expect(comparar.filtro.value).toMatchObject({ largura: '225', altura: '45', aro: '17' })
+  })
+
+  test('expõe as opções de Largura, Altura e Aro, tiradas da faceta de medida', async () => {
+    const { comparar } = await montar({ rota: '/' })
+
+    expect(comparar.opcoes.value.largura.map((opcao) => opcao.valor)).toEqual(['225'])
+    expect(comparar.opcoes.value.altura.map((opcao) => opcao.valor)).toEqual(['45'])
+    expect(comparar.opcoes.value.aro.map((opcao) => opcao.valor)).toEqual(['17'])
   })
 })
