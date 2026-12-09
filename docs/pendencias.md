@@ -12,11 +12,11 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 | Destino | Pendências |
 |---|---|
-| Dúvida do cliente | 95 |
+| Dúvida do cliente | 98 |
 | Task do backlog pós-entrega | 31 |
 | Resolvida por task já existente | 19 |
 | Encerrada | 65 |
-| **Total** | **210** |
+| **Total** | **213** |
 
 ## Dúvidas do cliente
 
@@ -32,15 +32,15 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 | [D8](#d8) | Hospedagem: onde a imagem de produção roda (contêiner com Node 22?), se há CDN na frente e se ela deve guardar também o 404 das rotas com `cache-control` (`/ajuda/**`, `/sobre-nos`)? | Implantação, cache | 5 |
 | [D9](#d9) | O carrossel de Marcas da Home deve girar sozinho a cada 5 s, com botão de pausa, como no protótipo? Hoje é manual, como pede `docs/testing.md`. | Home, `Carrossel` do kernel | 3 |
 | [D10](#d10) | SEO, com a liveSEO: `noindex` da listagem filtrada e do Comparar com `?p`; preço do JSON-LD (à vista ou parcelado); `Organization` e `WebSite` na Home; `VideoObject` no Sobre nós? | Metadados e JSON-LD | 5 |
-| [D11](#d11) | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` | 24 |
+| [D11](#d11) | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` | 25 |
 | [D12](#d12) | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (checkout, oficina conveniada), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar | 10 |
 | [D13](#d13) | Conteúdo e artes que faltam: banners para celular, fotos de fachada em alta, textos da liveSEO de três lojas, textos alternativos, vídeo do produto e selo de garantia, correções de texto na API? | Lojas, Sobre nós, produto, políticas | 8 |
 | [D14](#d14) | Comportamentos que mudam o que foi validado (Home parcial na falha, índice `/ajuda`, vitrine com página de detalhe, 404 da loja, alvo de 44 px no telefone da loja…), listados em `docs/pendencias.md`? | Várias telas | 11 |
 | [D15](#d15) | Consentimento de cookies por categoria (LGPD): o jurídico exige algo além do aviso com aceite? | Aviso de cookies | 2 |
 | [D16](#d16) | Marcas: a Constellation continua sendo vendida? Há textos e perguntas por marca? O link "Entrega em oficina conveniada" do rodapé também sai? | Páginas de marca, rodapé | 3 |
-| [D17](#d17) | Blog: fica o H1 do site atual ("Blog TireShop: tudo sobre pneus, manutenção e automobilismo") ou o nome "Guia do Pneu" dos wireframes? Quem são os autores, com foto, credencial e bio? | Páginas do blog | 1 |
+| [D17](#d17) | Blog: fica o H1 do site atual ("Blog TireShop: tudo sobre pneus, manutenção e automobilismo") ou o nome "Guia do Pneu" dos wireframes? Quem são os autores, com foto, credencial e bio? | Páginas do blog | 2 |
 | [D18](#d18) | Blog, com o TI: o corpo do artigo vem em blocos (como as políticas) ou em HTML? Como e quando os cerca de 150 artigos atuais migram para a API, e o que fazer com os slugs repetidos ou digitados errado no sitemap de hoje? | Contrato do blog, redirecionamentos | 2 |
-| [D19](#d19) | Blog: quem modera as avaliações e em que prazo; qual anti-spam (reCAPTCHA?); por quanto tempo o e-mail do visitante é guardado e qual o texto de privacidade? | Avaliações do blog, LGPD | 1 |
+| [D19](#d19) | Blog: quem modera as avaliações e em que prazo; qual anti-spam (reCAPTCHA?); por quanto tempo o e-mail do visitante é guardado e qual o texto de privacidade? | Avaliações do blog, LGPD | 2 |
 | [D20](#d20) | Medição, com o jurídico: o texto do aviso e da política de privacidade cobre Analytics, anúncios e gravação de sessão? | Aviso de cookies, política | 1 |
 | [D21](#d21) | Checkout: em que domínio fica, quem implementa o `purchase` e como recebe o consentimento? | Conversão de compra | 1 |
 | [D22](#d22) | Quais terceiros continuam: Criteo, remarketing `1050722567`, Clarity? Quem administra o contêiner do GTM? | Contêiner do GTM | 1 |
@@ -108,6 +108,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 ### D11
 
 - [16-blog](../specs/16-blog/tasks.md) · **Contrato do blog é proposta.** `/blog/**` ([blog.md](api/endpoints/blog.md)) espera o TI.
+- [18-blog-geo](../specs/18-blog-geo/tasks.md) · **Contrato do blog, pedidos de GEO.** `resumoDoTexto` no `Artigo`, e `website` e `renderizadoEm` no `EnvioDeAvaliacao` (com 422 em `nome`, `comentario` e `geral`) são propostas ([blog.md](api/endpoints/blog.md), Histórico).
 - [01-shared-kernel](../specs/01-shared-kernel/tasks.md) · **Tempo limite padrão de 8 s** é premissa nossa; validar com o TI.
 - [02-conteudo-navegacao](../specs/02-conteudo-navegacao/tasks.md) · **Como saber qual item do menu é mega menu.** O protótipo decide pelo rótulo ("Lojas Físicas", "Marcas"). Aqui a decisão é pelo destino (`tipoDoItemDeMenu`). Proposta ao TI: um campo `tipo` (`link`, `lojas`, `marcas`) em `menu[]`; seria mudança de contrato (a seção 5 do `AGENTS.md`).
 - [04-catalogo-produto](../specs/04-catalogo-produto/tasks.md) · **Relacionados no mock completam com outros departamentos.** A regra do contrato é "mesmo aro e departamento; se faltar, completa com o departamento". Pick-ups e SUVs só tem 3 produtos no mock, então o 3016 recebe também pneus de carro para chegar aos 4 cards do protótipo. Confirmar com o TI o que a API faz quando o departamento não tem 4.
@@ -186,6 +187,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 ### D17
 
 - [16-blog](../specs/16-blog/tasks.md) · **Nome e textos do blog.** H1 de produção; introduções de categoria provisórias; autor único "TireShop".
+- [18-blog-geo](../specs/18-blog-geo/tasks.md) · **Texto da home do blog.** O exemplo é provisório; a liveSEO escreve o texto e escolhe os links. SUV e pick-up, caminhão e agrícola ainda apontam para a loja atual (não há `/c/` deles no site novo).
 
 ### D18
 
@@ -195,6 +197,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 ### D19
 
 - [16-blog](../specs/16-blog/tasks.md) · **Moderação, anti-spam e LGPD.** Fila de moderação, anti-spam além do campo-isca e prazo de guarda do e-mail.
+- [18-blog-geo](../specs/18-blog-geo/tasks.md) · **reCAPTCHA ou Turnstile.** O antispam do frontend (isca `website`, tempo mínimo de 3 s e bloqueio de links) não usa serviço externo; um desafio de verdade depende de o cliente escolher o serviço e do consentimento (RNF-08).
 
 ### D20
 
