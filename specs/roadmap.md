@@ -3,7 +3,7 @@
 Os marcos, a ordem de execução e o que cada um entrega de visível. Cada módulo tem a sua `spec.md` e
 a sua `tasks.md`. O ciclo de cada task está em [README.md](README.md).
 
-<!-- ordem-de-execucao: 00, 01, 02, 03, 05, 06, 04, 07, 08, 12:T-1201..T-1213, 09, 10, 11, 12:T-1214..T-1228, 13, 14, 15, 16, 17 -->
+<!-- ordem-de-execucao: 00, 01, 02, 03, 05, 06, 04, 07, 08, 12:T-1201..T-1213, 09, 10, 11, 12:T-1214..T-1228, 13, 14, 15, 16, 17, 19 -->
 
 ## Números
 
@@ -27,7 +27,8 @@ a sua `tasks.md`. O ciclo de cada task está em [README.md](README.md).
 | [15-marcas](15-marcas/spec.md) | 5 | 5 | [10](15-marcas/tasks.md) |
 | [16-blog](16-blog/spec.md) | 8 | 8 | [26](16-blog/tasks.md) |
 | [17-medicao](17-medicao/spec.md) | 5 | 5 | [15](17-medicao/tasks.md) |
-| **Total** | **272** | **175** | **308** |
+| [19-ajustes-cliente-lojas-comparar](19-ajustes-cliente-lojas-comparar/spec.md) | 4 | 3 | [5](19-ajustes-cliente-lojas-comparar/tasks.md) |
+| **Total** | **276** | **178** | **313** |
 
 ## Ordem de execução
 
@@ -54,6 +55,7 @@ A ordem **não** é a numérica. Três módulos trocam de lugar, por dependênci
 | 17 | **15 Marcas e menu** | Pedido de 04/12 | Página para cada marca, links no menu e na Home, 301 das URLs antigas |
 | 18 | **16 Blog** | Pedido de 04/12 | `/blog` com categorias, artigos, autores, avaliações, dados estruturados e 301 do blog atual |
 | 19 | **17 Medição** | Pedido de 04/12 | Aceitar ou recusar, Google Tag Manager e os eventos de comércio |
+| 20 | **19 Ajustes do cliente** | E-mail de 01/12 | "Solicite orçamento" no topo da loja no celular; Largura, Altura e Aro e só pneus com estoque no Comparar |
 
 O comentário `ordem-de-execucao` no alto deste arquivo é lido pelo verificador das specs: ele reprova
 qualquer task que dependa de outra que venha depois nesta ordem. Dentro de um módulo, a ordem é a do
@@ -126,11 +128,11 @@ verificação entra no CI na task que a cria:
 | RF-08 | Produto sem estoque e Avise-me | 04 (card em 03) |
 | RF-09 | Carrinho e minicart | 06 |
 | RF-10 | Avaliações | 07 |
-| RF-11 | Comparar pneus | 08 |
+| RF-11 | Comparar pneus | 08, 19 |
 | RF-12 | Políticas | 10 |
 | RF-13 | Sobre nós | 11 |
 | RF-14 | Hub de lojas | 12 |
-| RF-15 | Página de loja independente | 12 |
+| RF-15 | Página de loja independente | 12, 19 |
 | RF-16 | Newsletter | 02 |
 | RF-17 | Home | 09 |
 | RF-18 | Aviso de cookies | 02 |

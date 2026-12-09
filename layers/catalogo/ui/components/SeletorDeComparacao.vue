@@ -6,8 +6,8 @@ import type { FiltroDoSeletor } from '../../domain/criterio-de-listagem'
 import { mostraPreco, type ProdutoResumo } from '../../domain/produto-resumo'
 import type { Escolhido, EstadoDaLista } from '../composables/use-comparacao'
 
-// T-0811 · REQ-08-03, REQ-08-04, REQ-08-05: o passo "1. Escolha os pneus" do Comparar — três
-// filtros (medida, marca, preço à vista), a lista marcável e as etiquetas dos escolhidos. Sem
+// T-0811 · REQ-08-03, REQ-08-04, REQ-08-05: o passo "1. Escolha os pneus" do Comparar — cinco
+// filtros (largura, altura e aro separados; marca; preço à vista — cliente, 01/12/2026), a lista marcável e as etiquetas dos escolhidos. Sem
 // busca própria: recebe tudo pronto (`useComparacao`, T-0810) e só emite intenções. Classes
 // `ts-seletor*` do protótipo (comparar.css); cada item é um `label` de pelo menos 44 px com a caixa
 // de marcar cobrindo o cartão inteiro.
@@ -32,7 +32,9 @@ const emit = defineEmits<{
 type ChaveDoFiltro = keyof FiltroDoSeletor
 
 const FILTROS: readonly { chave: ChaveDoFiltro; rotulo: string; todos: string }[] = [
-  { chave: 'medida', rotulo: 'Medida', todos: 'Todas as medidas' },
+  { chave: 'largura', rotulo: 'Largura', todos: 'Todas as larguras' },
+  { chave: 'altura', rotulo: 'Altura', todos: 'Todas as alturas' },
+  { chave: 'aro', rotulo: 'Aro', todos: 'Todos os aros' },
   { chave: 'marca', rotulo: 'Marca', todos: 'Todas as marcas' },
   { chave: 'preco', rotulo: 'Preço à vista', todos: 'Qualquer preço' },
 ]
@@ -129,7 +131,7 @@ function precoENota(item: ProdutoResumo): string {
       </li>
     </ul>
     <p v-else-if="estado === 'vazio'" class="ts-seletor__nenhum">
-      Nenhum pneu com esses filtros. Mude a medida, a marca ou o preço.
+      Nenhum pneu com esses filtros. Mude a largura, a altura, o aro, a marca ou o preço.
     </p>
     <ul v-else class="ts-seletor__lista">
       <li

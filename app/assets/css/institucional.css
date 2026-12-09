@@ -258,6 +258,7 @@
   .ts-lojahead__contato { order: 3; flex: 1 1 100%; margin: 0; gap: var(--ts-s-1) var(--ts-s-4); }
   .ts-lojahead__contato a { min-height: var(--ts-tap); font-size: var(--ts-fs-sm); } /* T-1228: era 36 px no protótipo; alvo de 44 px */
   .ts-lojahead__extra, .ts-lojahead__redes { display: none; }
+  .ts-lojahead__orcamento { padding-inline: var(--ts-s-3); font-size: var(--ts-fs-sm); white-space: nowrap; } /* cliente 01/12: visível no celular */
   .ts-banner--faixa .ts-banner__slide img { aspect-ratio: auto; height: 112px; }
   .ts-banner--faixa .ts-banner__seta { display: none; }
   .ts-banner--faixa .ts-banner__pontos { bottom: 2px; }

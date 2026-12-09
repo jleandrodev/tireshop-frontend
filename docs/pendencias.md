@@ -328,6 +328,29 @@ Tasks que nasceram da triagem. Não estão em `specs/` porque a entrega exige to
 - **Origem:** [13-seo-a11y-entrega](../specs/13-seo-a11y-entrega/tasks.md) · Regressão visual acima de 2%
 - **Pronto quando:** diferenças com o protótipo corrigidas ou mascaradas com motivo; `tests/visual/_mascaras.ts` sem tolerância acima de 2%.
 
+## Propostas ao backend
+
+Mudanças de contrato que o frontend já usa no mock e que o backend precisa confirmar (e-mail do
+cliente de 01/12/2026, módulo 19).
+
+### P1 · `GET /produtos?disponibilidade=em_estoque`
+
+- **Para quê:** o Comparar só mostra pneus com estoque. Hoje o item traz `disponibilidade`
+  (`em_estoque` ou `sem_estoque`), e o frontend descarta o que vier sem estoque, mas as contagens
+  das facetas e o limite de 48 por página ainda contariam pneus sem estoque.
+- **Proposta:** parâmetro opcional e repetível `disponibilidade`; com `em_estoque`, lista e contagens
+  só consideram pneus com estoque. Só acrescenta: sem o parâmetro, nada muda. Já está no
+  `openapi.yaml`, em `docs/api/endpoints/catalogo.md` e no mock.
+- **Se o backend não aceitar:** o frontend segue correto (filtra a lista), mas as opções de medida
+  podem listar medidas sem estoque; nesse caso, só a lista vazia avisa.
+
+### P2 · Largura, altura e aro como facetas próprias (opcional)
+
+- **Para quê:** o seletor separa Largura, Altura e Aro a partir do rótulo da faceta `medida`
+  ("225/45 R17"), e para filtrar pede à API as medidas inteiras que combinam (dois pedidos).
+- **Proposta:** facetas `largura`, `altura` e `aro` (`aro` já existe) filtráveis em conjunto, o que
+  dispensa o segundo pedido e o limite de rótulos no pedido. Não é urgente; o contrato atual basta.
+
 ## Resolvidas por tasks já existentes
 
 | Módulo | Pendência | Task |

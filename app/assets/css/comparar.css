@@ -76,7 +76,7 @@
 
 @media (max-width: 899px) {
   .ts-seletor { padding: var(--ts-s-4); }
-  .ts-seletor__filtros { grid-template-columns: minmax(0, 1fr); gap: var(--ts-s-3); }
+  .ts-seletor__filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ts-s-3); }
   .ts-seletor__lista { grid-template-columns: minmax(0, 1fr); }
   .ts-comparar__cabeca h1 { font-size: var(--ts-fs-2xl); }
   .ts-comparar__cabeca p { font-size: var(--ts-fs-md); }
