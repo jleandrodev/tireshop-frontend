@@ -5,6 +5,7 @@ import { responderArtigoDoBlog } from '../api/mock/blog/artigos/[slug].get'
 import { responderEnvioDeAvaliacao } from '../api/mock/blog/artigos/[slug]/avaliacoes.post'
 import {
   lerBlogBase,
+  montarArtigoDoBlog,
   montarArtigosDoBlog,
   montarAvaliacoesDoArtigo,
   montarPaginaDoBlog,
@@ -13,6 +14,17 @@ import {
 
 // T-1611, T-1612 · REQ-16-01, REQ-16-05
 const pedido = { query: {}, instancia: '/api/mock/blog' }
+
+const ABERTO_EM = Date.UTC(2026, 11, 8, 14, 30, 0)
+const DEPOIS_DE_4S = ABERTO_EM + 4000
+const envioValido = {
+  nome: 'Marina',
+  email: 'marina@exemplo.com.br',
+  nota: 4,
+  comentario: 'Bom.',
+  website: '',
+  renderizadoEm: '2026-12-08T14:30:00.000Z',
+}
 
 describe('o blog do mock', () => {
   test('tem artigos reais nas 6 categorias, com capa local e slug que não é reservado', async () => {
@@ -87,9 +99,76 @@ describe('o blog do mock', () => {
       await responderEnvioDeAvaliacao({
         ...pedido,
         slug: 'pneu-ressecado',
-        corpo: { nome: 'Marina', email: 'marina@exemplo.com.br', nota: 4, comentario: 'Bom.' },
+        corpo: envioValido,
+        agora: DEPOIS_DE_4S,
       }),
     ).toMatchObject({ tipo: 'ok' })
     expect(JSON.stringify(await lerBlogBase())).toBe(antes)
+  })
+
+  // T-1802 · REQ-18-05
+  const recusas = async (corpo: Record<string, unknown>, agora = DEPOIS_DE_4S) => {
+    const resposta = await responderEnvioDeAvaliacao({
+      ...pedido,
+      slug: 'pneu-ressecado',
+      corpo: { ...envioValido, ...corpo },
+      agora,
+    })
+    return resposta.tipo === 'invalido'
+      ? resposta.corpo.erros.map((erro) => erro.campo)
+      : resposta.tipo
+  }
+
+  test('o mock recusa link no comentário e no nome, com erro por campo', async () => {
+    expect(await recusas({ comentario: 'veja https://exemplo.com' })).toEqual(['comentario'])
+    expect(await recusas({ comentario: 'veja loja.com.br' })).toEqual(['comentario'])
+    expect(await recusas({ nome: 'www.exemplo.com' })).toEqual(['nome'])
+    expect(await recusas({ comentario: 'Gostei.Recomendo' })).toBe('ok')
+  })
+
+  test('o mock recusa o envio com menos de 3 s desde renderizadoEm (campo geral)', async () => {
+    expect(await recusas({}, ABERTO_EM + 1000)).toEqual(['geral'])
+  })
+
+  test('o campo-isca preenchido responde 202 sem publicar e sem apontar erro', async () => {
+    const resposta = await responderEnvioDeAvaliacao({
+      ...pedido,
+      slug: 'pneu-ressecado',
+      corpo: { ...envioValido, website: 'http://robo.example', comentario: 'veja www.x.com' },
+      agora: ABERTO_EM,
+    })
+
+    expect(resposta).toMatchObject({
+      tipo: 'ok',
+      corpo: { mensagem: expect.stringContaining('moderação') },
+    })
+  })
+
+  test('a mensagem de confirmação diz que a avaliação passa por moderação antes de aparecer', async () => {
+    const resposta = await responderEnvioDeAvaliacao({
+      ...pedido,
+      slug: 'pneu-ressecado',
+      corpo: envioValido,
+      agora: DEPOIS_DE_4S,
+    })
+
+    expect(resposta).toMatchObject({
+      corpo: { mensagem: expect.stringMatching(/depois de passar pela moderação/) },
+    })
+  })
+
+  test('o artigo pneu-ressecado tem resumo do texto e outro artigo não tem', async () => {
+    const base = await lerBlogBase()
+    const produtos: never[] = []
+
+    expect(montarArtigoDoBlog(base, produtos, 'pneu-ressecado')!.resumoDoTexto).toMatch(/ressecado/)
+    expect(montarArtigoDoBlog(base, produtos, 'rodizio-de-pneus')!.resumoDoTexto).toBeNull()
+  })
+
+  test('a home do blog traz o texto de apresentação com links para as categorias', async () => {
+    const { introducaoHtml } = montarPaginaDoBlog(await lerBlogBase())
+
+    expect(introducaoHtml.match(/<p>/g)).toHaveLength(2)
+    expect(introducaoHtml).toContain('href="/c/pneus-para-carros"')
   })
 })
