@@ -125,6 +125,9 @@ test.describe('blog: layout no computador', () => {
       /\d+ artigos? publicados?/,
     )
     await expect(page.locator('aside.ts-blog-lateral')).toBeVisible()
+    // A paginação tem estilo também fora da listagem de produtos (o CSS dela é global).
+    await expect(page.locator('.ts-paginacao')).toHaveCSS('display', 'flex')
+    await expect(page.locator('.ts-paginacao ol')).toHaveCSS('display', 'flex')
   })
 })
 

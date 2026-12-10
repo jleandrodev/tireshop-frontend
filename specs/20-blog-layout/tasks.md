@@ -107,6 +107,9 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Decisões:** CA-16-02 (`blog.spec.ts`) passou a ler o selo com `allTextContents()`: o selo novo
   é mostrado em caixa alta por CSS, e `innerText` devolvia "PNEUS"; a garantia (só artigos da
   categoria) é a mesma. Em `_paginas-modelo.ts`, o texto principal de autor e autores é a bio real.
+- **Correção pós-merge (2026-12-10):** a paginação ficava sem estilo nas páginas do blog (o CSS de
+  `.ts-paginacao` só vinha com `catalogo.css`); as regras foram para `componentes.css` (global), e
+  CA-20-07 confere `display: flex` na paginação do autor.
 
 ---
 
@@ -114,3 +117,4 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 
 - [cliente D11] **Contrato é proposta.** `busca` (P3) e `CategoriaResumida.total` (P4) esperam o TI (docs/pendencias.md, "Propostas ao backend").
 - [cliente D17] **Textos do blog.** A linha de apoio das categorias e os textos "Tudo sobre" são os da API (provisórios); a liveSEO escreve os definitivos.
+- **Tabela achatada em `pneu-ressecado`.** O conteúdo deste artigo (módulo 18) traz a tabela comparativa como parágrafos soltos: o contrato não tem bloco de tabela. Proposta futura ao backend: um bloco `tabela`.
