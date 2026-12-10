@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import '~/assets/css/blog.css'
-import { useMetadados, useOrigemDoSite } from '~~/layers/shared'
+import { rotas, useMetadados, useOrigemDoSite } from '~~/layers/shared'
 import {
   metadadosDaCategoriaDoBlog,
   useArtigosPaginados,
@@ -13,10 +13,15 @@ import {
 
 // T-1620 · REQ-16-02, REQ-16-06 (wireframe P29): uma categoria do blog. Categoria inexistente é
 // 404; as outras categorias são um bloco à parte (a falha delas só as esconde).
+// T-2008 · REQ-20-05: o layout da referência: cabeça com selo e contagem, mosaico na primeira
+// página, grade ao lado da barra lateral e "Tudo sobre <categoria>" com a introdução no fim.
 const route = useRoute()
 const slug = String(route.params.slug ?? '')
 const { obterCategoria, listarCategorias } = useBlog()
-const artigos = useArtigosPaginados({ categoria: slug })
+const artigos = useArtigosPaginados({
+  categoria: slug,
+  href: (pagina) => rotas.blogCategoria(slug, { pagina }),
+})
 
 type Dados = { categoria: CategoriaDoBlog | null; erro: ErroDoBlog | null; inexistente: boolean }
 
@@ -39,6 +44,11 @@ if (busca.data.value?.inexistente) {
 }
 
 const categoria = computed(() => busca.data.value?.categoria ?? null)
+// O mosaico só na primeira página e quando sobra grade depois dele (mais de 3 artigos).
+const mosaico = computed(() => {
+  const itens = artigos.lista.value?.itens ?? []
+  return artigos.pagina.value === 1 && itens.length > 3 ? itens.slice(0, 3) : []
+})
 const origem = useOrigemDoSite()
 const seo = computed(() =>
   categoria.value
@@ -49,30 +59,45 @@ useMetadados(() => seo.value?.metadados, { tituloPadrao: 'Blog | TireShop' })
 </script>
 
 <template>
-  <div class="ts-container ts-pagina ts-blog-pagina">
-    <Migalhas :migalhas="seo?.migalhas ?? [{ rotulo: 'Blog', href: '/blog' }]" />
+  <div class="ts-container ts-pagina ts-blog-pagina ts-blog-conteudo">
+    <Migalhas :migalhas="seo?.migalhas ?? [{ rotulo: 'Blog', href: rotas.blog() }]" />
     <EstadoDeErro
       v-if="busca.data.value?.erro"
       :erro="busca.data.value.erro"
       @tentar="busca.refresh()"
     />
     <template v-if="categoria">
-      <header class="ts-blog-cabeca">
-        <h1>{{ categoria.nome }}</h1>
-        <TextoDeApoio nivel-titulo="h2" :corpo="categoria.introducao" />
-      </header>
-      <section class="ts-blog-secao" aria-labelledby="t-artigos">
-        <h2 id="t-artigos" class="ts-blog__subtitulo">Artigos sobre {{ categoria.nome }}</h2>
-        <ListaDeArtigos
-          :estado="artigos.estado.value"
-          :lista="artigos.lista.value"
-          :erro="artigos.erro.value"
-          :href="artigos.hrefDaPagina"
-          @ir="artigos.irParaPagina"
-          @tentar="artigos.tentarDeNovo"
+      <CabecaDeListagem
+        selo="Categoria"
+        :titulo="categoria.nome"
+        :apoio="categoria.seo.descricao"
+        :total="artigos.lista.value?.total ?? null"
+      />
+      <MosaicoDaCategoria :artigos="mosaico" :nome="categoria.nome" />
+      <div class="ts-blog-colunas">
+        <section class="ts-blog-secao ts-blog-colunas__principal" aria-labelledby="t-artigos">
+          <h2 id="t-artigos" class="ts-blog__subtitulo ts-blog__subtitulo--barra">
+            Últimos artigos
+          </h2>
+          <ListaDeArtigos
+            :estado="artigos.estado.value"
+            :lista="artigos.lista.value"
+            :erro="artigos.erro.value"
+            :href="artigos.hrefDaPagina"
+            :sem-os-artigos="mosaico.map((artigo) => artigo.slug)"
+            @ir="artigos.irParaPagina"
+            @tentar="artigos.tentarDeNovo"
+          />
+        </section>
+        <BarraLateralDoBlog :categorias="outras.data.value ?? []" :atual="slug" />
+      </div>
+      <section class="ts-blog-tudo-sobre" :aria-label="`Tudo sobre ${categoria.nome}`">
+        <TextoDeApoio
+          :titulo="`Tudo sobre ${categoria.nome}`"
+          nivel-titulo="h2"
+          :corpo="categoria.introducao"
         />
       </section>
     </template>
-    <CategoriasDoBlog :categorias="outras.data.value ?? []" :atual="slug" titulo="Outros temas" />
   </div>
 </template>
