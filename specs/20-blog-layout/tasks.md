@@ -104,6 +104,9 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 - **Pronto quando:** CA-20-08; os testes do módulo 16 e 18 (`tests/e2e/blog.spec.ts`) passam sobre a estrutura nova, com os mesmos REQ garantidos; axe e invariantes nas 5 páginas.
 - **Arquivos:** `tests/e2e/`
 - **Depende de:** T-2007, T-2008, T-2009, T-2010
+- **Decisões:** CA-16-02 (`blog.spec.ts`) passou a ler o selo com `allTextContents()`: o selo novo
+  é mostrado em caixa alta por CSS, e `innerText` devolvia "PNEUS"; a garantia (só artigos da
+  categoria) é a mesma. Em `_paginas-modelo.ts`, o texto principal de autor e autores é a bio real.
 
 ---
 
