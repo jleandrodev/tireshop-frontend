@@ -214,6 +214,7 @@ manda (banners → introdução clara; sem banners → hero preto), sem `if` esp
 | Produto | Catálogo · Entrega · Avaliações · Carrinho · Relacionamento (Avise-me) |
 | Comparar | Catálogo · Carrinho |
 | Políticas, Sobre nós | Conteúdo |
+| Landing page (`/lp/{slug}`) | Conteúdo (título, SEO, blocos) · Catálogo (busca, vitrine) · Lojas · Avaliações · Carrinho |
 | Hub de lojas | Lojas · Conteúdo (navegação, SEO) |
 | Página de loja | Lojas (layout próprio, sem Carrinho nem navegação do e-commerce) |
 | Carrinho (`/cart`) | Carrinho · Entrega (frete) · Catálogo (busca no estado vazio) · Conteúdo (WhatsApp) |
