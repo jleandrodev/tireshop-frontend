@@ -3,7 +3,7 @@
 Os marcos, a ordem de execução e o que cada um entrega de visível. Cada módulo tem a sua `spec.md` e
 a sua `tasks.md`. O ciclo de cada task está em [README.md](README.md).
 
-<!-- ordem-de-execucao: 00, 01, 02, 03, 05, 06, 04, 07, 08, 12:T-1201..T-1213, 09, 10, 11, 12:T-1214..T-1228, 13, 14, 15, 16, 17, 19, 18 -->
+<!-- ordem-de-execucao: 00, 01, 02, 03, 05, 06, 04, 07, 08, 12:T-1201..T-1213, 09, 10, 11, 12:T-1214..T-1228, 13, 14, 15, 16, 17, 19, 18, 20 -->
 
 ## Números
 
@@ -29,7 +29,8 @@ a sua `tasks.md`. O ciclo de cada task está em [README.md](README.md).
 | [17-medicao](17-medicao/spec.md) | 5 | 5 | [15](17-medicao/tasks.md) |
 | [19-ajustes-cliente-lojas-comparar](19-ajustes-cliente-lojas-comparar/spec.md) | 4 | 3 | [5](19-ajustes-cliente-lojas-comparar/tasks.md) |
 | [18-blog-geo](18-blog-geo/spec.md) | 6 | 7 | [8](18-blog-geo/tasks.md) |
-| **Total** | **282** | **185** | **321** |
+| [20-blog-layout](20-blog-layout/spec.md) | 8 | 8 | [11](20-blog-layout/tasks.md) |
+| **Total** | **290** | **193** | **332** |
 
 ## Ordem de execução
 
@@ -58,6 +59,7 @@ A ordem **não** é a numérica. Três módulos trocam de lugar, por dependênci
 | 19 | **17 Medição** | Pedido de 04/12 | Aceitar ou recusar, Google Tag Manager e os eventos de comércio |
 | 20 | **19 Ajustes do cliente** | E-mail de 01/12 | "Solicite orçamento" no topo da loja no celular; Largura, Altura e Aro e só pneus com estoque no Comparar |
 | 21 | **18 Blog, pedidos de GEO** | Solicitações da liveSEO de 08/12 | Resumo do texto, sumário depois dele, avaliações com bloqueio de links e antispam, texto na home do blog |
+| 22 | **20 Blog, layout novo** | Referências do cliente de 09/12 | Abertura, barra lateral, mosaico e blocos por categoria; artigos reais do blog atual; busca no blog |
 
 O comentário `ordem-de-execucao` no alto deste arquivo é lido pelo verificador das specs: ele reprova
 qualquer task que dependa de outra que venha depois nesta ordem. Dentro de um módulo, a ordem é a do
