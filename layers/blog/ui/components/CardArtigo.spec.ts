@@ -26,13 +26,43 @@ describe('CardArtigo', () => {
     expect(wrapper.get('time').attributes('datetime')).toBe('2026-03-10')
   })
 
-  test('em destaque, o título é o pedido e a capa não é preguiçosa', async () => {
+  // T-2004: `destaque` virou `prioridade` (a capa da primeira dobra); o que se garante é o mesmo.
+  test('com prioridade, o título é o pedido e a capa não é preguiçosa', async () => {
     const wrapper = await mountSuspended(CardArtigo, {
-      props: { artigo: umArtigoResumo(), destaque: true, nivelTitulo: 'h2' },
+      props: { artigo: umArtigoResumo(), prioridade: true, nivelTitulo: 'h2' },
     })
 
     expect(wrapper.find('h2').exists()).toBe(true)
     expect(wrapper.get('img').attributes('loading')).toBeUndefined()
+    expect(wrapper.get('img').attributes('fetchpriority')).toBe('high')
+  })
+
+  // T-2004 · REQ-20-04, REQ-20-05
+  test('o selo da categoria abre o texto, e o rodapé tem autor e data', async () => {
+    const wrapper = await mountSuspended(CardArtigo, { props: { artigo: umArtigoResumo() } })
+
+    const texto = wrapper.get('.ts-blog-card__texto')
+    expect(texto.element.firstElementChild!.classList).toContain('ts-blog-selo')
+    expect(texto.get('.ts-blog-selo').text()).toBe('Pneus')
+    expect(wrapper.get('.ts-blog-card__rodape').text()).toContain('TireShop')
+    expect(wrapper.get('.ts-blog-card__resumo').text()).toContain('Os sinais')
+  })
+
+  test('sobreposta mantém o resumo fora e os três links; compacta fica sem resumo e sem autor', async () => {
+    const sobreposta = await mountSuspended(CardArtigo, {
+      props: { artigo: umArtigoResumo(), variante: 'sobreposta' },
+    })
+    const compacta = await mountSuspended(CardArtigo, {
+      props: { artigo: umArtigoResumo(), variante: 'compacta' },
+    })
+
+    expect(sobreposta.classes()).toContain('ts-blog-card--sobreposta')
+    expect(sobreposta.find('.ts-blog-card__resumo').exists()).toBe(false)
+    expect(hrefs(sobreposta)).toHaveLength(3)
+    expect(compacta.classes()).toContain('ts-blog-card--compacta')
+    expect(compacta.find('.ts-blog-card__resumo').exists()).toBe(false)
+    expect(hrefs(compacta)).toEqual(['/blog/categoria/pneus', '/blog/quando-trocar-o-pneu'])
+    expect(compacta.get('time').attributes('datetime')).toBe('2026-03-10')
   })
 })
 

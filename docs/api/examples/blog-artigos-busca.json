@@ -1,0 +1,52 @@
+{
+  "itens": [
+    {
+      "slug": "pneu-de-kart-como-funciona",
+      "titulo": "Pneu de kart: como funciona e diferenças do pneu comum",
+      "resumo": "Conheça os tipos de pneu de kart, saiba como funcionam em cada pista, veja dicas de calibragem e garanta o melhor desempenho. Acesse agora!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-08-31",
+      "imagem": {
+        "src": "/img/blog/pneu-de-kart-como-funciona.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "calibragem-de-pneu",
+      "titulo": "Calibragem de pneu: pressão ideal e quando conferir",
+      "resumo": "Descubra a importância da calibragem de pneu para economizar combustível e garantir sua segurança na pista. Confira nosso guia e rode bem!",
+      "categoria": {
+        "slug": "dicas",
+        "nome": "Dicas"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-06-29",
+      "imagem": {
+        "src": "/img/blog/calibragem-de-pneu.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    }
+  ],
+  "pagina": 1,
+  "porPagina": 9,
+  "total": 2,
+  "totalPaginas": 1
+}

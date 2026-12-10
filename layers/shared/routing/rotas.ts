@@ -34,7 +34,13 @@ export const rotas = {
 
   contato: (): string => '/contato',
 
-  blog: (opcoes?: { pagina?: number }): string => comPagina('/blog', opcoes),
+  // T-2002 · REQ-20-02: a busca do blog é a própria home, com `?busca=` (e a página, se houver).
+  blog: (opcoes?: { pagina?: number; busca?: string }): string => {
+    if (!opcoes?.busca) return comPagina('/blog', opcoes)
+    const consulta = new URLSearchParams({ busca: opcoes.busca })
+    if ((opcoes.pagina ?? 1) > 1) consulta.set('pagina', String(opcoes.pagina))
+    return `/blog?${consulta.toString()}`
+  },
 
   blogCategoria: (slug: string, opcoes?: { pagina?: number }): string =>
     comPagina(`/blog/categoria/${slug}`, opcoes),

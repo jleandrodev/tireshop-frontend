@@ -47,6 +47,28 @@
       }
     },
     {
+      "slug": "calibragem-de-pneu",
+      "titulo": "Calibragem de pneu: pressão ideal e quando conferir",
+      "resumo": "Descubra a importância da calibragem de pneu para economizar combustível e garantir sua segurança na pista. Confira nosso guia e rode bem!",
+      "categoria": {
+        "slug": "dicas",
+        "nome": "Dicas"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-06-29",
+      "imagem": {
+        "src": "/img/blog/calibragem-de-pneu.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
       "slug": "rodizio-de-pneus",
       "titulo": "Rodízio de pneus: o que é, para que serve e quando fazer",
       "resumo": "Aprenda como o rodízio de pneus ajuda a economizar combustível, evita o desgaste irregular!",
@@ -63,6 +85,28 @@
       "publicadoEm": "2026-07-30",
       "imagem": {
         "src": "/img/blog/rodizio-de-pneus.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "nitrogenio-nos-pneus",
+      "titulo": "Nitrogênio nos pneus: vale a pena calibrar com o gás?",
+      "resumo": "Descubra se vale a pena calibrar pneu com nitrogênio: entenda as diferenças técnicas, vantagens na pressão e maior durabilidade. Acesse!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-09-14",
+      "imagem": {
+        "src": "/img/blog/nitrogenio-nos-pneus.webp",
         "largura": 695,
         "altura": 467,
         "alt": ""
@@ -94,27 +138,33 @@
   "categorias": [
     {
       "slug": "automobilismo",
-      "nome": "Automobilismo"
+      "nome": "Automobilismo",
+      "total": 2
     },
     {
       "slug": "automotivo",
-      "nome": "Automotivo"
+      "nome": "Automotivo",
+      "total": 4
     },
     {
       "slug": "curiosidades",
-      "nome": "Curiosidades"
+      "nome": "Curiosidades",
+      "total": 2
     },
     {
       "slug": "dicas",
-      "nome": "Dicas"
+      "nome": "Dicas",
+      "total": 5
     },
     {
       "slug": "informacoes-tecnicas",
-      "nome": "Informações técnicas"
+      "nome": "Informações técnicas",
+      "total": 2
     },
     {
       "slug": "pneus",
-      "nome": "Pneus"
+      "nome": "Pneus",
+      "total": 10
     }
   ],
   "autores": [

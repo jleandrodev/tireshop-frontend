@@ -23,6 +23,116 @@
       }
     },
     {
+      "slug": "pneu-fazendo-barulho-causas-e-quando-procurar-ajuda",
+      "titulo": "Pneu fazendo barulho: causas e quando procurar ajuda",
+      "resumo": "Descubra por que seu pneu fazendo barulho merece atenção: veja o guia de causas, tabela de sintomas e quando parar com segurança. Confira agora!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-10-05",
+      "imagem": {
+        "src": "/img/blog/pneu-fazendo-barulho-causas-e-quando-procurar-ajuda.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "nitrogenio-nos-pneus",
+      "titulo": "Nitrogênio nos pneus: vale a pena calibrar com o gás?",
+      "resumo": "Descubra se vale a pena calibrar pneu com nitrogênio: entenda as diferenças técnicas, vantagens na pressão e maior durabilidade. Acesse!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-09-14",
+      "imagem": {
+        "src": "/img/blog/nitrogenio-nos-pneus.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "pneu-de-kart-como-funciona",
+      "titulo": "Pneu de kart: como funciona e diferenças do pneu comum",
+      "resumo": "Conheça os tipos de pneu de kart, saiba como funcionam em cada pista, veja dicas de calibragem e garanta o melhor desempenho. Acesse agora!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-08-31",
+      "imagem": {
+        "src": "/img/blog/pneu-de-kart-como-funciona.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "pneus-de-formula-1-como-funcionam",
+      "titulo": "Pneus de Fórmula 1: como funcionam os compostos e mais",
+      "resumo": "Conheça como funcionam os pneus de Fórmula 1, seus compostos, estratégias de corrida e segredos de alta performance na pista. Confira agora!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-08-24",
+      "imagem": {
+        "src": "/img/blog/pneus-de-formula-1-como-funcionam.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "8-tecnologias-do-automobilismo-presentes-no-seu-carro",
+      "titulo": "8 tecnologias do automobilismo presentes no seu carro",
+      "resumo": "Descubra como os carros de Fórmula 1 inspiram pneus e tecnologias do seu dia a dia: acesse a TireShop e garanta máxima segurança na pista!",
+      "categoria": {
+        "slug": "automobilismo",
+        "nome": "Automobilismo"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-08-17",
+      "imagem": {
+        "src": "/img/blog/8-tecnologias-do-automobilismo-presentes-no-seu-carro.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
       "slug": "pneus-at-ht-e-mt-diferencas-para-suv-ou-pick-up",
       "titulo": "Pneus A/T, H/T e M/T: diferenças para SUV ou Pick-up",
       "resumo": "Pneus A/T, H/T e M/T: guia completo para SUVs e picapes",
@@ -39,6 +149,28 @@
       "publicadoEm": "2026-08-14",
       "imagem": {
         "src": "/img/blog/pneus-at-ht-e-mt-diferencas-para-suv-ou.webp",
+        "largura": 695,
+        "altura": 467,
+        "alt": ""
+      }
+    },
+    {
+      "slug": "pneu-run-flat-vs-convencional",
+      "titulo": "Pneu Run Flat vs. convencional: vale a pena fazer a troca?",
+      "resumo": "Descubra se o pneu Run Flat vale a pena para o seu carro: compare vantagens, segurança e custos no blog TireShop. Acesse e garanta a melhor escolha!",
+      "categoria": {
+        "slug": "pneus",
+        "nome": "Pneus"
+      },
+      "autor": {
+        "slug": "tireshop",
+        "nome": "TireShop",
+        "tipo": "organizacao",
+        "foto": null
+      },
+      "publicadoEm": "2026-08-10",
+      "imagem": {
+        "src": "/img/blog/pneu-run-flat-vs-convencional.webp",
         "largura": 695,
         "altura": 467,
         "alt": ""
@@ -68,7 +200,7 @@
     }
   ],
   "pagina": 1,
-  "porPagina": 3,
-  "total": 8,
+  "porPagina": 9,
+  "total": 25,
   "totalPaginas": 3
 }

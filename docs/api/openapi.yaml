@@ -778,6 +778,10 @@ paths:
       parameters:
         - { name: categoria, in: query, schema: { type: string } }
         - { name: autor, in: query, schema: { type: string } }
+        - name: busca
+          in: query
+          description: 'Proposta P3 (módulo 20): só artigos com o termo no título ou no resumo, sem distinguir acento e caixa. Até 80 caracteres.'
+          schema: { type: string, maxLength: 80 }
         - { name: pagina, in: query, schema: { type: integer, minimum: 1 } }
         - { name: porPagina, in: query, schema: { type: integer, minimum: 1, maximum: 48 } }
       responses:
@@ -786,7 +790,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PaginaDeArtigos' }
-              examples: { padrao: { externalValue: ./examples/blog-artigos.json } }
+              examples:
+                padrao: { externalValue: ./examples/blog-artigos.json }
+                busca: { externalValue: ./examples/blog-artigos-busca.json }
         default: { $ref: '#/components/responses/Erro' }
   /blog/artigos/{slug}:
     get:
@@ -1463,7 +1469,13 @@ components:
     CategoriaResumida:
       type: object
       required: [slug, nome]
-      properties: { slug: { type: string }, nome: { type: string } }
+      properties:
+        slug: { type: string }
+        nome: { type: string }
+        total:
+          type: integer
+          minimum: 0
+          description: 'Proposta P4 (módulo 20): artigos publicados na categoria. Opcional; sem ele, a tela não mostra contagem.'
     AutorResumo:
       type: object
       required: [slug, nome, tipo, foto]

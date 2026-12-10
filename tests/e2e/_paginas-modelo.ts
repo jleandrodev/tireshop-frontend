@@ -215,7 +215,7 @@ export const PAGINAS_MODELO: readonly PaginaModelo[] = [
     tipo: 'autores',
     layout: 'site',
     status: 200,
-    textoPrincipal: 'Conteúdo publicado pela equipe da TireShop.',
+    textoPrincipal: 'Fundada em 2001, a TireShop se consolidou como uma referência',
     jsonLd: { obrigatorios: ['CollectionPage', 'BreadcrumbList'], permitidos: [] },
   },
   {
@@ -224,7 +224,7 @@ export const PAGINAS_MODELO: readonly PaginaModelo[] = [
     tipo: 'autor',
     layout: 'site',
     status: 200,
-    textoPrincipal: 'Conteúdo publicado pela equipe da TireShop.',
+    textoPrincipal: 'Fundada em 2001, a TireShop se consolidou como uma referência',
     jsonLd: { obrigatorios: ['ProfilePage', 'BreadcrumbList'], permitidos: [] },
   },
   {

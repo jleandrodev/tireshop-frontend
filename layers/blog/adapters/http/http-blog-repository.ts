@@ -15,6 +15,7 @@ import {
   paraAutor,
   paraAutores,
   paraCategoriaDoBlog,
+  paraCategoriaResumida,
   paraPaginaDeArtigos,
   paraPaginaDoBlog,
 } from './blog.mapper'
@@ -29,7 +30,8 @@ import {
   SitemapDoBlogSchema,
 } from './blog.schema'
 
-export const ARTIGOS_POR_PAGINA = 6
+// T-2007: 9, três fileiras de 3 na grade da categoria e do autor (eram 6).
+export const ARTIGOS_POR_PAGINA = 9
 
 function paraErroDoBlog(endpoint: string, erro: ErroDoKernel): ErroDoBlog {
   if (erro.tipo === 'ErroDeRede' || erro.tipo === 'ErroDeContrato') return erro
@@ -66,6 +68,7 @@ export function criarHttpBlogRepository(clienteHttp: ClienteHttp): BlogRepositor
       const lido = await obter('/blog/artigos', PaginaDeArtigosSchema, {
         categoria: filtro.categoria,
         autor: filtro.autor,
+        busca: filtro.busca,
         pagina: filtro.pagina,
         porPagina: ARTIGOS_POR_PAGINA,
       })
@@ -78,7 +81,7 @@ export function criarHttpBlogRepository(clienteHttp: ClienteHttp): BlogRepositor
     },
     categorias: async () => {
       const lido = await obter('/blog/categorias', CategoriasDoBlogSchema)
-      return mapear(lido, (dto) => dto.itens)
+      return mapear(lido, (dto) => dto.itens.map(paraCategoriaResumida))
     },
     categoria: async (slug) => {
       const caminho = `/blog/categorias/${slug.valor}`

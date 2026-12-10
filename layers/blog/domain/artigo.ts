@@ -6,7 +6,12 @@ import type { Autor, AutorResumo } from './autor'
 // T-1604 · REQ-16-01, REQ-16-03 (docs/domain/blog.md): artigo, categoria e a home do blog.
 export type Seo = { readonly titulo: string; readonly descricao: string }
 
-export type CategoriaResumida = { readonly slug: string; readonly nome: string }
+/** T-2003: `total` (artigos publicados) só quando a API manda (proposta P4). */
+export type CategoriaResumida = {
+  readonly slug: string
+  readonly nome: string
+  readonly total?: number
+}
 
 export type CategoriaDoBlog = CategoriaResumida & {
   readonly introducao: HtmlSeguro

@@ -1,0 +1,10 @@
+<!-- Pneu visto de lado (banda, flanco e cubo), no grid e traço do Lucide. N1.AG para TireShop. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="10"/>
+  <circle cx="12" cy="12" r="6"/>
+  <circle cx="12" cy="12" r="2"/>
+  <path d="M12 2v4"/>
+  <path d="M12 18v4"/>
+  <path d="M2 12h4"/>
+  <path d="M18 12h4"/>
+</svg>

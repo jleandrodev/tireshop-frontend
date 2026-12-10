@@ -2,27 +2,33 @@
   "itens": [
     {
       "slug": "automobilismo",
-      "nome": "Automobilismo"
+      "nome": "Automobilismo",
+      "total": 2
     },
     {
       "slug": "automotivo",
-      "nome": "Automotivo"
+      "nome": "Automotivo",
+      "total": 4
     },
     {
       "slug": "curiosidades",
-      "nome": "Curiosidades"
+      "nome": "Curiosidades",
+      "total": 2
     },
     {
       "slug": "dicas",
-      "nome": "Dicas"
+      "nome": "Dicas",
+      "total": 5
     },
     {
       "slug": "informacoes-tecnicas",
-      "nome": "Informações técnicas"
+      "nome": "Informações técnicas",
+      "total": 2
     },
     {
       "slug": "pneus",
-      "nome": "Pneus"
+      "nome": "Pneus",
+      "total": 10
     }
   ]
 }

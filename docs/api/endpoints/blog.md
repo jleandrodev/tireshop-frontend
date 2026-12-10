@@ -8,7 +8,7 @@ Tudo aqui é proposta: o blog atual é parte do site antigo e não tem API. Dúv
 | Endpoint | Tela | Exemplo |
 |---|---|---|
 | `GET /blog` | `/blog` | [blog.json](../examples/blog.json) |
-| `GET /blog/artigos?categoria&autor&pagina&porPagina` | Listas da home, da categoria e do autor | [blog-artigos.json](../examples/blog-artigos.json) |
+| `GET /blog/artigos?categoria&autor&busca&pagina&porPagina` | Listas da home, da categoria e do autor; a busca do blog (`busca`) | [blog-artigos.json](../examples/blog-artigos.json), [busca](../examples/blog-artigos-busca.json) |
 | `GET /blog/artigos/{slug}` | `/blog/<slug>` | [blog-artigo.json](../examples/blog-artigo.json) |
 | `GET /blog/artigos/{slug}/avaliacoes?pagina` | Artigo | [blog-avaliacoes.json](../examples/blog-avaliacoes.json) |
 | `POST /blog/artigos/{slug}/avaliacoes` | Artigo | [requisição](../examples/blog-avaliacao.requisicao.json), [resposta](../examples/blog-avaliacao.json) |
@@ -61,8 +61,18 @@ Tudo aqui é proposta: o blog atual é parte do site antigo e não tem API. Dúv
 - **Sumário:** não é campo da API. Sai dos H2 do corpo; com `resumoDoTexto` vem logo depois dele, sem
   resumo vem depois da introdução (os blocos antes do primeiro H2).
 
+- **Busca (`busca`, proposta P3, módulo 20):** texto de até 80 caracteres; só os artigos com o termo
+  no título ou no resumo, sem distinguir acento e caixa (o mock faz assim; o backend pode buscar no
+  corpo também). A página de resultado é a home do blog com `?busca=`; o termo em branco não vai.
+- **Contagem por categoria (`CategoriaResumida.total`, proposta P4, módulo 20):** opcional, inteiro
+  ≥ 0, em `GET /blog` e `GET /blog/categorias`: os artigos publicados na categoria. Sem o campo, a
+  barra lateral mostra a categoria sem número.
+
 ## Histórico
 
+- **2026-12-09, módulo 20 (layout novo do blog):** parâmetro `busca` em `GET /blog/artigos` (P3) e
+  `CategoriaResumida.total` opcional (P4). Só acrescentam; propostas ao backend. Os exemplos passam a
+  ter 25 artigos reais do blog atual; a lista do frontend pede 9 por página.
 - **2026-12-09, módulo 18 (solicitações de GEO da liveSEO):** novo `Artigo.resumoDoTexto`; novos
   `EnvioDeAvaliacao.website` e `EnvioDeAvaliacao.renderizadoEm` (obrigatórios no corpo do `POST`);
   novos 422 por `nome`, `comentario` (link) e `geral` (envio em menos de 3 s). Todos são propostas ao

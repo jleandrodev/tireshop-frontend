@@ -354,6 +354,25 @@ cliente de 01/12/2026, módulo 19).
 - **Proposta:** facetas `largura`, `altura` e `aro` (`aro` já existe) filtráveis em conjunto, o que
   dispensa o segundo pedido e o limite de rótulos no pedido. Não é urgente; o contrato atual basta.
 
+### P3 · `GET /blog/artigos?busca=` (módulo 20)
+
+- **Para quê:** a barra lateral do blog novo tem a caixa "Buscar no blog", como nas referências do
+  cliente. Hoje não há busca no contrato do blog.
+- **Proposta:** parâmetro opcional `busca` (até 80 caracteres): só os artigos com o termo no título
+  ou no resumo, sem distinguir acento e caixa; o resto do contrato (`PaginaDeArtigos`, paginação)
+  não muda. Só acrescenta. Já está no `openapi.yaml`, em `docs/api/endpoints/blog.md`, no exemplo
+  `blog-artigos-busca.json` e no mock.
+- **Se o backend não aceitar:** o parâmetro é ignorado e a "busca" devolve a lista comum; a caixa
+  teria de sair da barra lateral.
+
+### P4 · `CategoriaResumida.total` (opcional, módulo 20)
+
+- **Para quê:** a lista de categorias da barra lateral mostra quantos artigos cada uma tem, como nas
+  referências.
+- **Proposta:** campo opcional `total` (inteiro, ≥ 0) em cada categoria de `GET /blog` e
+  `GET /blog/categorias`. Só acrescenta.
+- **Se o backend não aceitar:** a lista aparece sem os números; nada quebra.
+
 ## Resolvidas por tasks já existentes
 
 | Módulo | Pendência | Task |

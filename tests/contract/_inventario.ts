@@ -253,7 +253,8 @@ export const INVENTARIO: readonly EntradaDoInventario[] = [
     operationId: 'listarArtigosDoBlog',
     operacao: 'GET /blog/artigos',
     resposta: { arquivo: blog, schema: PaginaDeArtigosSchema },
-    fixturesDeResposta: ['blog-artigos.json'],
+    // T-2002: o segundo exemplo é a busca (`?busca=calibragem`, proposta P3).
+    fixturesDeResposta: ['blog-artigos.json', 'blog-artigos-busca.json'],
     fixturesDeRequisicao: [],
     rotaDeMock: 'server/api/mock/blog/artigos.get.ts',
     chamarMock: () => responderArtigosDoBlog({ query: {}, instancia: `${BASE}/blog/artigos` }),
