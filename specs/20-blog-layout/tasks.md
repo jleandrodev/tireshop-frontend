@@ -117,4 +117,4 @@ Spec: [spec.md](spec.md). Ciclo e portões: [../README.md](../README.md).
 
 - [cliente D11] **Contrato é proposta.** `busca` (P3) e `CategoriaResumida.total` (P4) esperam o TI (docs/pendencias.md, "Propostas ao backend").
 - [cliente D17] **Textos do blog.** A linha de apoio das categorias e os textos "Tudo sobre" são os da API (provisórios); a liveSEO escreve os definitivos.
-- **Tabela achatada em `pneu-ressecado`.** O conteúdo deste artigo (módulo 18) traz a tabela comparativa como parágrafos soltos: o contrato não tem bloco de tabela. Proposta futura ao backend: um bloco `tabela`.
+- [cliente D11] **Tabela achatada em `pneu-ressecado`.** O conteúdo deste artigo (módulo 18) traz a tabela comparativa como parágrafos soltos: o contrato não tem bloco de tabela. Proposta futura ao backend: um bloco `tabela`.
