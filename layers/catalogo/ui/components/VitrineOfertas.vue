@@ -9,27 +9,39 @@ import type { EstadoDasOfertas } from '../composables/use-ofertas'
 // "Tentar de novo"; sem produtos, a seção some. O Comprar do card sobe com o código do produto: é
 // a página que chama o Carrinho (o Catálogo não o conhece). O destino de "Ver todas as promoções"
 // vem por prop (não está no contrato de `/home`; ver Pendências do módulo 09).
-defineProps<{
-  estado: EstadoDasOfertas
-  produtos: readonly ProdutoResumo[]
-  erro: ErroDeCatalogo | null
-  hrefTodas: string
-}>()
+// T-2107 · REQ-21-07: a mesma vitrine serve às landing pages, com título, introdução, link e
+// âncora vindos do conteúdo (sem eles, os textos da Home; `hrefTodas: null` tira o link).
+withDefaults(
+  defineProps<{
+    estado: EstadoDasOfertas
+    produtos: readonly ProdutoResumo[]
+    erro: ErroDeCatalogo | null
+    hrefTodas: string | null
+    titulo?: string
+    intro?: string | null
+    rotuloTodas?: string
+    ancora?: string
+  }>(),
+  {
+    titulo: 'Ofertas da semana',
+    intro: 'Preços com o desconto já aplicado. Frete calculado pelo CEP na página de cada pneu.',
+    rotuloTodas: 'Ver todas as promoções',
+    ancora: 'ofertas',
+  },
+)
 
 const emit = defineEmits<{ comprar: [id: string]; 'tentar-de-novo': [] }>()
 </script>
 
 <template>
-  <section v-if="estado !== 'vazio'" id="ofertas" class="ts-secao" aria-labelledby="t-ofertas">
+  <section v-if="estado !== 'vazio'" :id="ancora" class="ts-secao" :aria-labelledby="`t-${ancora}`">
     <div class="ts-container">
       <div class="ts-secao__cabeca">
         <div>
-          <h2 id="t-ofertas" class="ts-secao__titulo">Ofertas da semana</h2>
-          <p class="ts-secao__intro">
-            Preços com o desconto já aplicado. Frete calculado pelo CEP na página de cada pneu.
-          </p>
+          <h2 :id="`t-${ancora}`" class="ts-secao__titulo">{{ titulo }}</h2>
+          <p v-if="intro" class="ts-secao__intro">{{ intro }}</p>
         </div>
-        <a class="ts-link" :href="hrefTodas">Ver todas as promoções</a>
+        <a v-if="hrefTodas" class="ts-link" :href="hrefTodas">{{ rotuloTodas }}</a>
       </div>
       <EstadoDeErro
         v-if="estado === 'erro' && erro"
