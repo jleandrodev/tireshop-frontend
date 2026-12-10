@@ -209,9 +209,7 @@ test('CA-16-02: a categoria tem H1, migalhas e artigos', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Pneus')
   await expect(page.locator('.ts-migalhas li')).toHaveText([/Home/, /Blog/, /Pneus/])
   // T-2004: o selo da categoria é mostrado em caixa alta (CSS); o texto do DOM continua "Pneus".
-  const categorias = await page
-    .locator('main article .ts-blog-card__categoria')
-    .allTextContents()
+  const categorias = await page.locator('main article .ts-blog-card__categoria').allTextContents()
   expect(categorias.length).toBeGreaterThan(0)
   expect(new Set(categorias.map((nome) => nome.trim()))).toEqual(new Set(['Pneus']))
 })
