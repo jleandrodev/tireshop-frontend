@@ -23,7 +23,7 @@ async function htmlDe(
   return html
 }
 
-test('a lista de páginas-modelo tem a Home, 2 listagens, 3 produtos, Comparar, 2 políticas, Sobre nós, hub, 3 lojas, 5 do blog e a 404', () => {
+test('a lista de páginas-modelo tem a Home, 2 listagens, 3 produtos, Comparar, 2 políticas, Sobre nós, hub, 3 lojas, 5 do blog, a landing page e a 404', () => {
   const contagem = (tipo: PaginaModelo['tipo']) =>
     PAGINAS_MODELO.filter((p) => p.tipo === tipo).length
 
@@ -38,6 +38,7 @@ test('a lista de páginas-modelo tem a Home, 2 listagens, 3 produtos, Comparar, 
   for (const tipo of ['blog', 'blog-categoria', 'artigo', 'autores', 'autor'] as const) {
     expect(contagem(tipo), tipo).toBe(1)
   }
+  expect(contagem('landing-page')).toBe(1)
   expect(contagem('nao-encontrada')).toBe(1)
   expect(PAGINAS_MODELO.map((p) => p.caminho)).toContain('/lojas/curitiba-sem-banners')
 })

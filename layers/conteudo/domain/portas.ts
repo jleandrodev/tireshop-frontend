@@ -2,6 +2,7 @@ import type { ErroDeContrato, ErroDeRede, Result, Slug } from '#layers/shared'
 import type { Institucional } from './institucional'
 import type { ResumoDePolitica } from './menu-de-politicas'
 import type { Navegacao } from './navegacao'
+import type { PaginaEmBlocos } from './pagina-em-blocos'
 import type { PaginaInicial } from './pagina-inicial'
 import type { Politica } from './politica'
 
@@ -24,6 +25,9 @@ export type ConteudoRepository = {
   politica: (slug: Slug) => Promise<Result<Politica, PaginaNaoEncontrada | ErroDeConteudo>>
   // T-1102 · REQ-11-12: o Sobre nós (um recurso só, sem "não encontrado").
   institucional: () => Promise<Result<Institucional, ErroDeConteudo>>
+  // T-2103 · REQ-21-02, REQ-21-05: uma landing page em blocos pelo slug; 404 vira
+  // `PaginaNaoEncontrada` (a página responde 404).
+  pagina: (slug: Slug) => Promise<Result<PaginaEmBlocos, PaginaNaoEncontrada | ErroDeConteudo>>
 }
 
 export type PaginaNaoEncontrada = {

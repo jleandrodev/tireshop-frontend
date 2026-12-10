@@ -2,10 +2,12 @@ import { inject, type InjectionKey } from 'vue'
 import type { Result } from '#layers/shared'
 import { listarPoliticas } from '../../application/listar-politicas'
 import { obterInstitucional } from '../../application/obter-institucional'
+import { obterPaginaEmBlocos } from '../../application/obter-pagina-em-blocos'
 import { obterPaginaInicial } from '../../application/obter-pagina-inicial'
 import { obterPolitica } from '../../application/obter-politica'
 import type { Institucional } from '../../domain/institucional'
 import type { ResumoDePolitica } from '../../domain/menu-de-politicas'
+import type { PaginaEmBlocos } from '../../domain/pagina-em-blocos'
 import type { PaginaInicial } from '../../domain/pagina-inicial'
 import type { Politica } from '../../domain/politica'
 import type { ConteudoRepository, ErroDeConteudo, PaginaNaoEncontrada } from '../../domain/portas'
@@ -23,6 +25,10 @@ export type CasosDeUsoDeConteudo = {
   listarPoliticas: () => Promise<Result<ResumoDePolitica[], ErroDeConteudo>>
   obterPolitica: (slug: string) => Promise<Result<Politica, PaginaNaoEncontrada | ErroDeConteudo>>
   obterInstitucional: () => Promise<Result<Institucional, ErroDeConteudo>>
+  // T-2103: a landing page em blocos (`/lp/{slug}`).
+  obterPaginaEmBlocos: (
+    slug: string,
+  ) => Promise<Result<PaginaEmBlocos, PaginaNaoEncontrada | ErroDeConteudo>>
 }
 
 export function useConteudo(): CasosDeUsoDeConteudo {
@@ -37,5 +43,6 @@ export function useConteudo(): CasosDeUsoDeConteudo {
     listarPoliticas: () => listarPoliticas(repositorio),
     obterPolitica: (slug) => obterPolitica(repositorio, slug),
     obterInstitucional: () => obterInstitucional(repositorio),
+    obterPaginaEmBlocos: (slug) => obterPaginaEmBlocos(repositorio, slug),
   }
 }

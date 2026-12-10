@@ -1,6 +1,7 @@
 # Conteúdo
 
-Schemas: `Navegacao`, `PaginaInicial`, `ListaDePoliticas`, `Politica`, `Institucional`, `BlocoDeTexto`.
+Schemas: `Navegacao`, `PaginaInicial`, `ListaDePoliticas`, `Politica`, `Institucional`, `BlocoDeTexto`,
+`PaginaEmBlocos`, `BlocoDaPagina`.
 É o conteúdo que o cliente (e a liveSEO) edita. O frontend só exibe.
 
 ## GET /navegacao
@@ -79,3 +80,38 @@ perda de formatação.
 | `estoque` | Título, blocos e 3 fotos | Seção "Estoque" |
 
 Vídeo: o frontend mostra a `capa` e só carrega o player do YouTube quando o usuário toca.
+
+## GET /paginas/{slug}
+
+**Proposta ao backend (P5 em [pendências](../../pendencias.md#propostas-ao-backend)).** **Para quê:**
+landing pages de campanha, montadas só com conteúdo, em `/lp/{slug}`.
+[Exemplo](../examples/pagina-modelo.json) (a LP `modelo`, pneus aro 17, textos provisórios).
+
+| Campo | Regra | A tela faz |
+|---|---|---|
+| `titulo` | H1, não vazio | Vai na apresentação (bloco `abertura`) |
+| `seo` | `titulo` e `descricao` | `<title>` e descrição; canônica `/lp/{slug}` |
+| `indexavel` | `false` enquanto o conteúdo for de exemplo | `noindex, follow`; a página não entra no sitemap |
+| `blocos[]` | Lista ordenada de blocos tipados | Um componente do site por bloco, na ordem |
+
+| `tipo` | Campos | Vira |
+|---|---|---|
+| `banner` | `banners[]` (1 a 3, como na Home) | Carrossel de campanhas da Home |
+| `abertura` | `blocos[]` (parágrafos), `video` ou `null` | Apresentação do Sobre nós, com o H1; só a primeira vale; sem nenhuma, o frontend põe uma só com o título |
+| `beneficios` | `titulo`, `itens[]` (`icone`, `titulo`, `texto`) | Benefícios da Home, com o H2 |
+| `busca` | — | Filtro de pneus por medida, aro e veículo |
+| `vitrine` | `titulo`, `texto` ou `null`, `categoria` (slug), `link` (`rotulo`, `href`) ou `null` | Até 8 cards da categoria, de `GET /produtos?categoria=` |
+| `marcas` | — | Carrossel das marcas de `GET /navegacao` |
+| `lojas` | — | Cartões das lojas de `GET /lojas` |
+| `avaliacoes` | — | Faixa "O que dizem os clientes" |
+| `texto` | `titulo`, `blocos[]` (os mesmos das políticas) | H2 e texto rico |
+| `textoDeApoio` | `titulo`, `html`, `imagem` ou `null` | Texto de apoio recolhido, com "Ler mais" |
+| `perguntas` | `titulo`, `itens[]` (`pergunta`, `respostaHtml`) | Acordeão + `FAQPage` |
+| `contato` | `titulo`, `html` (uma linha, sem `<p>`) | Chamada com os botões de WhatsApp e e-mail da navegação |
+
+Bloco de `tipo` que o frontend não conhece, ou fora do formato, é ignorado: a página aparece sem ele.
+Assim o CMS pode ganhar um tipo novo antes do frontend. **Erros:** 404.
+
+### Histórico
+
+- 10/12/2026 (T-2106): endpoint proposto, com a LP `modelo`.

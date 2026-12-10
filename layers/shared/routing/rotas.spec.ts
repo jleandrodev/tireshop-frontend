@@ -158,3 +158,16 @@ describe('rotas do blog', () => {
     expect(resolverRota('/blog/autor')).toEqual({ tipo: 'desconhecida' })
   })
 })
+
+// T-2105 · REQ-21-01: a landing page em blocos.
+describe('rota da landing page', () => {
+  test('rotas.lp("modelo") é /lp/modelo e volta como { tipo: lp, slug }', () => {
+    expect(rotas.lp('modelo')).toBe('/lp/modelo')
+    expect(resolverRota('/lp/modelo')).toEqual({ tipo: 'lp', slug: 'modelo' })
+  })
+
+  test('/lp sozinho e /lp/a/b não são landing page', () => {
+    expect(resolverRota('/lp')).toEqual({ tipo: 'desconhecida' })
+    expect(resolverRota('/lp/a/b')).toEqual({ tipo: 'desconhecida' })
+  })
+})

@@ -12,11 +12,11 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 
 | Destino | Pendências |
 |---|---|
-| Dúvida do cliente | 98 |
+| Dúvida do cliente | 101 |
 | Task do backlog pós-entrega | 31 |
 | Resolvida por task já existente | 19 |
 | Encerrada | 65 |
-| **Total** | **213** |
+| **Total** | **216** |
 
 ## Dúvidas do cliente
 
@@ -32,7 +32,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 | [D8](#d8) | Hospedagem: onde a imagem de produção roda (contêiner com Node 22?), se há CDN na frente e se ela deve guardar também o 404 das rotas com `cache-control` (`/ajuda/**`, `/sobre-nos`)? | Implantação, cache | 5 |
 | [D9](#d9) | O carrossel de Marcas da Home deve girar sozinho a cada 5 s, com botão de pausa, como no protótipo? Hoje é manual, como pede `docs/testing.md`. | Home, `Carrossel` do kernel | 3 |
 | [D10](#d10) | SEO, com a liveSEO: `noindex` da listagem filtrada e do Comparar com `?p`; preço do JSON-LD (à vista ou parcelado); `Organization` e `WebSite` na Home; `VideoObject` no Sobre nós? | Metadados e JSON-LD | 5 |
-| [D11](#d11) | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` | 25 |
+| [D11](#d11) | Contrato, com o TI: os ajustes propostos ao backend listados em `docs/pendencias.md` (campos novos, formatos a confirmar, tempo limite das chamadas)? | Adaptadores, mock, `docs/api/` | 26 |
 | [D12](#d12) | Textos fixos e links sem destino: os textos que hoje estão no frontend e as URLs que faltam (checkout, oficina conveniada), listados em `docs/pendencias.md`? | Moldura, produto, carrinho, Home, políticas, Comparar | 10 |
 | [D13](#d13) | Conteúdo e artes que faltam: banners para celular, fotos de fachada em alta, textos da liveSEO de três lojas, textos alternativos, vídeo do produto e selo de garantia, correções de texto na API? | Lojas, Sobre nós, produto, políticas | 8 |
 | [D14](#d14) | Comportamentos que mudam o que foi validado (Home parcial na falha, índice `/ajuda`, vitrine com página de detalhe, 404 da loja, alvo de 44 px no telefone da loja…), listados em `docs/pendencias.md`? | Várias telas | 11 |
@@ -44,6 +44,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 | [D20](#d20) | Medição, com o jurídico: o texto do aviso e da política de privacidade cobre Analytics, anúncios e gravação de sessão? | Aviso de cookies, política | 1 |
 | [D21](#d21) | Checkout: em que domínio fica, quem implementa o `purchase` e como recebe o consentimento? | Conversão de compra | 1 |
 | [D22](#d22) | Quais terceiros continuam: Criteo, remarketing `1050722567`, Clarity? Quem administra o contêiner do GTM? | Contêiner do GTM | 1 |
+| [D23](#d23) | Landing pages: conteúdo definitivo da LP modelo, outras LPs e quando podem ser indexadas? | Landing pages (`/lp/{slug}`) | 2 |
 
 ### D1
 
@@ -132,6 +133,7 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 - [12-lojas](../specs/12-lojas/tasks.md) · **"Três jeitos de comprar".** Texto fixo no frontend, inclusive "frete grátis para o Sul e o Sudeste acima de R$ 1.000" e o link do regulamento. Deveria vir da API (premissa P5 do PRD); propor um campo no hub.
 - [12-lojas](../specs/12-lojas/tasks.md) · **FAQ do hub sem botão de WhatsApp.** Quando o hub não tiver texto de apoio, o FAQ mostra a frase do protótipo sem o botão com o WhatsApp do e-commerce (o hub não tem esse número no contrato).
 - [13-seo-a11y-entrega](../specs/13-seo-a11y-entrega/tasks.md) · **Sitemap de produtos.** Falta endpoint que liste os produtos; o sitemap sai sem as páginas de produto.
+- [21-landing-page](../specs/21-landing-page/tasks.md) · **Contrato `GET /paginas/{slug}` (proposta P5).** O backend confirma o formato dos blocos e o CMS onde o cliente os monta.
 
 ### D12
 
@@ -210,6 +212,11 @@ O texto original de cada pendência continua no `tasks.md` do módulo; aqui fica
 ### D22
 
 - [17-medicao](../specs/17-medicao/tasks.md) · **Contêiner.** Sem o checklist do GTM, nenhuma tag nova lê os eventos; o Clarity precisa ser confirmado.
+
+### D23
+
+- [21-landing-page](../specs/21-landing-page/tasks.md) · **Conteúdo definitivo da LP.** Os textos de `/lp/modelo` são provisórios; o conteúdo da liveSEO e da TireShop entra pela API, sem mudar componente. Ao ficar definitivo, `indexavel: true`.
+- [21-landing-page](../specs/21-landing-page/tasks.md) · **LPs indexáveis no sitemap.** Com LP `indexavel: true`, o sitemap precisa de um endpoint que liste as páginas (ex.: `GET /paginas`); hoje nenhuma entra.
 
 ## Backlog pós-entrega
 
@@ -372,6 +379,22 @@ cliente de 01/12/2026, módulo 19).
 - **Proposta:** campo opcional `total` (inteiro, ≥ 0) em cada categoria de `GET /blog` e
   `GET /blog/categorias`. Só acrescenta.
 - **Se o backend não aceitar:** a lista aparece sem os números; nada quebra.
+
+### P5 · `GET /paginas/{slug}`: landing page em blocos
+
+- **Para quê:** montar landing pages de campanha (a primeira é `/lp/modelo`, pneus aro 17, com
+  textos provisórios) só com conteúdo, sem mudar componente. Módulo 21.
+- **Proposta:** recurso novo que devolve `slug`, `titulo` (o H1), `seo`, `indexavel` e `blocos[]`,
+  uma lista ordenada de blocos tipados (`banner`, `abertura`, `beneficios`, `busca`, `vitrine`,
+  `marcas`, `lojas`, `avaliacoes`, `texto`, `textoDeApoio`, `perguntas`, `contato`). Os blocos de
+  produtos, lojas, avaliações e marcas só marcam o lugar (a vitrine diz a categoria): os dados vêm
+  dos endpoints que já existem. Slug inexistente é 404. Só acrescenta: nada do que existe muda. Já
+  está no `openapi.yaml` (`PaginaEmBlocos`, `BlocoDaPagina`), em `docs/api/endpoints/conteudo.md`,
+  no exemplo `pagina-modelo.json` e no mock.
+- **Compatibilidade:** o frontend ignora bloco de tipo que não conhece (ou fora do formato), então
+  o CMS pode ganhar um tipo novo antes do frontend sem quebrar a página.
+- **Se o backend não aceitar:** as LPs ficam como arquivos no frontend (uma fixture por página), o
+  que exige deploy a cada mudança de conteúdo.
 
 ## Resolvidas por tasks já existentes
 

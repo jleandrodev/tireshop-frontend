@@ -16,7 +16,7 @@ servers:
     description: Produção (endereço a definir pelo TI)
 security: []   # leitura pública; a área da conta usa o cookie de sessão (ADR 0015, proposta ao TI)
 tags:
-  - { name: Conteúdo, description: 'Navegação, Home, políticas e Sobre nós.' }
+  - { name: Conteúdo, description: 'Navegação, Home, políticas, Sobre nós e landing pages (proposta P5).' }
   - { name: Catálogo, description: 'Categorias, produtos, busca de pneus e comparação.' }
   - { name: Entrega, description: Prazo e frete por CEP. }
   - { name: Avaliações, description: 'Nota e depoimentos, da loja e de cada produto.' }
@@ -100,6 +100,29 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Institucional' }
               examples: { padrao: { externalValue: ./examples/institucional.json } }
+        default: { $ref: '#/components/responses/Erro' }
+
+  /paginas/{slug}:
+    get:
+      tags: [Conteúdo]
+      operationId: obterPagina
+      summary: 'PROPOSTA (P5): uma landing page montada por blocos tipados'
+      description: |
+        Título (H1), SEO, se a página pode ser indexada e a lista ordenada de blocos. Cada bloco é um
+        dos tipos de `BlocoDaPagina`; o frontend ignora bloco de tipo que não conhece (ou fora do
+        formato), sem quebrar a página, então um tipo novo pode entrar no CMS antes do frontend.
+        Produtos, lojas, avaliações e marcas não vêm aqui: o bloco só marca o lugar (e, na vitrine,
+        a categoria), e o frontend busca nos endpoints de cada contexto.
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+      responses:
+        '200':
+          description: Página
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaEmBlocos' }
+              examples: { modelo: { externalValue: ./examples/pagina-modelo.json } }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
         default: { $ref: '#/components/responses/Erro' }
 
   /categorias/{slug}:
@@ -1434,6 +1457,122 @@ components:
             blocos: { type: array, items: { $ref: '#/components/schemas/BlocoDeTexto' } }
             fotos: { type: array, items: { $ref: '#/components/schemas/Imagem' } }
         seo: { $ref: '#/components/schemas/Seo' }
+
+    PaginaEmBlocos:
+      type: object
+      required: [slug, titulo, seo, indexavel, blocos]
+      properties:
+        slug: { type: string }
+        titulo: { type: string, minLength: 1, description: O H1 da página. }
+        seo: { $ref: '#/components/schemas/Seo' }
+        indexavel: { type: boolean, description: '`false` = `noindex` e fora do sitemap (conteúdo de exemplo, campanha encerrada).' }
+        blocos: { type: array, items: { $ref: '#/components/schemas/BlocoDaPagina' } }
+
+    BlocoDaPagina:
+      description: 'Um bloco da landing page, discriminado por `tipo`. O frontend ignora tipo que não conhece.'
+      oneOf:
+        - type: object
+          required: [tipo, banners]
+          properties:
+            tipo: { const: banner }
+            banners:
+              type: array
+              minItems: 1
+              maxItems: 3
+              items:
+                type: object
+                required: [id, titulo, texto, chamada, href, imagens]
+                properties:
+                  id: { type: string }
+                  titulo: { type: string }
+                  texto: { type: string }
+                  chamada: { type: string }
+                  href: { type: [string, 'null'] }
+                  imagens:
+                    type: object
+                    required: [computador, celular]
+                    properties:
+                      computador: { $ref: '#/components/schemas/Imagem' }
+                      celular: { $ref: '#/components/schemas/Imagem' }
+        - type: object
+          required: [tipo, blocos, video]
+          description: A apresentação, com o H1 (o `titulo` da página). Só a primeira vale.
+          properties:
+            tipo: { const: abertura }
+            blocos: { type: array, items: { $ref: '#/components/schemas/BlocoDeTexto' } }
+            video:
+              type: [object, 'null']
+              required: [id, provedor, titulo, canal, capa]
+              properties:
+                id: { type: string }
+                provedor: { type: string, enum: [youtube] }
+                titulo: { type: string }
+                canal: { type: [string, 'null'] }
+                capa: { $ref: '#/components/schemas/Imagem' }
+        - type: object
+          required: [tipo, titulo, itens]
+          properties:
+            tipo: { const: beneficios }
+            titulo: { type: string }
+            itens: { type: array, items: { $ref: '#/components/schemas/Destaque' } }
+        - type: object
+          required: [tipo]
+          description: O filtro de pneus por medida, aro e veículo (opções de `GET /busca/medidas`).
+          properties: { tipo: { const: busca } }
+        - type: object
+          required: [tipo, titulo, texto, categoria, link]
+          description: Até 8 produtos da categoria (`GET /produtos?categoria=`).
+          properties:
+            tipo: { const: vitrine }
+            titulo: { type: string }
+            texto: { type: [string, 'null'] }
+            categoria: { type: string, minLength: 1, description: Slug da categoria. }
+            link:
+              type: [object, 'null']
+              required: [rotulo, href]
+              properties: { rotulo: { type: string }, href: { type: string } }
+        - type: object
+          required: [tipo]
+          description: O carrossel das marcas de `GET /navegacao`.
+          properties: { tipo: { const: marcas } }
+        - type: object
+          required: [tipo]
+          description: As lojas físicas de `GET /lojas`.
+          properties: { tipo: { const: lojas } }
+        - type: object
+          required: [tipo]
+          description: A faixa de avaliações de `GET /avaliacoes/resumo`.
+          properties: { tipo: { const: avaliacoes } }
+        - type: object
+          required: [tipo, titulo, blocos]
+          properties:
+            tipo: { const: texto }
+            titulo: { type: string }
+            blocos: { type: array, items: { $ref: '#/components/schemas/BlocoDeTexto' } }
+        - type: object
+          required: [tipo, titulo, html, imagem]
+          description: Texto de apoio de SEO, recolhido com "Ler mais".
+          properties:
+            tipo: { const: textoDeApoio }
+            titulo: { type: string }
+            html: { type: string }
+            imagem:
+              oneOf:
+                - { $ref: '#/components/schemas/Imagem' }
+                - { type: 'null' }
+        - type: object
+          required: [tipo, titulo, itens]
+          properties:
+            tipo: { const: perguntas }
+            titulo: { type: string }
+            itens: { type: array, items: { $ref: '#/components/schemas/ItemDeFaq' } }
+        - type: object
+          required: [tipo, titulo, html]
+          description: Chamada de contato; os canais (WhatsApp, e-mail) vêm de `GET /navegacao`.
+          properties:
+            tipo: { const: contato }
+            titulo: { type: string }
+            html: { type: string, description: HTML de uma linha (sem `p`). }
 
     # ------------------------------------------------------------------ catálogo
     Ordenacao:

@@ -9,6 +9,7 @@ import {
 } from '#layers/shared'
 import type { Institucional } from '../../domain/institucional'
 import type { ResumoDePolitica } from '../../domain/menu-de-politicas'
+import type { PaginaEmBlocos } from '../../domain/pagina-em-blocos'
 import type { PaginaInicial } from '../../domain/pagina-inicial'
 import type { Politica } from '../../domain/politica'
 import {
@@ -19,6 +20,8 @@ import {
 } from '../../domain/portas'
 import { paraInstitucional } from './institucional.mapper'
 import { InstitucionalSchema } from './institucional.schema'
+import { paraPaginaEmBlocos } from './pagina-em-blocos.mapper'
+import { PaginaEmBlocosSchema } from './pagina-em-blocos.schema'
 import { paraPaginaInicial } from './pagina-inicial.mapper'
 import { PaginaInicialSchema } from './pagina-inicial.schema'
 import { paraPolitica, paraResumosDePoliticas } from './politica.mapper'
@@ -64,6 +67,19 @@ export function criarHttpConteudoRepository(clienteHttp: ClienteHttp): ConteudoR
       const resultado = await clienteHttp.obter('/institucional', { schema: InstitucionalSchema })
       if (!resultado.ok) return falha(paraErroDeConteudo('GET /institucional', resultado.erro))
       return paraInstitucional(resultado.valor)
+    },
+
+    // T-2103 · REQ-21-02, REQ-21-05: a landing page; o 404 (e só ele) vira `PaginaNaoEncontrada`.
+    pagina: async (
+      slug: Slug,
+    ): Promise<Result<PaginaEmBlocos, PaginaNaoEncontrada | ErroDeConteudo>> => {
+      const caminho = `/paginas/${slug.valor}`
+      const resultado = await clienteHttp.obter(caminho, { schema: PaginaEmBlocosSchema })
+      if (!resultado.ok) {
+        if (resultado.erro.tipo === 'NaoEncontrado') return falha(paginaNaoEncontrada(slug.valor))
+        return falha(paraErroDeConteudo(`GET ${caminho}`, resultado.erro))
+      }
+      return ok(paraPaginaEmBlocos(resultado.valor))
     },
   }
 }

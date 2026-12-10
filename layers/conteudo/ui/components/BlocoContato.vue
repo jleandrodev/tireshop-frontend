@@ -7,10 +7,15 @@ import type { Contato } from '../../domain/navegacao'
 // (`contato-ajuda.html.j2`): o texto (o da política ou o padrão — a regra é `textoDeContato`,
 // T-1001) e os canais como botões. Sem os dados da navegação, fica só o texto. O WhatsApp usa a
 // variante `whatsapp`, nunca o verde de ação (ADR 0006).
-defineProps<{
-  texto: HtmlSeguro
-  contato: Contato | null
-}>()
+// T-2108: o título muda na landing page (o padrão é o das páginas de ajuda).
+withDefaults(
+  defineProps<{
+    texto: HtmlSeguro
+    contato: Contato | null
+    titulo?: string
+  }>(),
+  { titulo: 'Precisa falar com a gente?' },
+)
 
 const id = useId()
 </script>
@@ -18,7 +23,7 @@ const id = useId()
 <template>
   <section class="ts-contato" :aria-labelledby="`${id}-titulo`">
     <div>
-      <h2 :id="`${id}-titulo`">Precisa falar com a gente?</h2>
+      <h2 :id="`${id}-titulo`">{{ titulo }}</h2>
       <p v-html="texto.html" />
     </div>
     <div v-if="contato" class="ts-contato__acoes">

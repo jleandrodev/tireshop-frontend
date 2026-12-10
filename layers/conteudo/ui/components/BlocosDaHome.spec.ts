@@ -48,6 +48,19 @@ describe('BlocoBeneficios', () => {
 
     expect(wrapper.find('section').exists()).toBe(false)
   })
+  // T-2108 · REQ-21-03: na landing page, o título vira o H2 da seção, antes dos H3.
+  test('com titulo, a seção ganha o H2 e o rótulo dele; sem, não há H2', async () => {
+    const comTitulo = await mountSuspended(BlocoBeneficios, {
+      props: { itens: osBeneficiosDaHome(), titulo: 'Por que comprar aqui' },
+    })
+    const semTitulo = await mountSuspended(BlocoBeneficios, {
+      props: { itens: osBeneficiosDaHome() },
+    })
+
+    expect(comTitulo.get('h2').text()).toBe('Por que comprar aqui')
+    expect(comTitulo.get('section').attributes('aria-label')).toBe('Por que comprar aqui')
+    expect(semTitulo.find('h2').exists()).toBe(false)
+  })
 })
 
 describe('BlocoEntrega', () => {

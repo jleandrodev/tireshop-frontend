@@ -34,6 +34,9 @@ export const rotas = {
 
   contato: (): string => '/contato',
 
+  // T-2105 · REQ-21-01: a landing page em blocos (conteúdo de `GET /paginas/{slug}`).
+  lp: (slug: string): string => `/lp/${slug}`,
+
   // T-2002 · REQ-20-02: a busca do blog é a própria home, com `?busca=` (e a página, se houver).
   blog: (opcoes?: { pagina?: number; busca?: string }): string => {
     if (!opcoes?.busca) return comPagina('/blog', opcoes)
@@ -85,6 +88,7 @@ export type RotaResolvida =
   | { tipo: 'comparar'; ids: string[] }
   | { tipo: 'carrinho' }
   | { tipo: 'contato' }
+  | { tipo: 'lp'; slug: string }
   | { tipo: 'entrar' }
   | { tipo: 'recuperarSenha' }
   | { tipo: 'minhaConta' }
@@ -173,6 +177,9 @@ export function resolverRota(caminho: string): RotaResolvida {
 
   const loja = pathname.match(/^\/lojas\/([^/]+)$/)
   if (loja) return { tipo: 'loja', slug: loja[1]! }
+
+  const lp = pathname.match(/^\/lp\/([^/]+)$/)
+  if (lp) return { tipo: 'lp', slug: lp[1]! }
 
   const politica = pathname.match(/^\/ajuda\/([^/]+)$/)
   if (politica) return { tipo: 'politica', slug: politica[1]! }

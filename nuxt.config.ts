@@ -71,6 +71,8 @@ export default defineNuxtConfig({
     // (banners e vitrine mudam mais). Mesma regra de só mandar o cabeçalho para a CDN.
     '/lojas': { headers: { 'cache-control': 'public, s-maxage=3600, stale-while-revalidate' } },
     '/lojas/**': { headers: { 'cache-control': 'public, s-maxage=600, stale-while-revalidate' } },
+    // T-2105 (spec 21): a landing page é editorial e revalida a cada hora, como o blog.
+    '/lp/**': { headers: { 'cache-control': 'public, s-maxage=3600, stale-while-revalidate' } },
   },
 
   // T-0005 (REQ-00-04, ADR 0006): tokens, fontes e componentes do protótipo, em toda página. As

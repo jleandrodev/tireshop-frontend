@@ -131,6 +131,11 @@ describe('sitemap.xml', () => {
     expect(xml).not.toContain('/#')
   })
 
+  // T-2105 · REQ-21-06: a landing page de exemplo (`indexavel: false`) fica fora do sitemap.
+  test('não tem landing page (/lp/...)', async () => {
+    expect(locs((await sitemap()).corpo).filter((url) => url.includes('/lp/'))).toEqual([])
+  })
+
   test('com indexavel: false, responde 404', async () => {
     expect((await sitemap({ indexavel: false })).status).toBe(404)
   })

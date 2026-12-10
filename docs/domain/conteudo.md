@@ -19,6 +19,7 @@ contextos na **página**, não aqui.
 | `BlocoDeTexto` | união: `paragrafo`, `titulo` (nível 2 ou 3), `lista`, `passos`, `aviso`, `faq`, `video` | HTML restrito à lista branca do perfil **texto** de `HtmlSeguro` (ver shared kernel). |
 | `Politica` | `slug`, `titulo`, `rotuloMenu`, `icone`, `blocos: BlocoDeTexto[]`, `contato` | Texto literal do cliente. |
 | `Institucional` | `titulo`, `secoes[]` (texto e vídeos), `fatos[]`, `lojasTexto`, `estoque` | Vídeo = `{ id, provedor, titulo, canal, capa }`; carrega só ao tocar. `abertura`, `linhas` (duas colunas por linha) e `estoqueEmColunas` organizam a página por regra (módulo 11). |
+| `PaginaEmBlocos` | `slug`, `titulo`, `seo`, `indexavel`, `blocos: BlocoDaPagina[]` | A landing page (módulo 21). `BlocoDaPagina` é a união de 12 tipos (`banner`, `abertura`, `beneficios`, `busca`, `vitrine`, `marcas`, `lojas`, `avaliacoes`, `texto`, `textoDeApoio`, `perguntas`, `contato`); `blocosParaExibir` garante um H1 só. Os blocos de outro contexto só marcam o lugar (a vitrine diz a categoria). |
 | `TextoDeApoio` | `titulo`, `html` | Recolhido, com "Ler mais". |
 | `Faq` | `itens: { pergunta, respostaHtml }[]` | Vira `FAQPage` no JSON-LD. |
 
@@ -39,6 +40,7 @@ Erros: `PaginaNaoEncontrada` · `ErroDeRede` · `ErroDeContrato`.
 | `listarPoliticas` | `{ slug, rotuloMenu, icone }[]` | Menu lateral das políticas |
 | `obterPolitica(slug)` | `Politica` | Página de política |
 | `obterInstitucional` | `Institucional` | Sobre nós |
+| `obterPaginaEmBlocos(slug)` | `PaginaEmBlocos` | Landing page (`/lp/{slug}`) |
 
 `obterNavegacao` é chamado uma vez por requisição no servidor e reaproveitado na página (cache longo).
 
@@ -51,9 +53,10 @@ interface ConteudoRepository {
   politicas(): Promise<Result<ResumoDePolitica[], ErroDeConteudo>>
   politica(slug: Slug): Promise<Result<Politica, PaginaNaoEncontrada | ErroDeConteudo>>
   institucional(): Promise<Result<Institucional, ErroDeConteudo>>
+  pagina(slug: Slug): Promise<Result<PaginaEmBlocos, PaginaNaoEncontrada | ErroDeConteudo>>
 }
 ```
 
 ## Telas
 
-Cabeçalho e rodapé do e-commerce, Home, as 8 políticas, Sobre nós.
+Cabeçalho e rodapé do e-commerce, Home, as 8 políticas, Sobre nós, landing pages.

@@ -11,6 +11,10 @@ import { criarCompararProdutos, type CompararProdutos } from '../../application/
 import { criarListarCandidatos, type ListarCandidatos } from '../../application/listar-candidatos'
 import { criarListarOfertas, type ListarOfertas } from '../../application/listar-ofertas'
 import { criarListarRelacionados } from '../../application/listar-relacionados'
+import {
+  criarListarVitrineDaCategoria,
+  type ListarVitrineDaCategoria,
+} from '../../application/listar-vitrine-da-categoria'
 import { criarObterProduto } from '../../application/obter-produto'
 import {
   resolverBusca as resolverBuscaCasoDeUso,
@@ -68,6 +72,7 @@ export function useCatalogo(): {
   compararProdutos: CompararProdutos
   listarCandidatos: ListarCandidatos
   listarOfertas: ListarOfertas
+  listarVitrineDaCategoria: ListarVitrineDaCategoria
 } {
   const produtoRepository = inject(SIMBOLO_PRODUTO_REPOSITORY)
   const categoriaRepository = inject(SIMBOLO_CATEGORIA_REPOSITORY)
@@ -101,5 +106,7 @@ export function useCatalogo(): {
     listarCandidatos: criarListarCandidatos(produtoRepository),
     // T-0906 · REQ-09-04: a vitrine "Ofertas da semana" da Home, pela mesma porta.
     listarOfertas: criarListarOfertas(produtoRepository),
+    // T-2107 · REQ-21-07: as vitrines das landing pages, pela mesma porta.
+    listarVitrineDaCategoria: criarListarVitrineDaCategoria(produtoRepository),
   }
 }
