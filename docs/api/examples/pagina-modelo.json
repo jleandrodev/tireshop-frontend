@@ -1,0 +1,171 @@
+{
+  "slug": "modelo",
+  "titulo": "Pneus aro 17 para o seu carro, com entrega em todo o Brasil",
+  "seo": {
+    "titulo": "Pneus aro 17: campanha de exemplo | TireShop",
+    "descricao": "Página modelo de campanha: pneus aro 17 para carros e SUVs, em até 12x sem juros. Conteúdo provisório, a ser trocado pelo texto definitivo."
+  },
+  "indexavel": false,
+  "blocos": [
+    {
+      "tipo": "banner",
+      "banners": [
+        {
+          "id": "campanha-aro-17",
+          "titulo": "Ofertas em pneus aro 17 a 22",
+          "texto": "Pneus para carros, SUVs e pick-ups com preço de promoção.",
+          "chamada": "Ver pneus aro 17",
+          "href": "/c/carros-aro-17",
+          "imagens": {
+            "computador": {
+              "src": "/img/banners/ofertas-aro-c@2x.webp",
+              "largura": 1440,
+              "altura": 320,
+              "alt": "Ofertas em pneus aro 17 a 22. Pneus para carros, SUVs e pick-ups com preço de promoção."
+            },
+            "celular": {
+              "src": "/img/banners/ofertas-aro-m@2x.webp",
+              "largura": 390,
+              "altura": 290,
+              "alt": "Ofertas em pneus aro 17 a 22. Pneus para carros, SUVs e pick-ups com preço de promoção."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "abertura",
+      "blocos": [
+        {
+          "tipo": "paragrafo",
+          "html": "[Texto provisório] O aro 17 é a medida mais comum em sedãs médios, hatches esportivos e SUVs compactos. Nesta campanha, reunimos os modelos mais procurados, com estoque próprio e envio rápido."
+        },
+        {
+          "tipo": "paragrafo",
+          "html": "Escolha pela medida que está na lateral do seu pneu ou pelo modelo do carro, e compre em até <strong>12x sem juros</strong>."
+        }
+      ],
+      "video": {
+        "id": "gn6iypnkRhA",
+        "provedor": "youtube",
+        "titulo": "Comprar na TireShop é confiável? Uma dica do Tarso Marques!",
+        "canal": "TireShop",
+        "capa": {
+          "src": "/img/institucional/video-gn6iypnkRhA.webp",
+          "largura": 960,
+          "altura": 540,
+          "alt": ""
+        }
+      }
+    },
+    {
+      "tipo": "busca"
+    },
+    {
+      "tipo": "vitrine",
+      "titulo": "Pneus aro 17 em destaque",
+      "texto": "[Texto provisório] Uma seleção de pneus aro 17 com o desconto à vista já aplicado.",
+      "categoria": "carros-aro-17",
+      "link": {
+        "rotulo": "Ver todos os pneus aro 17",
+        "href": "/c/carros-aro-17"
+      }
+    },
+    {
+      "tipo": "beneficios",
+      "titulo": "Por que comprar o seu aro 17 na TireShop",
+      "itens": [
+        {
+          "icone": "pix",
+          "titulo": "5% de desconto à vista",
+          "texto": "No Pix, no boleto ou em 1x no cartão."
+        },
+        {
+          "icone": "cartao",
+          "titulo": "Até 12x sem juros",
+          "texto": "No cartão de crédito."
+        },
+        {
+          "icone": "frete",
+          "titulo": "Promo Frete Grátis",
+          "texto": "Acima de R$ 1.000 para Sul e Sudeste."
+        },
+        {
+          "icone": "brasil",
+          "titulo": "Entrega em todo o Brasil",
+          "texto": "No seu endereço ou em uma oficina conveniada."
+        }
+      ]
+    },
+    {
+      "tipo": "texto",
+      "titulo": "Como escolher o pneu aro 17 certo",
+      "blocos": [
+        {
+          "tipo": "paragrafo",
+          "html": "[Texto provisório] Antes de comprar, confira a medida completa do pneu atual: largura, altura e aro aparecem juntos na lateral, como em 225/45 R17."
+        },
+        {
+          "tipo": "titulo",
+          "nivel": 3,
+          "texto": "O que conferir na lateral do pneu"
+        },
+        {
+          "tipo": "lista",
+          "itens": [
+            "<strong>Largura e altura</strong>: os dois primeiros números da medida.",
+            "<strong>Índice de carga</strong>: quanto peso cada pneu suporta.",
+            "<strong>Índice de velocidade</strong>: a letra depois da carga, como V ou W."
+          ]
+        },
+        {
+          "tipo": "aviso",
+          "html": "Na dúvida, fale com a gente pelo WhatsApp antes de comprar: indicamos a medida certa para o seu carro."
+        }
+      ]
+    },
+    {
+      "tipo": "marcas"
+    },
+    {
+      "tipo": "lojas"
+    },
+    {
+      "tipo": "avaliacoes"
+    },
+    {
+      "tipo": "textoDeApoio",
+      "titulo": "Pneus aro 17 com quem vende pneus desde 2001",
+      "html": "<p>[Texto provisório] Este é o lugar do texto de apoio de SEO da campanha, escrito pela liveSEO. Ele fica recolhido, com o botão Ler mais, e vai inteiro no HTML para os buscadores.</p><p>A TireShop vende pneus pela internet desde 2001, com estoque próprio, cinco lojas físicas e entrega em todo o Brasil.</p>",
+      "imagem": {
+        "src": "/img/banners/seo-q@1x.webp",
+        "largura": 560,
+        "altura": 560,
+        "alt": ""
+      }
+    },
+    {
+      "tipo": "perguntas",
+      "titulo": "Perguntas sobre pneus aro 17",
+      "itens": [
+        {
+          "pergunta": "Posso trocar só dois pneus aro 17?",
+          "respostaHtml": "<p>[Texto provisório] Pode. O recomendado é trocar em pares, no mesmo eixo, e montar os pneus novos na traseira.</p>"
+        },
+        {
+          "pergunta": "Quanto tempo leva a entrega?",
+          "respostaHtml": "<p>[Texto provisório] O prazo aparece na página de cada pneu, pelo CEP. Para Sul e Sudeste, a maioria das entregas sai em poucos dias úteis.</p>"
+        },
+        {
+          "pergunta": "Os pneus têm garantia?",
+          "respostaHtml": "<p>[Texto provisório] Sim, todos os pneus têm a garantia do fabricante contra defeitos de fabricação.</p>"
+        }
+      ]
+    },
+    {
+      "tipo": "contato",
+      "titulo": "Ficou com dúvida sobre a medida?",
+      "html": "[Texto provisório] Fale com a nossa equipe pelo WhatsApp ou por e-mail: ajudamos você a escolher o pneu aro 17 certo."
+    }
+  ]
+}

@@ -84,8 +84,8 @@ function semCampo(dado: Record<string, unknown>, campo: string): Record<string, 
 }
 
 describe('o inventário cobre o openapi.yaml (CA-13-11)', () => {
-  test('o openapi.yaml tem as 49 operações do contrato', () => {
-    expect(operacoes).toHaveLength(49)
+  test('o openapi.yaml tem as 50 operações do contrato', () => {
+    expect(operacoes).toHaveLength(50)
   })
 
   test.each(operacoes.map((o) => [o.onde, o.operationId]))(
