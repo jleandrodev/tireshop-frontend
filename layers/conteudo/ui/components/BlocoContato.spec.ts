@@ -23,6 +23,15 @@ describe('BlocoContato', () => {
     expect((await montar()).get('h2').text()).toBe('Precisa falar com a gente?')
   })
 
+  // T-2108: a landing page troca o título.
+  test('com titulo, o h2 é o recebido', async () => {
+    const wrapper = await mountSuspended(BlocoContato, {
+      props: { texto: umHtml(CONTATO_DE_TROCAS), contato: null, titulo: 'Ficou com dúvida?' },
+    })
+
+    expect(wrapper.get('h2').text()).toBe('Ficou com dúvida?')
+  })
+
   test('mostra o texto recebido como parágrafo', async () => {
     expect((await montar()).get('p').text()).toBe(CONTATO_DE_TROCAS)
   })
