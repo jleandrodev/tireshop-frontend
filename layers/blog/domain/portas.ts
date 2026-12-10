@@ -23,6 +23,8 @@ export type ErroDoBlog = ErroDeRede | ErroDeContrato
 export type FiltroDeArtigos = {
   readonly categoria?: string
   readonly autor?: string
+  /** T-2002 · REQ-20-02: termo da caixa "Buscar no blog" (proposta P3). */
+  readonly busca?: string
   readonly pagina: number
 }
 

@@ -13,6 +13,7 @@ import type {
   Artigo,
   ArtigoResumo,
   CategoriaDoBlog,
+  CategoriaResumida,
   PaginaDeArtigos,
   PaginaDoBlog,
 } from '../../domain/artigo'
@@ -23,6 +24,7 @@ import type {
   AutorDTO,
   AutorResumoDTO,
   CategoriaDoBlogDTO,
+  CategoriaResumidaDTO,
   PaginaDeArtigosDTO,
   PaginaDoBlogDTO,
 } from './blog.schema'
@@ -59,6 +61,12 @@ function paraHtml(
 ): Result<HtmlSeguro, ErroDeContrato> {
   const seguro = HtmlSeguro.criar(html)
   return seguro.ok ? seguro : falha(erroDeContrato(endpoint, caminho, seguro.erro.mensagem))
+}
+
+/** T-2003 · REQ-20-03: o `total` só entra quando a API o manda; sem ele, a tela não mostra contagem. */
+export function paraCategoriaResumida(dto: CategoriaResumidaDTO): CategoriaResumida {
+  const base = { slug: dto.slug, nome: dto.nome }
+  return dto.total === undefined ? base : { ...base, total: dto.total }
 }
 
 export function paraAutorResumo(
@@ -107,7 +115,7 @@ function paraArtigoResumo(
     slug: dto.slug,
     titulo: dto.titulo,
     resumo: dto.resumo,
-    categoria: dto.categoria,
+    categoria: paraCategoriaResumida(dto.categoria),
     autor: autor.valor,
     publicadoEm: dto.publicadoEm,
     imagem: imagem.valor,
@@ -163,7 +171,7 @@ export function paraArtigo(endpoint: string, dto: ArtigoDTO): Result<Artigo, Err
     slug: dto.slug,
     titulo: dto.titulo,
     resumo: dto.resumo,
-    categoria: dto.categoria,
+    categoria: paraCategoriaResumida(dto.categoria),
     autor: autor.valor,
     publicadoEm: dto.publicadoEm,
     atualizadoEm: dto.atualizadoEm,
@@ -199,7 +207,7 @@ export function paraPaginaDoBlog(
     introducao: introducao.valor,
     destaque,
     maisLidos: maisLidos.valor,
-    categorias: dto.categorias,
+    categorias: dto.categorias.map(paraCategoriaResumida),
     autores: autores.valor,
     seo: dto.seo,
   })

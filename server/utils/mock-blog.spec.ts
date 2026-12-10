@@ -8,6 +8,7 @@ import {
   montarArtigoDoBlog,
   montarArtigosDoBlog,
   montarAvaliacoesDoArtigo,
+  montarCategoriasDoBlog,
   montarPaginaDoBlog,
   montarSitemapDoBlog,
 } from './mock-blog'
@@ -30,7 +31,7 @@ describe('o blog do mock', () => {
   test('tem artigos reais nas 6 categorias, com capa local e slug que não é reservado', async () => {
     const base = await lerBlogBase()
 
-    expect(base.artigos.length).toBeGreaterThanOrEqual(8)
+    expect(base.artigos.length).toBeGreaterThanOrEqual(20)
     expect(new Set(base.artigos.map((artigo) => artigo.categoria)).size).toBe(6)
     for (const artigo of base.artigos) {
       expect(['categoria', 'autores', 'autor']).not.toContain(artigo.slug)
@@ -54,9 +55,55 @@ describe('o blog do mock', () => {
     const todos = montarArtigosDoBlog(base, {})
     const datas = todos.itens.map((artigo) => artigo.publicadoEm)
 
-    expect(pneus).toMatchObject({ pagina: 2, porPagina: 2, total: 3, totalPaginas: 2 })
+    expect(pneus).toMatchObject({ pagina: 2, porPagina: 2, total: 10, totalPaginas: 5 })
     expect(datas).toEqual([...datas].sort().reverse())
     expect(montarArtigosDoBlog(base, { autor: 'ninguem' })).toMatchObject({ total: 0 })
+  })
+
+  // T-2001 · REQ-20-01
+  test('CA-20-01: pelo menos 20 artigos reais, com capa e imagens do corpo locais', async () => {
+    const base = await lerBlogBase()
+    const todos = montarArtigosDoBlog(base, { porPagina: '48' })
+    const imagensDoCorpo = base.artigos.flatMap((artigo) =>
+      artigo.blocos.flatMap((bloco) => {
+        const { tipo, imagem } = bloco as { tipo: string; imagem?: { src: string } }
+        return tipo === 'imagem' && imagem ? [imagem.src] : []
+      }),
+    )
+
+    expect(todos.total).toBeGreaterThanOrEqual(20)
+    expect(new Set(todos.itens.map((artigo) => artigo.categoria.slug)).size).toBe(6)
+    expect(imagensDoCorpo.length).toBeGreaterThan(0)
+    for (const src of imagensDoCorpo) expect(existsSync(join('public', src))).toBe(true)
+  })
+
+  // T-2002 · REQ-20-02
+  test('a busca casa o termo no título e no resumo, sem acento e sem caixa', async () => {
+    const base = await lerBlogBase()
+
+    const calibragem = montarArtigosDoBlog(base, { busca: 'CALIBRAGEM' })
+    const comAcento = montarArtigosDoBlog(base, { busca: 'nitrogênio' })
+    const semAcento = montarArtigosDoBlog(base, { busca: 'nitrogenio' })
+
+    expect(calibragem.total).toBeGreaterThan(0)
+    for (const artigo of calibragem.itens) {
+      expect(`${artigo.titulo} ${artigo.resumo}`.toLowerCase()).toContain('calibragem')
+    }
+    expect(semAcento.total).toBe(comAcento.total)
+    expect(montarArtigosDoBlog(base, { busca: 'zzz-nada' })).toMatchObject({ total: 0, itens: [] })
+    expect(montarArtigosDoBlog(base, { busca: '  ' }).total).toBe(base.artigos.length)
+  })
+
+  // T-2003 · REQ-20-03
+  test('cada categoria traz o total de artigos dela', async () => {
+    const base = await lerBlogBase()
+    const totais = Object.fromEntries(
+      montarCategoriasDoBlog(base).itens.map((categoria) => [categoria.slug, categoria.total]),
+    )
+
+    expect(totais.pneus).toBe(10)
+    expect(Object.values(totais).reduce((soma, n) => soma + n, 0)).toBe(base.artigos.length)
+    expect(montarPaginaDoBlog(base).categorias).toEqual(montarCategoriasDoBlog(base).itens)
   })
 
   test('as avaliações são ilustrativas; sem nenhuma, não há média', async () => {
@@ -76,7 +123,7 @@ describe('o blog do mock', () => {
     const base = await lerBlogBase()
 
     expect(montarPaginaDoBlog(base).destaque!.slug).toBe('pneu-ressecado')
-    expect(montarPaginaDoBlog(base).maisLidos).toHaveLength(3)
+    expect(montarPaginaDoBlog(base).maisLidos).toHaveLength(5)
     expect(new Set(montarSitemapDoBlog(base).itens.map((item) => item.tipo))).toEqual(
       new Set(['artigo', 'categoria', 'autor']),
     )

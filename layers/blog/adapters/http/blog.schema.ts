@@ -14,7 +14,12 @@ const SeoDoBlogSchema = z.object({ titulo: z.string(), descricao: z.string() })
 
 const SlugDoBlogSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
 
-export const CategoriaResumidaSchema = z.object({ slug: SlugDoBlogSchema, nome: z.string() })
+// T-2003 · REQ-20-03: `total` é proposta (P4): a contagem ao lado da categoria na barra lateral.
+export const CategoriaResumidaSchema = z.object({
+  slug: SlugDoBlogSchema,
+  nome: z.string(),
+  total: z.number().int().min(0).optional(),
+})
 
 export const AutorResumoSchema = z.object({
   slug: SlugDoBlogSchema,
@@ -130,3 +135,4 @@ export type ArtigoDTO = z.infer<typeof ArtigoSchema>
 export type PaginaDeArtigosDTO = z.infer<typeof PaginaDeArtigosSchema>
 export type PaginaDoBlogDTO = z.infer<typeof PaginaDoBlogSchema>
 export type CategoriaDoBlogDTO = z.infer<typeof CategoriaDoBlogSchema>
+export type CategoriaResumidaDTO = z.infer<typeof CategoriaResumidaSchema>

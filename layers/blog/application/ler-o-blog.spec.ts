@@ -5,6 +5,7 @@ import {
   listarArtigos,
   obterArtigo,
   obterAutor,
+  buscaDaConsulta,
   obterCategoriaDoBlog,
   paginaDaConsulta,
 } from './ler-o-blog'
@@ -54,6 +55,31 @@ describe('leituras do blog', () => {
     expect(repositorio.chamadas).toEqual([
       { metodo: 'artigos', argumentos: [{ pagina: 2, categoria: 'pneus' }] },
     ])
+  })
+
+  // T-2002 · REQ-20-02
+  test('a busca vai aparada e com até 80 caracteres; em branco, não vai', async () => {
+    const repositorio = criarBlogRepositoryFalso()
+
+    await listarArtigos(repositorio, { pagina: 1, busca: '  pneu   novo ' })
+    await listarArtigos(repositorio, { pagina: 1, busca: '   ' })
+    await listarArtigos(repositorio, { pagina: 1, busca: 'a'.repeat(120) })
+
+    expect(repositorio.chamadas.map((c) => c.argumentos[0])).toEqual([
+      { pagina: 1, busca: 'pneu novo' },
+      { pagina: 1 },
+      { pagina: 1, busca: 'a'.repeat(80) },
+    ])
+  })
+
+  test.each([
+    [undefined, undefined],
+    ['', undefined],
+    [' calibragem ', 'calibragem'],
+    [['rodizio', 'x'], 'rodizio'],
+    [7, undefined],
+  ])('?busca=%j vira %j', (valor, esperado) => {
+    expect(buscaDaConsulta(valor)).toBe(esperado)
   })
 
   test.each([

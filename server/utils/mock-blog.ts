@@ -101,8 +101,29 @@ export function montarAutoresDoBlog(base: BlogBase) {
   return { itens: base.autores.map((autor) => montarAutorDoBlog(base, autor.slug)!) }
 }
 
+// T-2003 · REQ-20-03: o mock manda `total` (proposta P4), a contagem de artigos da categoria.
 export function montarCategoriasDoBlog(base: BlogBase) {
-  return { itens: base.categorias.map(({ slug, nome }) => ({ slug, nome })) }
+  return {
+    itens: base.categorias.map(({ slug, nome }) => ({
+      slug,
+      nome,
+      total: base.artigos.filter((artigo) => artigo.categoria === slug).length,
+    })),
+  }
+}
+
+/** T-2002 · REQ-20-02: sem acento e sem caixa, para "calibragem" achar "Calibragem". */
+function normalizar(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
+function casaComABusca(artigo: ArtigoBase, busca: unknown): boolean {
+  if (typeof busca !== 'string' || !busca.trim()) return true
+  const termo = normalizar(busca.trim())
+  return normalizar(`${artigo.titulo} ${artigo.resumo}`).includes(termo)
 }
 
 export function montarCategoriaDoBlog(base: BlogBase, slug: string) {
@@ -163,6 +184,7 @@ export function montarArtigosDoBlog(base: BlogBase, query: Record<string, unknow
   const itens = [...base.artigos]
     .filter((artigo) => !query.categoria || artigo.categoria === query.categoria)
     .filter((artigo) => !query.autor || artigo.autor === query.autor)
+    .filter((artigo) => casaComABusca(artigo, query.busca))
     .sort(maisNovoPrimeiro)
     .map((artigo) => resumoDoArtigo(base, artigo))
   return paginar(

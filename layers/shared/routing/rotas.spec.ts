@@ -145,6 +145,14 @@ describe('rotas do blog', () => {
     expect(resolverRota(gerada)).toEqual(resolvida)
   })
 
+  // T-2002 · REQ-20-02
+  test('a busca do blog vai na consulta, com a página depois dela', () => {
+    expect(rotas.blog({ busca: 'pneu novo' })).toBe('/blog?busca=pneu+novo')
+    expect(rotas.blog({ busca: 'aro 17', pagina: 2 })).toBe('/blog?busca=aro+17&pagina=2')
+    expect(rotas.blog({ busca: '', pagina: 2 })).toBe('/blog?pagina=2')
+    expect(resolverRota(rotas.blog({ busca: 'x', pagina: 3 }))).toEqual({ tipo: 'blog', pagina: 3 })
+  })
+
   test('as palavras reservadas não viram artigo', () => {
     expect(resolverRota('/blog/categoria')).toEqual({ tipo: 'desconhecida' })
     expect(resolverRota('/blog/autor')).toEqual({ tipo: 'desconhecida' })

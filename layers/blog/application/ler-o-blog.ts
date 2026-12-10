@@ -60,7 +60,23 @@ export function listarArtigos(
       falha(erroDeValidacao([{ campo: 'pagina', mensagem: `Página inválida: ${filtro.pagina}.` }])),
     )
   }
-  return repositorio.artigos(filtro)
+  const busca = termoDeBusca(filtro.busca)
+  const { busca: _ignorada, ...semBusca } = filtro
+  return repositorio.artigos(busca ? { ...semBusca, busca } : semBusca)
+}
+
+/** T-2002 · REQ-20-02: o termo vai aparado e com até 80 caracteres; em branco, não vai. */
+export const MAXIMO_DA_BUSCA = 80
+
+function termoDeBusca(valor: string | undefined): string | undefined {
+  const termo = valor?.trim().replace(/\s+/g, ' ').slice(0, MAXIMO_DA_BUSCA).trim()
+  return termo || undefined
+}
+
+/** `?busca=` da URL: texto aparado, ou nada. */
+export function buscaDaConsulta(valor: unknown): string | undefined {
+  const bruto = Array.isArray(valor) ? valor[0] : valor
+  return typeof bruto === 'string' ? termoDeBusca(bruto) : undefined
 }
 
 /** `?pagina=` da URL: o que não for um inteiro positivo é a primeira página. */

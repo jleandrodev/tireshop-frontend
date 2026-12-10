@@ -12,8 +12,8 @@
     "tipo": "organizacao",
     "foto": null,
     "credencial": null,
-    "bio": "Conteúdo publicado pela equipe da TireShop.",
-    "totalDeArtigos": 8
+    "bio": "Fundada em 2001, a TireShop se consolidou como uma referência na venda de pneus e acessórios automotivos pela internet, com foco em qualidade, segurança e atendimento transparente. Com um amplo estoque próprio, oferecemos uma grande variedade de produtos, garantindo pronta entrega e agilidade nas operações. Entregamos em todo o Brasil e trabalhamos com as melhores marcas de pneus do mercado, como Fortune, Continental, Firestone, Hankook, Prinx e Yokohama, garantindo que nossos clientes recebam apenas produtos de alto desempenho.",
+    "totalDeArtigos": 25
   },
   "publicadoEm": "2026-10-13",
   "imagem": {
@@ -416,9 +416,9 @@
   ],
   "relacionados": [
     {
-      "slug": "pneus-at-ht-e-mt-diferencas-para-suv-ou-pick-up",
-      "titulo": "Pneus A/T, H/T e M/T: diferenças para SUV ou Pick-up",
-      "resumo": "Pneus A/T, H/T e M/T: guia completo para SUVs e picapes",
+      "slug": "pneu-fazendo-barulho-causas-e-quando-procurar-ajuda",
+      "titulo": "Pneu fazendo barulho: causas e quando procurar ajuda",
+      "resumo": "Descubra por que seu pneu fazendo barulho merece atenção: veja o guia de causas, tabela de sintomas e quando parar com segurança. Confira agora!",
       "categoria": {
         "slug": "pneus",
         "nome": "Pneus"
@@ -429,18 +429,18 @@
         "tipo": "organizacao",
         "foto": null
       },
-      "publicadoEm": "2026-08-14",
+      "publicadoEm": "2026-10-05",
       "imagem": {
-        "src": "/img/blog/pneus-at-ht-e-mt-diferencas-para-suv-ou.webp",
+        "src": "/img/blog/pneu-fazendo-barulho-causas-e-quando-procurar-ajuda.webp",
         "largura": 695,
         "altura": 467,
         "alt": ""
       }
     },
     {
-      "slug": "rodizio-de-pneus",
-      "titulo": "Rodízio de pneus: o que é, para que serve e quando fazer",
-      "resumo": "Aprenda como o rodízio de pneus ajuda a economizar combustível, evita o desgaste irregular!",
+      "slug": "nitrogenio-nos-pneus",
+      "titulo": "Nitrogênio nos pneus: vale a pena calibrar com o gás?",
+      "resumo": "Descubra se vale a pena calibrar pneu com nitrogênio: entenda as diferenças técnicas, vantagens na pressão e maior durabilidade. Acesse!",
       "categoria": {
         "slug": "pneus",
         "nome": "Pneus"
@@ -451,21 +451,21 @@
         "tipo": "organizacao",
         "foto": null
       },
-      "publicadoEm": "2026-07-30",
+      "publicadoEm": "2026-09-14",
       "imagem": {
-        "src": "/img/blog/rodizio-de-pneus.webp",
+        "src": "/img/blog/nitrogenio-nos-pneus.webp",
         "largura": 695,
         "altura": 467,
         "alt": ""
       }
     },
     {
-      "slug": "conheca-30-carros-de-corrida-mais-famosos-da-historia",
-      "titulo": "Conheça 30 carros de corrida mais famosos da história!",
-      "resumo": "30 carros de corris mais famosos da história!",
+      "slug": "pneu-de-kart-como-funciona",
+      "titulo": "Pneu de kart: como funciona e diferenças do pneu comum",
+      "resumo": "Conheça os tipos de pneu de kart, saiba como funcionam em cada pista, veja dicas de calibragem e garanta o melhor desempenho. Acesse agora!",
       "categoria": {
-        "slug": "automobilismo",
-        "nome": "Automobilismo"
+        "slug": "pneus",
+        "nome": "Pneus"
       },
       "autor": {
         "slug": "tireshop",
@@ -473,9 +473,9 @@
         "tipo": "organizacao",
         "foto": null
       },
-      "publicadoEm": "2026-03-23",
+      "publicadoEm": "2026-08-31",
       "imagem": {
-        "src": "/img/blog/conheca-30-carros-de-corrida-mais-famoso.webp",
+        "src": "/img/blog/pneu-de-kart-como-funciona.webp",
         "largura": 695,
         "altura": 467,
         "alt": ""

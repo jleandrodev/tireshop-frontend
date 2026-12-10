@@ -54,8 +54,42 @@ describe('HttpBlogRepository', () => {
 
     expect(resultado.ok).toBe(true)
     expect(pedidos[0]!.url).toBe(
-      'https://api.teste/blog/artigos?categoria=pneus&pagina=2&porPagina=6',
+      'https://api.teste/blog/artigos?categoria=pneus&pagina=2&porPagina=9',
     )
+  })
+
+  // T-2002 · REQ-20-02
+  test('artigos manda a busca; o exemplo da busca vira o domínio', async () => {
+    const { http, pedidos } = cliente(ler('blog-artigos-busca'))
+
+    const resultado = await criarHttpBlogRepository(http).artigos({
+      pagina: 1,
+      busca: 'calibragem',
+    })
+
+    if (!resultado.ok) throw new Error(JSON.stringify(resultado.erro))
+    expect(pedidos[0]!.url).toBe(
+      'https://api.teste/blog/artigos?busca=calibragem&pagina=1&porPagina=9',
+    )
+    expect(resultado.valor.itens.length).toBeGreaterThan(0)
+  })
+
+  // T-2003 · REQ-20-03
+  test('o total da categoria chega quando vem e fica de fora quando falta', async () => {
+    const comTotal = await criarHttpBlogRepository(
+      cliente(ler('blog-categorias')).http,
+    ).categorias()
+    const semTotal = await criarHttpBlogRepository(
+      cliente({ itens: [{ slug: 'pneus', nome: 'Pneus' }] }).http,
+    ).categorias()
+    const negativo = await criarHttpBlogRepository(
+      cliente({ itens: [{ slug: 'pneus', nome: 'Pneus', total: -1 }] }).http,
+    ).categorias()
+
+    if (!comTotal.ok || !semTotal.ok) throw new Error('categorias')
+    expect(comTotal.valor.find((c) => c.slug === 'pneus')!.total).toBeGreaterThan(0)
+    expect(semTotal.valor).toEqual([{ slug: 'pneus', nome: 'Pneus' }])
+    expect(negativo).toMatchObject({ ok: false, erro: { tipo: 'ErroDeContrato' } })
   })
 
   test('o artigo chega com corpo, produtos e relacionados no domínio', async () => {
