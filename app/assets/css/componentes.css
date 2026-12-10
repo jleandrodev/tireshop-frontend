@@ -922,3 +922,17 @@ html:has(.ts-menu[open]) { overflow: hidden; }
 .ts-404__codigo { font-size: clamp(6rem, 22vw, 13rem); font-weight: var(--w-black); line-height: 0.9; letter-spacing: -0.05em; color: var(--ts-ink); text-decoration: underline; text-decoration-color: var(--ts-brand); text-decoration-thickness: 0.07em; text-underline-offset: 0.12em; margin-bottom: var(--ts-s-5); }
 .ts-404__topo .ts-btn { margin-top: var(--ts-s-3); }
 .ts-404__filtro { max-width: 640px; padding-bottom: var(--ts-s-8); }
+
+/* T-0114 · paginação (layers/shared/ui/Paginacao.vue): global, porque serve à listagem e ao blog */
+.ts-paginacao { display: flex; align-items: center; justify-content: space-between; gap: var(--ts-s-4); margin-top: var(--ts-s-8); }
+.ts-paginacao ol { display: flex; flex-shrink: 0; gap: var(--ts-s-2); list-style: none; margin: 0; padding: 0; }
+.ts-paginacao ol a, .ts-paginacao [aria-current] { display: grid; place-items: center; min-width: var(--ts-tap); height: var(--ts-tap); padding: 0 var(--ts-s-3); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-sm); font-weight: var(--w-bold); color: var(--ts-ink); text-decoration: none; }
+.ts-paginacao [aria-current] { background: var(--ts-ink); color: var(--ts-paper); border-color: var(--ts-ink); }
+.ts-paginacao ol a:hover { border-color: var(--ts-ink); }
+.ts-paginacao .ts-btn { flex: none; white-space: nowrap; }
+.ts-paginacao .ts-btn svg { width: 18px; height: 18px; }
+@media (max-width: 899px) {
+  .ts-paginacao { gap: var(--ts-s-2); }   /* números e Próxima página na mesma linha */
+  .ts-paginacao ol { gap: var(--ts-s-1); }
+  .ts-paginacao .ts-btn { flex: 1; padding: 0 var(--ts-s-3); }
+}

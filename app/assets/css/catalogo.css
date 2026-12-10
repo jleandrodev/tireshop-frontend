@@ -36,13 +36,6 @@
 .ts-ordenacao__campo select { height: 44px; }
 .ts-categoria__vazio { padding: var(--ts-s-8); text-align: center; color: var(--ts-text); border: 1px dashed var(--ts-line-strong); border-radius: var(--ts-r-md); }
 .ts-categoria__vazio .ts-link { font: inherit; background: none; border: 0; cursor: pointer; }
-.ts-paginacao { display: flex; align-items: center; justify-content: space-between; gap: var(--ts-s-4); margin-top: var(--ts-s-8); }
-.ts-paginacao ol { display: flex; flex-shrink: 0; gap: var(--ts-s-2); list-style: none; margin: 0; padding: 0; }
-.ts-paginacao ol a, .ts-paginacao [aria-current] { display: grid; place-items: center; min-width: var(--ts-tap); height: var(--ts-tap); padding: 0 var(--ts-s-3); border: 1px solid var(--ts-line-strong); border-radius: var(--ts-r-sm); font-weight: var(--w-bold); color: var(--ts-ink); text-decoration: none; }
-.ts-paginacao [aria-current] { background: var(--ts-ink); color: var(--ts-paper); border-color: var(--ts-ink); }
-.ts-paginacao ol a:hover { border-color: var(--ts-ink); }
-.ts-paginacao .ts-btn { flex: none; white-space: nowrap; }
-.ts-paginacao .ts-btn svg { width: 18px; height: 18px; }
 
 /* barra fixa e painel do celular (N6) */
 .ts-filtros-barra { display: none; }
@@ -234,9 +227,6 @@
   .ts-categoria__layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .ts-categoria__lateral { display: none; }
   .ts-ordenacao { display: none; }
-  .ts-paginacao { gap: var(--ts-s-2); }   /* números e Próxima página na mesma linha */
-  .ts-paginacao ol { gap: var(--ts-s-1); }
-  .ts-paginacao .ts-btn { flex: 1; padding: 0 var(--ts-s-3); }
   .ts-filtros-barra {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--ts-z-barra);
     display: grid; grid-template-columns: 1fr 1fr; gap: var(--ts-s-2); padding: var(--ts-s-2) var(--ts-s-3) calc(var(--ts-s-2) + env(safe-area-inset-bottom));
