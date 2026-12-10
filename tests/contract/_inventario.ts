@@ -48,6 +48,7 @@ import { RelacionadosSchema } from '../../layers/catalogo/adapters/http/relacion
 import { BlocoDeTextoSchema } from '../../layers/conteudo/adapters/http/bloco-de-texto.schema'
 import { InstitucionalSchema } from '../../layers/conteudo/adapters/http/institucional.schema'
 import { NavegacaoSchema } from '../../layers/conteudo/adapters/http/navegacao.schema'
+import { PaginaEmBlocosSchema } from '../../layers/conteudo/adapters/http/pagina-em-blocos.schema'
 import { PaginaInicialSchema } from '../../layers/conteudo/adapters/http/pagina-inicial.schema'
 import {
   ListaDePoliticasSchema,
@@ -81,6 +82,7 @@ import { responderHubDeLojas } from '../../server/api/mock/lojas.get'
 import { responderLoja } from '../../server/api/mock/lojas/[slug].get'
 import { responderNavegacao } from '../../server/api/mock/navegacao.get'
 import { responderNewsletter } from '../../server/api/mock/newsletter.post'
+import { responderPagina } from '../../server/api/mock/paginas/[slug].get'
 import {
   lerPoliticasBase,
   responderPolitica,
@@ -415,6 +417,17 @@ export const INVENTARIO: readonly EntradaDoInventario[] = [
     fixturesDeRequisicao: [],
     rotaDeMock: 'server/api/mock/institucional.get.ts',
     chamarMock: () => responderInstitucional({ query: {}, instancia: `${BASE}/institucional` }),
+  },
+  // T-2106 · REQ-21-04: a landing page em blocos (proposta P5 ao backend).
+  {
+    operationId: 'obterPagina',
+    operacao: 'GET /paginas/{slug}',
+    resposta: { arquivo: conteudo('pagina-em-blocos'), schema: PaginaEmBlocosSchema },
+    fixturesDeResposta: ['pagina-modelo.json'],
+    fixturesDeRequisicao: [],
+    rotaDeMock: 'server/api/mock/paginas/[slug].get.ts',
+    chamarMock: () =>
+      responderPagina({ query: {}, instancia: `${BASE}/paginas/modelo`, slug: 'modelo' }),
   },
 
   // ------------------------------------------------------------------ Catálogo
@@ -884,6 +897,6 @@ export const SCHEMAS_DE_APOIO: ReadonlyArray<SchemaDoAdaptador & { usadoPor: str
   {
     arquivo: conteudo('bloco-de-texto'),
     schema: BlocoDeTextoSchema,
-    usadoPor: 'politica, institucional',
+    usadoPor: 'politica, institucional, pagina-em-blocos',
   },
 ]

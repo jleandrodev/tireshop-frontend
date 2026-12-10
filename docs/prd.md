@@ -166,6 +166,7 @@ A entrega está pronta quando:
 | D20 | Medição, com o jurídico: o texto do aviso e da política de privacidade cobre Analytics, anúncios e gravação de sessão? | Aviso de cookies, política |
 | D21 | Checkout: em que domínio fica, quem implementa o `purchase` e como recebe o consentimento? | Conversão de compra |
 | D22 | Quais terceiros continuam: Criteo, remarketing `1050722567`, Clarity? Quem administra o contêiner do GTM? | Contêiner do GTM |
+| D23 | Landing pages: qual o conteúdo definitivo da LP modelo (liveSEO e TireShop), quais outras LPs virão e quando elas podem ser indexadas (e entrar no sitemap)? | Landing pages (`/lp/{slug}`) |
 
 ## 11. Glossário
 

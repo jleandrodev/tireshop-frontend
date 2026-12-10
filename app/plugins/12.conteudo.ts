@@ -69,5 +69,7 @@ function conteudoParaTestesEmDev(repositorio: ConteudoRepository): ConteudoRepos
     politica: (slug) => (falhar('politica') ? simulada('politica') : repositorio.politica(slug)),
     institucional: () =>
       falhar('institucional') ? simulada('institucional') : repositorio.institucional(),
+    // T-2105: `?_falha_pagina=500` derruba a landing page (`/lp/{slug}`).
+    pagina: (slug) => (falhar('pagina') ? simulada('pagina') : repositorio.pagina(slug)),
   }
 }

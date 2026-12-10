@@ -21,6 +21,7 @@ export type TipoDePagina =
   | 'artigo'
   | 'autores'
   | 'autor'
+  | 'landing-page'
   | 'nao-encontrada'
 
 export type PaginaModelo = {
@@ -226,6 +227,17 @@ export const PAGINAS_MODELO: readonly PaginaModelo[] = [
     status: 200,
     textoPrincipal: 'Fundada em 2001, a TireShop se consolidou como uma referência',
     jsonLd: { obrigatorios: ['ProfilePage', 'BreadcrumbList'], permitidos: [] },
+  },
+  // T-2109 · REQ-21-03, REQ-21-06: a landing page modelo (conteúdo de exemplo, `noindex`). Sem
+  // migalhas; o `FAQPage` sai do bloco de perguntas.
+  {
+    nome: 'Landing page modelo',
+    caminho: '/lp/modelo',
+    tipo: 'landing-page',
+    layout: 'site',
+    status: 200,
+    textoPrincipal: 'O aro 17 é a medida mais comum em sedãs médios',
+    jsonLd: { obrigatorios: ['FAQPage'], permitidos: [] },
   },
   {
     nome: 'Não encontrada',

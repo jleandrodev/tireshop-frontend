@@ -15,7 +15,11 @@ function montar(
     estado: EstadoDasOfertas
     produtos: ReturnType<typeof umProdutoResumo>[]
     erro: ErroDeCatalogo | null
-    hrefTodas: string
+    hrefTodas: string | null
+    titulo: string
+    intro: string | null
+    rotuloTodas: string
+    ancora: string
   }> = {},
 ) {
   return mountSuspended(VitrineOfertas, {
@@ -91,5 +95,26 @@ describe('VitrineOfertas', () => {
     const link = wrapper.get('a.ts-link')
     expect(link.text()).toBe('Ver todas as promoções')
     expect(link.attributes('href')).toBe('/c/pneus-para-carros')
+  })
+
+  // T-2107 · REQ-21-07: a vitrine da landing page leva título, introdução, link e âncora próprios.
+  test('com titulo, intro, rotuloTodas e ancora, a seção usa os textos e o id recebidos', async () => {
+    const wrapper = await montar({
+      titulo: 'Pneus aro 17 em destaque',
+      intro: null,
+      rotuloTodas: 'Ver todos os pneus aro 17',
+      hrefTodas: '/c/carros-aro-17',
+      ancora: 'vitrine-3',
+    })
+
+    const secao = wrapper.get('section#vitrine-3')
+    expect(secao.attributes('aria-labelledby')).toBe('t-vitrine-3')
+    expect(secao.get('h2#t-vitrine-3').text()).toBe('Pneus aro 17 em destaque')
+    expect(secao.find('.ts-secao__intro').exists()).toBe(false)
+    expect(secao.get('a.ts-link').text()).toBe('Ver todos os pneus aro 17')
+  })
+
+  test('hrefTodas null tira o link "ver todos"', async () => {
+    expect((await montar({ hrefTodas: null })).find('a.ts-link').exists()).toBe(false)
   })
 })
