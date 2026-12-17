@@ -6,6 +6,12 @@ arquivos: `spec.md` (o quê e por quê) e `tasks.md` (os passos, um teste de cad
 A ordem dos módulos está no [roadmap.md](roadmap.md). As regras para a IA estão no
 [AGENTS.md](../AGENTS.md). Os modelos estão em [_templates/](_templates/).
 
+## Feature nova: fluxo SDD
+
+No Claude Code, `/sdd-orquestrador "descrição da tarefa"`. O módulo nasce com quatro arquivos:
+`prd.md` (validado pelo dev), `spec.md`, `tasks.md` e `validacao.md`. O método está nas skills em
+[.claude/skills/](../.claude/skills/). O ciclo com portões descrito abaixo é o dos módulos 00 a 21.
+
 ## Como o trabalho anda
 
 ```

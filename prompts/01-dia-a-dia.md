@@ -15,5 +15,13 @@ conversa; ele conduz.
 | "O teste está errado porque…" | Volta à revisão do teste, sem tocar no código de produção. |
 | "Preciso mudar o contrato de /produtos: …" | Diz o impacto, espera a confirmação e abre uma task que muda schema, OpenAPI e exemplo juntos. |
 
+## Feature nova (SDD)
+
+| Você diz | O agente faz |
+|---|---|
+| `/sdd-orquestrador "descrição da tarefa"` | Cria a branch, escreve o PRD e **para** para você validar. |
+| "Aprovado." (ou os ajustes no PRD) | Gera a spec, valida contra o PRD e desenvolve task a task até o PR. |
+| "Continua o SDD." | Lê os arquivos do módulo e retoma de onde parou. |
+
 Se o agente começar a escrever código antes de você aprovar o teste, ou não souber dizer a próxima
 task, ele não carregou o `AGENTS.md`: peça "leia o AGENTS.md e recomece".

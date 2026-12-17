@@ -111,6 +111,20 @@ specs/  →  o quê, em ordem (um módulo por pasta: requisitos + tasks)
 código  →  só existe para fazer um teste aprovado passar
 ```
 
+### Implementar uma feature nova (SDD)
+
+No Claude Code, dentro desta pasta:
+
+```
+/sdd-orquestrador "O carrinho deve avisar quanto falta para o frete grátis"
+```
+
+O orquestrador escreve o PRD e para para você validar. Aprovado, ele gera a spec, valida a spec contra
+o PRD e desenvolve task a task (teste falhando, código mínimo, code review, commit) até o PR. As skills
+ficam em [.claude/skills/](.claude/skills/).
+
+### O ciclo dos módulos 00 a 21
+
 Cada task passa por cinco portões, e a IA **para** em cada um que pede aprovação:
 
 | # | Portão | Quem age | Sai com |

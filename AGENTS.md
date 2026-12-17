@@ -4,6 +4,16 @@ Este arquivo vale para qualquer assistente de IA que trabalhe aqui (Claude Code,
 Leia antes de qualquer ação. Em conflito, este arquivo vence o hábito do modelo; o dev vence este
 arquivo quando disser isso com todas as letras.
 
+## Fluxo SDD (features novas)
+
+Feature, mudança ou demanda do cliente que ainda não tem spec começa pela skill
+[sdd-orquestrador](.claude/skills/sdd-orquestrador/SKILL.md) (`/sdd-orquestrador "descrição"`): PRD,
+validação do dev, spec, validação da spec e desenvolvimento task a task. Dentro desse fluxo, o ciclo de
+cada task é o de [sdd-dev-task](.claude/skills/sdd-dev-task/SKILL.md) e prevalece sobre as seções 0 a 3
+abaixo onde divergir: **o teste da task roda e falha antes do código, e há code review antes do commit.**
+O gate do PRD não é dispensado pelo modo autônomo. O resto deste arquivo (arquitetura, contratos,
+contêiner, idioma, git) vale igual.
+
 ## 0. Modo autônomo, por módulo (vigente desde 30/11/2026)
 
 Desde 27/11 a IA conduz as tasks sozinha, sem parar para aprovação, e cuida de git. Em 30/11 o dev
