@@ -122,35 +122,33 @@ describe('paraPaginaInicial', () => {
     )
   })
 
-  test('<script> no texto de apoio é recusado, com o caminho do campo', () => {
-    const home = fixture()
-    home.textoApoio!.html = '<p>oi</p><script>alert(1)</script>'
-
-    const resultado = paraPaginaInicial(PaginaInicialSchema.parse(home))
-
-    expect(resultado).toMatchObject({
-      ok: false,
-      erro: { tipo: 'ErroDeContrato', endpoint: 'GET /home', caminho: 'textoApoio.html' },
-    })
-  })
-
-  test('<script> numa resposta é recusado, com o caminho do campo', () => {
-    const home = fixture()
-    home.faq[2]!.respostaHtml = '<script>alert(1)</script>'
-
-    const resultado = paraPaginaInicial(PaginaInicialSchema.parse(home))
-
-    expect(resultado).toMatchObject({
-      ok: false,
-      erro: { tipo: 'ErroDeContrato', caminho: 'faq.2.respostaHtml' },
-    })
-  })
-
   test('a data do artigo ("2026-09-08") fica como data, e o href é o do blog do site', () => {
     const [artigo] = mapear().blog
 
     expect(artigo?.data).toBe('2026-09-08')
     expect(artigo?.href).toBe('/blog/pneu-ressecado')
     expect(artigo?.imagem.alt).toBe('')
+  })
+})
+
+// O painel deixa pôr imagem no texto de apoio; o site não a aceita. Só o trecho recusado sai.
+describe('paraPaginaInicial: HTML recusado não derruba a Home', () => {
+  test('no texto de apoio, o título (o H1) fica e o corpo sai', () => {
+    const home = fixture()
+    home.textoApoio!.html = '<p>oi</p><img src="/img/x.webp" alt="">'
+
+    const pagina = mapear(home)
+
+    expect(pagina.textoApoio.titulo).toBe(home.textoApoio!.titulo)
+    expect(pagina.textoApoio.html.html).toBe('')
+  })
+
+  test('na resposta de uma pergunta, só essa pergunta sai', () => {
+    const home = fixture() as ReturnType<typeof fixture> & {
+      faq: { respostaHtml: string }[]
+    }
+    home.faq[0]!.respostaHtml = '<script>alert(1)</script>'
+
+    expect(mapear(home).faq).toHaveLength(5)
   })
 })

@@ -6,12 +6,18 @@ import {
   naoEncontrado,
   type ErroDoKernel,
 } from '../domain/erros'
+import { semEsquemaPerigoso } from '../domain/link-seguro'
 import { falha, ok, type Result } from '../domain/result'
 
 // T-0103 · REQ-01-03, REQ-01-04 (RNF-05, ADR 0003, ADR 0004): a única saída HTTP do projeto.
 // Nunca lança: toda falha (rede, tempo esgotado, status, contrato) vira um erro do kernel.
 
 const TEMPO_LIMITE_PADRAO_MS = 8000
+
+/** Todo `href` de qualquer resposta passa pela mesma conferência, inclusive os de campos futuros. */
+function revisarLinks(chave: string, valor: unknown): unknown {
+  return chave === 'href' && typeof valor === 'string' ? semEsquemaPerigoso(valor) : valor
+}
 
 /** O formato de SafeParseReturnType do Zod (`{ success, data }` | `{ success, error: { issues } }`),
  *  sem importar o pacote — um schema Zod de verdade já satisfaz este tipo. */
@@ -124,7 +130,7 @@ export function criarClienteHttp(configuracao: ConfiguracaoClienteHttp): Cliente
     }
 
     const corpoBruto = await resposta.text()
-    const corpo: unknown = corpoBruto ? JSON.parse(corpoBruto) : undefined
+    const corpo: unknown = corpoBruto ? JSON.parse(corpoBruto, revisarLinks) : undefined
 
     if (!resposta.ok) {
       return falha(erroDaResposta(resposta.status, corpo))

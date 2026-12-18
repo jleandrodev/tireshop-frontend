@@ -21,10 +21,10 @@ export function paraCategoria(dto: CategoriaDTO): Result<Categoria, ErroDeContra
   if (!slug.ok) return falha(erroDeContrato(ENDPOINT, 'slug', slug.erro.motivo))
 
   let textoApoio: Categoria['textoApoio']
+  // HTML recusado tira só o texto de apoio: a listagem continua.
   if (dto.textoApoio) {
     const html = HtmlSeguro.criar(dto.textoApoio.html)
-    if (!html.ok) return falha(html.erro)
-    textoApoio = { titulo: dto.textoApoio.titulo, html: html.valor }
+    if (html.ok) textoApoio = { titulo: dto.textoApoio.titulo, html: html.valor }
   }
 
   const computador = Imagem.de(dto.arte.computador)

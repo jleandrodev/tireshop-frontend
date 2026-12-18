@@ -36,6 +36,21 @@ const schemaNavegacao = {
 }
 
 describe('obter', () => {
+  test('link com esquema perigoso chega vazio, em qualquer nível da resposta', async () => {
+    const fetch = fetchComResposta({
+      status: 200,
+      corpo: { banners: [{ href: 'javascript:alert(1)' }, { href: '/pneus' }, { href: null }] },
+    })
+    const cliente = criarClienteHttp({ apiBase: '/api/mock', fetch })
+
+    const resultado = await cliente.obter('/home', { schema: schemaQualquer })
+
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.valor).toEqual({
+      banners: [{ href: '' }, { href: '/pneus' }, { href: null }],
+    })
+  })
+
   test('monta a URL com a consulta: array repete a chave, undefined some', async () => {
     const fetch = fetchComResposta({ status: 200, corpo: { ok: true } })
     const cliente = criarClienteHttp({ apiBase: '/api/mock', fetch })
