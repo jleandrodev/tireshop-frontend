@@ -115,3 +115,14 @@ describe('TextoDeApoio', () => {
     expect(wrapper.findAll('h2').map((h2) => h2.text())).toEqual(['Título que veio no texto'])
   })
 })
+
+describe('TextoDeApoio sem corpo', () => {
+  test('mostra o título e não mostra o botão', async () => {
+    const wrapper = await mountSuspended(TextoDeApoio, {
+      props: { titulo: TITULO, nivelTitulo: 'h1', corpo: corpo('') },
+    })
+
+    expect(wrapper.find('h1').text()).toBe(TITULO)
+    expect(wrapper.find('button').exists()).toBe(false)
+  })
+})

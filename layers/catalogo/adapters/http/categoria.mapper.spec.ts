@@ -28,3 +28,14 @@ describe('paraCategoria, arte', () => {
     expect(resultado.ok).toBe(false)
   })
 })
+
+describe('paraCategoria, HTML recusado', () => {
+  test('o texto de apoio sai e a categoria continua', () => {
+    const resultado = paraCategoria(
+      dto({ textoApoio: { titulo: 'Guia', html: '<p>oi</p><img src="/img/x.webp">' } }),
+    )
+
+    if (!resultado.ok) throw new Error(JSON.stringify(resultado.erro))
+    expect(resultado.valor.textoApoio).toBeUndefined()
+  })
+})

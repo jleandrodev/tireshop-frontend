@@ -138,3 +138,28 @@ describe('HtmlSeguro.criar: link sem texto (T-1306)', () => {
     expect(resultado.ok && resultado.valor.html).toBe('<p>&nbsp;<a href="/c">ok</a></p>')
   })
 })
+
+// Contornos da lista branca: o navegador abre tag em `<` + letra, `/`, `!` ou `?`; o que começa
+// assim e não é uma tag bem formada é recusado.
+describe('HtmlSeguro.criar: contornos', () => {
+  test.each([
+    ['barra no lugar do espaço', '<svg/onload=alert(1)>'],
+    ['barra com atributo de evento', '<img/src=x/onerror=alert(1)>'],
+    ['href sem aspas', '<a href=javascript:alert(1)>x</a>'],
+    ['atributo sem aspas', '<p onclick=alert(1)>x</p>'],
+    ['tag sem fechar o sinal', '<img src=x onerror=alert(1)//'],
+    ['> dentro do valor', '<img alt=">" src=x onerror=alert(1)>'],
+    ['comentário', '<!--><img src=x onerror=alert(1)>-->'],
+    ['segundo href', '<a href="/ok" href="javascript:alert(1)">x</a>'],
+    ['barra invertida no href', '<a href="/\\evil.com">x</a>'],
+  ])('recusa %s', (_rotulo, html) => {
+    expect(aceita(html)).toBe(false)
+  })
+
+  test.each(['de 3 < 5 anos', 'pressão <= 32 psi', 'a <- b', '<br/>', '<br />'])(
+    'continua aceitando %s',
+    (html) => {
+      expect(aceita(html)).toBe(true)
+    },
+  )
+})

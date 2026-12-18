@@ -12,11 +12,17 @@ const TAGS_TABELA = new Set(['table', 'thead', 'tbody', 'tr', 'th', 'td'])
 // `rel="noopener"`). O contrato restringe as tags, não os atributos; `rel` não executa nada.
 const ATRIBUTOS_PERMITIDOS = new Set(['href', 'rel'])
 
-const REGEX_TAG = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^<>]*)?)\s*\/?>/g
-const REGEX_ATRIBUTO = /([a-zA-Z-]+)\s*=/g
-const REGEX_HREF = /href\s*=\s*["']([^"']*)["']/i
+// O navegador abre uma tag (ou comentário) em `<` seguido de letra, `/`, `!` ou `?`. Todo `<` assim
+// precisa ser uma tag inteira e bem formada, com os valores entre aspas; o resto é recusado. Procurar
+// só as tags que casam deixava passar `<svg/onload=…>`, que o navegador executa e o regex não via.
+const REGEX_ABERTURA = /<(?=[a-zA-Z/!?])/g
+const REGEX_TAG =
+  /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z-]+(?:\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))?)*)\s*\/?>/y
+const REGEX_ATRIBUTO = /([a-zA-Z-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g
 
+// Barra invertida e caractere de controle são normalizados pelo navegador (`/\x` vira `//x`).
 function hrefPermitido(href: string): boolean {
+  if (/[\\\u0000-\u001f]/.test(href)) return false
   if (href.startsWith('#')) return true
   if (href.startsWith('/') && !href.startsWith('//')) return true
   return /^(https|mailto|tel):/i.test(href)
@@ -37,25 +43,32 @@ export class HtmlSeguro {
   static criar(html: string, opcoes?: { tabelas?: boolean }): Result<HtmlSeguro, ErroDeContrato> {
     const tagsPermitidas = opcoes?.tabelas ? new Set([...TAGS_PADRAO, ...TAGS_TABELA]) : TAGS_PADRAO
 
-    for (const match of html.matchAll(REGEX_TAG)) {
+    for (const abertura of html.matchAll(REGEX_ABERTURA)) {
+      REGEX_TAG.lastIndex = abertura.index
+      const match = REGEX_TAG.exec(html)
+      if (!match) {
+        return falha(erroDeContrato('HtmlSeguro', 'tag', 'tag malformada'))
+      }
+
       const tag = match[1]!.toLowerCase()
       if (!tagsPermitidas.has(tag)) {
         return falha(erroDeContrato('HtmlSeguro', `tag:${tag}`, `tag não permitida: <${tag}>`))
       }
 
-      const atributos = match[2] ?? ''
-      for (const atributo of atributos.matchAll(REGEX_ATRIBUTO)) {
+      for (const atributo of match[2]!.matchAll(REGEX_ATRIBUTO)) {
         const nome = atributo[1]!.toLowerCase()
         if (!ATRIBUTOS_PERMITIDOS.has(nome)) {
           return falha(
             erroDeContrato('HtmlSeguro', `atributo:${nome}`, `atributo não permitido: ${nome}`),
           )
         }
-      }
 
-      const href = atributos.match(REGEX_HREF)?.[1]
-      if (href !== undefined && !hrefPermitido(href)) {
-        return falha(erroDeContrato('HtmlSeguro', 'href', `esquema de link não permitido: ${href}`))
+        const valor = atributo[2] ?? atributo[3]
+        if (nome === 'href' && valor !== undefined && !hrefPermitido(valor)) {
+          return falha(
+            erroDeContrato('HtmlSeguro', 'href', `esquema de link não permitido: ${valor}`),
+          )
+        }
       }
     }
 

@@ -86,10 +86,12 @@ export function paraPaginaInicial(dto: PaginaInicialDTO): Result<PaginaInicial, 
   if (!banners.ok) return banners
   const blog = todos(dto.blog, paraArtigo)
   if (!blog.ok) return blog
-  const faq = todos(dto.faq, paraPergunta)
-  if (!faq.ok) return faq
+  // HTML recusado tira só o trecho, não a Home: o corpo do texto de apoio fica vazio (o título é o
+  // H1) e a pergunta sai da lista.
+  const faq = dto.faq.map(paraPergunta).flatMap((item) => (item.ok ? [item.valor] : []))
   const textoApoio = paraHtml(dto.textoApoio.html, 'textoApoio.html')
-  if (!textoApoio.ok) return textoApoio
+  const corpoDoApoio = textoApoio.ok ? textoApoio : paraHtml('', 'textoApoio.html')
+  if (!corpoDoApoio.ok) return corpoDoApoio
 
   return ok({
     banners: banners.valor,
@@ -97,8 +99,8 @@ export function paraPaginaInicial(dto: PaginaInicialDTO): Result<PaginaInicial, 
     entrega: dto.entrega,
     seguranca: dto.seguranca,
     blog: blog.valor,
-    textoApoio: { titulo: dto.textoApoio.titulo, html: textoApoio.valor },
-    faq: faq.valor,
+    textoApoio: { titulo: dto.textoApoio.titulo, html: corpoDoApoio.valor },
+    faq,
     seo: dto.seo,
   })
 }

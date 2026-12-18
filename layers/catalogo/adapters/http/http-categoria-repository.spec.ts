@@ -119,7 +119,7 @@ describe('criarHttpCategoriaRepository', () => {
     expect(resultado.valor.textoApoio?.html.html).toContain('<h2>')
   })
 
-  test('tag fora da lista branca no texto de apoio é recusada', async () => {
+  test('tag fora da lista branca no texto de apoio omite só o texto', async () => {
     const base = fixture('categoria-pneus-para-carros') as {
       textoApoio: { titulo: string | null; html: string }
     }
@@ -133,8 +133,8 @@ describe('criarHttpCategoriaRepository', () => {
 
     const resultado = await repositorio.obter(umSlug('pneus-para-carros'))
 
-    if (resultado.ok) throw new Error('esperava falha')
-    expect(resultado.erro.tipo).toBe('ErroDeContrato')
+    if (!resultado.ok) throw new Error('esperava sucesso')
+    expect(resultado.valor.textoApoio).toBeUndefined()
   })
 
   test('404 vira CategoriaNaoEncontrada', async () => {

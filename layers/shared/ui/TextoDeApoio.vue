@@ -38,8 +38,15 @@ function alternar(): void {
       <component :is="nivelTitulo" v-if="titulo" class="ts-seo__titulo">
         {{ titulo }}
       </component>
-      <div :id="idCorpo" class="ts-seo__corpo" :data-recolhido="!aberto" v-html="corpo.html" />
+      <div
+        v-if="corpo.html"
+        :id="idCorpo"
+        class="ts-seo__corpo"
+        :data-recolhido="!aberto"
+        v-html="corpo.html"
+      />
       <button
+        v-if="corpo.html"
         type="button"
         class="ts-btn ts-btn--outline"
         :aria-expanded="aberto"
